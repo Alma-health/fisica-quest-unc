@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Física Quest UNC</title>
+<meta name="description" content="Juego de preguntas para el primer año de la Licenciatura en Física de FaMAF, UNC.">
+<meta name="theme-color" content="#082a2c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Física Quest">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<!-- Mapa del año: las 7 materias como mundos -->
+<section id="home">
+  <header class="top"><div class="wrap">
+    <div><h1>Física Quest UNC</h1><p>Primer año de la Licenciatura en Física · FaMAF UNC. Siete materias, cada una un mundo con sus regiones.</p></div>
+    <div class="hero" id="heroHome"></div>
+  </div></header>
+  <div class="wrap">
+    <div class="modebar">
+      <button class="switch" id="freeBtn" aria-pressed="false"><i></i>Modo libre</button>
+      <span class="small" id="freeTxt"></span>
+      <button class="go install" id="installBtn" hidden>Instalar la app</button>
+    </div>
+    <p class="small tip" id="installTip" hidden>Para instalarla en iPhone o iPad: tocá <b>Compartir</b> y después <b>Agregar a inicio</b>.</p>
+    <div id="terms"></div>
+    <div class="foot"><span class="small">Las preguntas se generan al azar: cada partida es distinta.</span><button class="link" id="reset">Borrar progreso</button></div>
+  </div>
+</section>
+
+<!-- Mapa de una materia: sus regiones en orden -->
+<section id="map" hidden>
+  <header class="top"><div class="wrap">
+    <div><button class="crumb" id="toHome">← Mapa del año</button><h1 id="mapTitle"></h1><p id="mapDesc"></p></div>
+    <div class="hero" id="heroMap"></div>
+  </div></header>
+  <div class="wrap"><div class="road" id="road"></div>
+  <div class="foot"><span class="small">Las preguntas se generan al azar: cada partida es distinta.</span></div></div>
+</section>
+
+<section id="battle" hidden>
+  <div class="bar">
+    <button class="pill" id="back">← Mapa</button>
+    <h2 id="rname"></h2>
+    <button class="pill" id="scrollBtn">Pergamino</button>
+    <span class="hearts" id="hearts" aria-label="vidas"></span>
+  </div>
+  <div class="field">
+    <div class="arena" id="arena">
+      <div class="ename" id="ename"></div>
+      <div class="hp"><i id="hpbar"></i></div>
+      <div class="small" id="eleft"></div>
+      <div class="duel"><span id="wizB"></span><div class="esvg" id="esvg"></div><span style="width:48px"></span></div>
+      <div class="combo" id="combo"></div>
+    </div>
+    <div>
+      <div class="qcard" id="qcard" aria-live="polite"></div>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb" hidden></div>
+    </div>
+  </div>
+</section>
+
+<div class="upd" id="updBar" role="status" hidden><span>Hay una versión nueva de Física Quest.</span><button class="go" id="updBtn">Actualizar</button></div>
+
+<div class="ov" id="ov" hidden><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+
+<script src="js/helpers.js"></script>
+<script src="js/materias/01-nivelacion.js"></script>
+<script src="js/materias/02-algebra-1.js"></script>
+<script src="js/materias/03-analisis-1.js"></script>
+<script src="js/materias/04-intro-fisica.js"></script>
+<script src="js/materias/05-algebra-2.js"></script>
+<script src="js/materias/06-analisis-2.js"></script>
+<script src="js/materias/07-fisica-general-1.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>
