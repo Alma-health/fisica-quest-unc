@@ -87,7 +87,7 @@ function renderMap() {
   $('heroMap').innerHTML = heroHTML(`${doneCount(s)} de ${s.REG.length} regiones`);
   $('road').innerHTML = s.REG.map((r, i) => {
     const open = regionOpen(s, i), done = p.done.includes(i);
-    return `<button class="node" data-i="${i}" ${open ? '' : 'disabled'}><span class="badge" style="background:${r.c}">${r.g}</span><span><h3>${i + 1} · ${r.n}</h3><div class="t">${r.t}</div></span><span class="st">${open ? spr(r, true) : ''}${done ? `<span class="stars">${starStr(stars(p.best[i] || 1))}</span>` : open ? 'Jugar' : 'Bloqueada'}</span></button>`;
+    return `<button class="node" data-i="${i}" ${open ? '' : 'disabled'}><span class="badge" style="--c:${r.c}">${r.g}</span><span><h3>${i + 1} · ${r.n}</h3><div class="t">${r.t}</div></span><span class="st">${open ? spr(r, true) : ''}${done ? `<span class="stars">${starStr(stars(p.best[i] || 1))}</span>` : open ? 'Jugar' : 'Bloqueada'}</span></button>`;
   }).join('');
 }
 
