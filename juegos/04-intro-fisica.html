@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introducción a la Física Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a learning game, bright and characterful but readable
+   IDEA a wizard's quest map through the eight units of Introducción a la Física (FaMAF), each guarded by a creature
+   PICTURE the battle arena: the enemy sprite large with its life bar, the question as the spell to cast
+   COLOUR one night-teal world in both themes, cream ink, coral for the hero, lemon for hits and correct answers
+   TYPE Cinzel for titles + Nunito for text
+   LAYOUT map: header band then a road of stations; battle: arena beside the question on laptop, stacked on phone */
+:root{color-scheme:dark;--bg:#0c3b3d;--deep:#082a2c;--panel:#124c4e;--line:#1f6466;--ink:#f6f1e6;--mute:#a9cbc7;--coral:#ff7a59;--lemon:#ffe14d;--bad:#ff6b6b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
+.top{background:var(--deep);border-bottom:4px solid var(--line);padding:22px 0 20px}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.top h1{font-size:clamp(34px,6vw,52px);font-weight:900;color:var(--lemon)}
+.top p{margin:6px 0 0;color:var(--mute)}
+.hero{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:10px 14px}
+.hero svg{width:56px;height:70px;flex:none}
+.hero b{display:block;font-size:17px}
+.xp{height:10px;width:170px;background:var(--deep);border-radius:6px;overflow:hidden;margin-top:6px}
+.xp i{display:block;height:100%;background:var(--lemon);border-radius:6px}
+.small{font-size:13px;color:var(--mute)}
+.road{position:relative;padding:28px 0 40px}
+.road:before{content:"";position:absolute;left:calc(max(16px,4vw) + 31px);top:40px;bottom:60px;width:8px;border-radius:4px;background:repeating-linear-gradient(var(--line) 0 14px,transparent 14px 24px)}
+.node{position:relative;display:grid;grid-template-columns:70px minmax(0,1fr) 92px;gap:14px;align-items:center;width:100%;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 14px 12px 0;margin:0 0 14px;min-height:96px;transition:transform .15s}
+.node:hover:not(:disabled){transform:translateX(4px);border-color:var(--lemon)}
+.node:disabled{opacity:.5;cursor:not-allowed}
+.badge{justify-self:center;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:800 24px Nunito,sans-serif;color:#10302f;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 0 0 5px var(--bg)}
+.node h3{font-size:19px}
+.node .t{font-size:14px;color:var(--mute);margin-top:4px}
+.node .st{text-align:center;font-weight:800;font-size:14px}
+.node .st svg{width:64px;height:64px;display:block;margin:0 auto}
+.stars{color:var(--lemon);letter-spacing:2px}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:30px}
+.link{color:var(--mute);text-decoration:underline;padding:10px 0;min-height:44px}
+/* battle */
+#battle{min-height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:10px;padding:10px max(16px,3vw);background:var(--deep);border-bottom:4px solid var(--line);flex-wrap:wrap}
+.bar h2{font-size:18px;flex:1}
+.pill{background:var(--panel);border-radius:10px;padding:8px 12px;min-height:44px;font-weight:800}
+.hearts{color:var(--coral);font-size:20px;letter-spacing:2px;white-space:nowrap}
+.field{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;padding:20px max(16px,3vw);max-width:1200px;width:100%;margin:0 auto}
+.arena{background:linear-gradient(var(--deep),var(--panel));border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;border:2px solid var(--line)}
+.ename{font-family:Cinzel,serif;font-size:20px;text-align:center}
+.hp{width:100%;max-width:300px;height:14px;background:var(--deep);border-radius:8px;overflow:hidden;margin:8px 0 2px}
+.hp i{display:block;height:100%;background:var(--bad);transition:width .35s}
+.esvg{width:min(240px,70%);aspect-ratio:1}
+.esvg svg{width:100%;height:100%}
+.duel{display:flex;align-items:flex-end;justify-content:space-between;width:100%}
+.duel>svg{width:64px;height:80px;flex:none}
+.hit .esvg{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-10px) rotate(-4deg)}40%{transform:translateX(9px) rotate(3deg)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.hit .esvg{animation:none}.node,.hp i{transition:none}}
+.combo{min-height:22px;font-weight:800;color:var(--lemon)}
+.qcard{background:var(--ink);color:#16302f;border-radius:18px;padding:20px;font-size:18px;line-height:1.5;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.qcard b{white-space:nowrap}
+.mx2,.mx3,.mx4{display:inline-grid;gap:0 .7em;padding:.1em .45em;margin:2px;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:5px;vertical-align:middle;text-align:right;white-space:nowrap;line-height:1.35}
+.mx2{grid-template-columns:repeat(2,auto)}
+.mx3{grid-template-columns:repeat(3,auto)}
+.mx4{grid-template-columns:repeat(4,auto)}
+.mx4>span:nth-child(4n){border-left:1px dashed currentColor;padding-left:.5em}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.opt{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:56px;font-weight:700;font-size:16px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--lemon)}
+.opt.ok{background:var(--lemon);color:#16302f;border-color:var(--lemon)}
+.opt.no{background:var(--bad);color:#2a0d0d;border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;background:var(--deep);border-left:6px solid var(--lemon);border-radius:12px;padding:14px 16px}
+.fb.bad{border-left-color:var(--bad)}
+.fb p{margin:0 0 8px}
+.go{background:var(--coral);color:#2a120a;font-weight:800;border-radius:12px;padding:12px 20px;min-height:48px}
+.go:hover{filter:brightness(1.08)}
+.ov{position:fixed;inset:0;background:rgba(4,20,21,.82);display:grid;place-items:center;padding:16px;z-index:5}
+.box{background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:24px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.box h2{font-size:30px;color:var(--lemon);margin-bottom:10px}
+.box .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.ghost{background:var(--deep);border-radius:12px;padding:12px 18px;min-height:48px;font-weight:700}
+@media(max-width:820px){.field{grid-template-columns:minmax(0,1fr);gap:14px}.esvg{width:min(150px,45%)}.duel>svg{width:48px;height:60px}}
+@media(max-width:600px){.top .wrap{grid-template-columns:minmax(0,1fr)}.node{grid-template-columns:62px minmax(0,1fr)}.node .st{grid-column:2;text-align:left}.node .st svg{display:none}.road:before{left:calc(max(16px,4vw) + 27px)}.opts{grid-template-columns:minmax(0,1fr)}.qcard{font-size:17px;padding:16px}.xp{width:140px}}
+</style>
+</head>
+<body>
+<section id="map">
+  <header class="top"><div class="wrap">
+    <div><h1>Física Quest</h1><p>Introducción a la Física · FaMAF UNC. Ocho regiones, una por unidad del programa.</p></div>
+    <div class="hero" id="hero"></div>
+  </div></header>
+  <div class="wrap"><div class="road" id="road"></div>
+  <div class="foot"><span class="small">Las preguntas se generan al azar: cada partida es distinta.</span><button class="link" id="reset">Borrar progreso</button></div></div>
+</section>
+
+<section id="battle" hidden>
+  <div class="bar">
+    <button class="pill" id="back">← Mapa</button>
+    <h2 id="rname"></h2>
+    <button class="pill" id="scrollBtn">Pergamino</button>
+    <span class="hearts" id="hearts" aria-label="vidas"></span>
+  </div>
+  <div class="field">
+    <div class="arena" id="arena">
+      <div class="ename" id="ename"></div>
+      <div class="hp"><i id="hpbar"></i></div>
+      <div class="small" id="eleft"></div>
+      <div class="duel"><span id="wizB"></span><div class="esvg" id="esvg"></div><span style="width:48px"></span></div>
+      <div class="combo" id="combo"></div>
+    </div>
+    <div>
+      <div class="qcard" id="qcard"></div>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb" hidden></div>
+    </div>
+  </div>
+</section>
+
+<div class="ov" id="ov" hidden><div class="box" id="box"></div></div>
+
+<script>
+{
+//GEN-START
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+const M=s=>String(s).replace(/-/g,'−');
+const sup=n=>`<sup>${M(n)}</sup>`;
+function Q(q,ok,wr,exp){ok=M(ok);const o=[ok];for(const w of wr){const s=M(w);if(!o.includes(s)&&o.length<4)o.push(s)}
+  if(/^−?\d+$/.test(ok)){const v=+ok.replace('−','-');let d=1;while(o.length<4){for(const x of[v+d,v-d]){const s=M(x);if(o.length<4&&!o.includes(s))o.push(s)}d++}}
+  return{q,ok,opts:sh(o),exp}}
+const CQ=list=>()=>{const it=P(list);return Q(it.q,it.ok,it.wr,it.exp)};
+const nz=(a,b)=>{let v;do{v=R(a,b)}while(v===0);return v};
+const fr=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;return d===1?M(n):M(n)+'/'+d};
+const term=(k,v,first)=>{if(k===0)return'';const a=Math.abs(k),body=((a===1&&v)?'':a)+v;return first?(k<0?'−':'')+body:` ${k<0?'−':'+'} ${body}`};
+const poly=(cs,vs)=>{let o='';cs.forEach((k,i)=>{o+=term(k,vs[i],o==='')});return o||'0'};
+const vs=v=>M('('+v.join(', ')+')');
+const TRI=[[3,4,5],[6,8,10],[5,12,13],[8,6,10],[4,3,5],[9,12,15]];
+const G10='(usá g = 10 m/s²)';
+
+const G=[
+// 1 Sistemas de coordenadas
+[()=>{const a=R(-20,20);let b;do{b=R(-20,20)}while(b===a);return Q(`Un cuerpo está en x₁ = ${M(a)} m y otro en x₂ = ${M(b)} m. ¿A qué distancia están (en m)?`,Math.abs(b-a),[b-a===Math.abs(b-a)?a-b:b-a,Math.abs(a+b),Math.abs(a)+Math.abs(b)],`La distancia es |x₂ − x₁| = |${M(b)} − (${M(a)})| = ${Math.abs(b-a)} m: siempre positiva, sin importar el orden.`)},
+ ()=>{const a=R(-15,15),b=nz(-10,10),same=Math.random()<.5;return Q(`Un punto está en x = ${M(a)} m. Movés el origen a x = ${M(b)} m ${same?'manteniendo':'invirtiendo'} el sentido del eje. ¿Cuál es su nueva coordenada (en m)?`,same?a-b:b-a,[same?b-a:a-b,a+b,-(a+b),a],same?`x′ = x − ${M(b)} = ${M(a-b)}: se resta la posición del nuevo origen.`:`x′ = −(x − ${M(b)}) = ${M(b-a)}: además de restar el origen, se cambia el signo porque el eje apunta al revés.`)},
+ ()=>{const k=R(1,8);return P([Q(`¿Cuánto es ${18*k} km/h en m/s?`,5*k,[65*k,50*k,18*k],`1 km/h = 1000 m / 3600 s = 1/3,6 m/s. ${18*k}/3,6 = ${5*k} m/s.`),Q(`¿Cuánto es ${5*k} m/s en km/h?`,18*k,[5*k*10,5*k,18*k/2],`Multiplicás por 3,6: ${5*k}·3,6 = ${18*k} km/h.`)])},
+ CQ([{q:'Para fijar la posición de un cuerpo sobre una recta hace falta…',ok:'Un origen, un sentido positivo y una unidad',wr:['Solo un origen','Solo una unidad de medida','Dos puntos de referencia y un reloj'],exp:'La coordenada x es un número que depende de las tres elecciones: dónde está el 0, hacia dónde crece y qué mide 1.'}])],
+// 2 Funciones de movimiento
+[()=>{const x0=R(-10,10),v=nz(-6,6),t=R(1,8);return Q(`x(t) = ${poly([x0,v],['','t'])} (en m, con t en s). ¿Dónde está el cuerpo en t = ${t} s (en m)?`,x0+v*t,[x0+v,v*t,x0-v*t],`Reemplazás: x(${t}) = ${M(x0)} + ${M(v)}·${t} = ${M(x0+v*t)} m.`)},
+ ()=>{const a=nz(-3,3),t1=R(1,6),c=R(-10,10),b=-a*t1;return Q(`x(t) = ${poly([a,b,c],['t²','t',''])} (m). Además de t = 0, ¿en qué instante vuelve a pasar por x = ${M(c)} m (en s)?`,t1,[t1*2,-t1,Math.abs(b)],`x(t) = ${M(c)} ⇔ ${poly([a,b],['t²','t'])} = 0 ⇔ t(${poly([a,b],['t',''])}) = 0: t = 0 o t = ${t1} s.`)},
+ ()=>{const A=R(1,6),w=P([1,2,4]),per={1:'2π',2:'π',4:'π/2'};return Math.random()<.5?Q(`x(t) = ${A} cos(${w===1?'':w}t) m. ¿Cuál es la mayor distancia al origen (en m)?`,A,[2*A,A*w,A/2===Math.round(A/2)?A/2:A+1],`cos vale entre −1 y 1, así que x va de −${A} a ${A}: como mucho ${A} m del origen.`):Q(`x(t) = ${A} cos(${w===1?'':w}t) m. ¿Cada cuánto tiempo se repite el movimiento (en s)?`,per[w],Object.values(per).filter(x=>x!==per[w]).concat(['4π']),`El período de cos(ωt) es 2π/ω = 2π/${w} = ${per[w]} s.`)},
+ CQ([{q:'En un gráfico x(t), un tramo horizontal significa que el cuerpo…',ok:'Está quieto',wr:['Se mueve con velocidad constante','Acelera','Está en el origen'],exp:'x no cambia mientras pasa el tiempo. Velocidad constante sería una recta inclinada.'},{q:'¿Por qué la función de movimiento x(t) tiene que ser continua?',ok:'Porque un cuerpo no puede saltar de un lugar a otro sin pasar por los intermedios',wr:['Porque el tiempo es continuo y nada más','Porque siempre es un polinomio','No tiene por qué serlo'],exp:'Un salto en x(t) implicaría estar en dos lugares distintos en el mismo instante, o teletransportarse.'}])],
+// 3 Velocidad
+[()=>{const a=nz(-3,3),b=R(-6,6),c=R(-5,5),t1=R(0,4),t2=t1+R(1,4),x=t=>a*t*t+b*t+c;return Q(`x(t) = ${poly([a,b,c],['t²','t',''])} (m). ¿Cuál es la velocidad media entre t = ${t1} s y t = ${t2} s (en m/s)?`,a*(t1+t2)+b,[x(t2)-x(t1),2*a*t2+b,(x(t2)+x(t1))/2===Math.round((x(t2)+x(t1))/2)?(x(t2)+x(t1))/2:a*(t1+t2)],`v̄ = (x(${t2}) − x(${t1}))/(${t2} − ${t1}) = (${M(x(t2))} − ${M(x(t1))})/${t2-t1} = ${M(a*(t1+t2)+b)} m/s.`)},
+ ()=>{const a=nz(-3,3),b=R(-6,6),c=R(-5,5),t=R(0,5);return Q(`x(t) = ${poly([a,b,c],['t²','t',''])} (m). ¿Cuál es la velocidad instantánea en t = ${t} s (en m/s)?`,2*a*t+b,[a*t*t+b*t+c,a*t+b,2*a*t],`v(t) = x′(t) = ${poly([2*a,b],['t',''])}. En t = ${t}: ${M(2*a*t+b)} m/s.`)},
+ ()=>{const a=nz(-3,3),tv=R(1,6),b=-2*a*tv,c=R(-5,5),xv=a*tv*tv+b*tv+c;return Math.random()<.5?Q(`x(t) = ${poly([a,b,c],['t²','t',''])} (m). ¿En qué instante el cuerpo se detiene y cambia de sentido (en s)?`,tv,[2*tv,Math.abs(b),tv+1],`v(t) = ${poly([2*a,b],['t',''])} = 0 en t = ${tv} s: ahí x tiene un ${a<0?'máximo':'mínimo'} y el cuerpo da la vuelta.`):Q(`x(t) = ${poly([a,b,c],['t²','t',''])} (m). ¿En qué posición da la vuelta el cuerpo (en m)?`,xv,[c,tv,xv+a],`v(t) = ${poly([2*a,b],['t',''])} se anula en t = ${tv} s, y x(${tv}) = ${M(xv)} m.`)}],
+// 4 Aceleración
+[()=>{const a=nz(-2,2),b=R(-4,4),c=R(-5,5),t=R(0,4);return Q(`x(t) = ${poly([a,b,c],['t³','t²','t'])} (m). ¿Cuál es la aceleración en t = ${t} s (en m/s²)?`,6*a*t+2*b,[3*a*t*t+2*b*t+c,6*a*t,3*a*t+2*b],`v(t) = ${poly([3*a,2*b,c],['t²','t',''])} y a(t) = v′(t) = ${poly([6*a,2*b],['t',''])}. En t = ${t}: ${M(6*a*t+2*b)} m/s².`)},
+ ()=>{const a=2*R(1,5),t=R(1,8);return Math.random()<.5?Q(`Un auto parte del reposo con aceleración constante de ${a} m/s². ¿Qué distancia recorre en ${t} s (en m)?`,a*t*t/2,[a*t*t,a*t,a*t/2],`Desde el reposo: d = a t²/2 = ${a}·${t*t}/2 = ${a*t*t/2} m.`):Q(`Un auto parte del reposo con aceleración constante de ${a} m/s². ¿Qué velocidad tiene a los ${t} s (en m/s)?`,a*t,[a*t*t/2,a+t,a*t*t],`v = v₀ + a t = 0 + ${a}·${t} = ${a*t} m/s.`)},
+ ()=>{const a=P([2,4,5,8,10]),k=R(1,6),v0=a*k*2,d=v0*v0/(2*a);return Q(`Un auto va a ${v0} m/s y frena con desaceleración constante de ${a} m/s². ¿Qué distancia recorre hasta parar (en m)?`,d,[v0*v0/a,v0/a,v0*v0],`v² = v₀² − 2ad ⇒ d = v₀²/(2a) = ${v0*v0}/${2*a} = ${d} m. Tarda ${v0/a} s.`)},
+ ()=>{const a=nz(-4,4),v0=R(-5,5),x0=R(-5,5),t=R(1,4),x=x0+v0*t+a*t*t/2;return Q(`a = ${M(a)} m/s² (constante), v(0) = ${M(v0)} m/s y x(0) = ${M(x0)} m. ¿Dónde está en t = ${t} s (en m)?`,fr(2*x0+2*v0*t+a*t*t,2),[fr(2*x0+2*v0*t+2*a*t*t,2),fr(2*v0*t+a*t*t,2),fr(2*x0+2*v0*t,2),fr(2*x0+2*v0*t+a*t*t+2,2)],`Integrando dos veces: x(t) = x₀ + v₀t + a t²/2 = ${M(x0)} + ${M(v0*t)} + ${fr(a*t*t,2)} = ${fr(2*x0+2*v0*t+a*t*t,2)} m.`)}],
+// 5 Cinemática en dos dimensiones
+[()=>{const[a,b,c]=P(TRI),x1=R(-5,5),y1=R(-5,5),x2=x1+P([1,-1])*a,y2=y1+P([1,-1])*b;return Q(`¿Qué distancia hay entre ${vs([x1,y1])} y ${vs([x2,y2])} (en m)?`,c,[a+b,c*c,Math.abs(a-b)],`d = √((Δx)² + (Δy)²) = √(${a*a} + ${b*b}) = ${c} m.`)},
+ ()=>{const a=P([2,3]),b=nz(-4,4),Y=(n,d,v)=>{const f=fr(n,d);return 'y = '+(f==='1'?'':f==='−1'?'−':f.includes('/')?'('+f+')':f)+v};return Q(`x(t) = ${a}t, y(t) = ${b===1?'':b===-1?'−':M(b)}t². ¿Cuál es la ecuación de la trayectoria?`,Y(b,a*a,'x²'),[Y(b,a,'x²'),Y(b*a*a,1,'x²'),Y(b,a*a,'x'),Y(-b,a*a,'x²'),Y(b,a*a+1,'x²')],`Despejás t = x/${a} y reemplazás: y = ${M(b)}(x/${a})² = ${Y(b,a*a,'x²').slice(4)}. Es una parábola.`)},
+ ()=>{const[a,b,c]=P(TRI),w=Math.random()<.5;return Q(`Caminás ${a} m hacia el este y después ${b} m hacia el norte. ¿Cuánto vale ${w?'el módulo del desplazamiento':'la distancia recorrida'} (en m)?`,w?c:a+b,[w?a+b:c,Math.abs(a-b),c*c],w?`El desplazamiento une el inicio con el final: √(${a}² + ${b}²) = ${c} m.`:`La distancia recorrida suma lo caminado: ${a} + ${b} = ${a+b} m (el desplazamiento sería ${c} m).`)},
+ ()=>{const vA=R(2,8),vB=R(2,8),t=R(2,10),D=(vA+vB)*t;return Q(`A sale de x = 0 a ${vA} m/s hacia la derecha; al mismo tiempo B sale de x = ${D} m a ${vB} m/s hacia la izquierda. ¿Cuándo se encuentran (en s)?`,t,[D/vA===Math.round(D/vA)?D/vA:t+2,Math.abs(vA-vB)?Math.round(D/Math.abs(vA-vB)):t*2,D],`x_A = ${vA}t y x_B = ${D} − ${vB}t. Igualando: ${vA+vB}t = ${D}, t = ${t} s (en x = ${vA*t} m).`)}],
+// 6 Vectores posición, velocidad y aceleración
+[()=>{const a=nz(-4,4),b=R(-5,5),c=nz(-3,3),d=R(-5,5),t=R(1,4);return Q(`r(t) = (${poly([a,b],['t',''])}, ${poly([c,d],['t²',''])}) m. ¿Cuál es la velocidad en t = ${t} s (en m/s)?`,vs([a,2*c*t]),[vs([a*t+b,c*t*t+d]),vs([a,c*t]),vs([0,2*c]),vs([a+b,2*c*t+d]),vs([-a,2*c*t]),vs([a,-2*c*t]),vs([a+1,2*c*t+1])],`v(t) = r′(t) = (${M(a)}, ${M(2*c)}t). En t = ${t}: ${vs([a,2*c*t])} m/s.`)},
+ ()=>{const k=R(1,5),h=5*k*k,v0=R(2,10);return Math.random()<.5?Q(`Se lanza una piedra horizontalmente desde ${h} m de altura. ¿Cuánto tarda en llegar al suelo (en s)? ${G10}`,k,[2*k,k*k,h/10===Math.round(h/10)?h/10:k+1],`Verticalmente es caída libre: ${h} = 5t², t = ${k} s. La velocidad horizontal no influye.`):Q(`Se lanza una piedra horizontalmente a ${v0} m/s desde ${h} m de altura. ¿A qué distancia horizontal cae (en m)? ${G10}`,v0*k,[v0*k*k,h,v0+k],`Tarda t = √(2h/g) = √(${2*h}/10) = ${k} s, y en ese tiempo avanza ${v0}·${k} = ${v0*k} m.`)},
+ ()=>{const k=R(1,5),vy=10*k;return P([Q(`Un proyectil sale con velocidad vertical inicial de ${vy} m/s. ¿Qué altura máxima alcanza (en m)? ${G10}`,5*k*k,[10*k*k,vy,5*k],`En el punto más alto v_y = 0: h = v₀ᵧ²/(2g) = ${vy*vy}/20 = ${5*k*k} m.`),Q(`Un proyectil sale del suelo con velocidad vertical inicial de ${vy} m/s. ¿Cuánto tiempo está en el aire (en s)? ${G10}`,2*k,[k,4*k,vy],`Sube durante v₀ᵧ/g = ${k} s y baja durante otro tanto: ${2*k} s en total.`),Q(`Se lanza un proyectil a 45° con rapidez ${10*k} m/s. ¿Cuál es su alcance horizontal (en m)? ${G10}`,10*k*k,[5*k*k,20*k*k,10*k],`Alcance = v₀² sen(2θ)/g = ${100*k*k}·1/10 = ${10*k*k} m. A 45° es el máximo posible.`)])},
+ ()=>{const[a,b,c]=P(TRI),sx=P([1,-1]),sy=P([1,-1]);return Q(`v = ${vs([sx*a,sy*b])} m/s. ¿Cuál es la rapidez (en m/s)?`,c,[a+b,c*c,Math.abs(a-b)],`La rapidez es el módulo: √(${a*a} + ${b*b}) = ${c} m/s.`)},
+ CQ([{q:'En un tiro oblicuo sin rozamiento, la aceleración…',ok:'Es siempre (0, −g), también en el punto más alto',wr:['Es cero en el punto más alto','Apunta en la dirección de la velocidad','Disminuye mientras sube'],exp:'La única fuerza es el peso. En el punto más alto se anula v_y, no la aceleración.'},{q:'La aceleración tangencial cambia…',ok:'El módulo de la velocidad',wr:['Solo la dirección de la velocidad','La posición pero no la velocidad','Nada si el movimiento es curvo'],exp:'La componente tangencial cambia la rapidez; la normal (centrípeta) cambia la dirección.'}])],
+// 7 Movimiento circular
+[()=>{const T=P([1,2,3,4,8]),w={1:'2π',2:'π',3:'2π/3',4:'π/2',8:'π/4'};return Q(`Un cuerpo da una vuelta cada ${T} s. ¿Cuál es su velocidad angular (en rad/s)?`,w[T],Object.values(w).filter(x=>x!==w[T]),`ω = 2π/T = 2π/${T} = ${w[T]} rad/s.`)},
+ ()=>{const w=R(1,6),r=R(1,8);return Math.random()<.5?Q(`Un punto gira a ${w} rad/s en un círculo de radio ${r} m. ¿Cuál es su rapidez (en m/s)?`,w*r,[w*w*r,w+r,r*r*w],`v = ωr = ${w}·${r} = ${w*r} m/s.`):Q(`Un punto gira a ${w} rad/s en un círculo de radio ${r} m. ¿Cuál es su aceleración centrípeta (en m/s²)?`,w*w*r,[w*r,w*r*r,w*w*r*r],`a_c = ω²r = v²/r = ${w*w}·${r} = ${w*w*r} m/s². Apunta hacia el centro.`)},
+ ()=>{const L=[['π/6','(√3, 1)'],['π/4','(√2, √2)'],['π/3','(1, √3)'],['π/2','(0, 2)'],['2π/3','(−1, √3)'],['π','(−2, 0)'],['3π/2','(0, −2)'],['5π/6','(−√3, 1)']],k=P(L);return Q(`¿Qué coordenadas cartesianas tiene el punto de coordenadas polares r = 2, θ = ${k[0]}?`,k[1],sh(L.filter(x=>x!==k)).map(x=>x[1]),`x = r cos θ e y = r sen θ: 2·cos(${k[0]}) y 2·sen(${k[0]}) dan ${k[1]}.`)},
+ ()=>{const[T1,T2]=P([[2,3],[3,4],[4,6],[2,4],[3,6],[4,5]]),same=Math.random()<.5;return Q(`Dos corredores parten juntos en una pista circular; uno da la vuelta en ${T1} min y el otro en ${T2} min, ${same?'en el mismo sentido':'en sentidos opuestos'}. ¿Cuándo se vuelven a cruzar (en min)?`,same?fr(T1*T2,T2-T1):fr(T1*T2,T1+T2),[same?fr(T1*T2,T1+T2):fr(T1*T2,T2-T1),M(T1*T2),M(T2-T1),fr(T1+T2,2)],same?`El rápido le saca una vuelta al lento: (1/${T1} − 1/${T2})t = 1, t = ${fr(T1*T2,T2-T1)} min.`:`Entre los dos completan una vuelta: (1/${T1} + 1/${T2})t = 1, t = ${fr(T1*T2,T1+T2)} min.`)},
+ CQ([{q:'En un movimiento circular uniforme, la aceleración…',ok:'No es cero: apunta al centro',wr:['Es cero porque la rapidez es constante','Es tangente a la trayectoria','Apunta hacia afuera'],exp:'La velocidad cambia de dirección todo el tiempo, y eso requiere aceleración centrípeta v²/r.'}])],
+// 8 Transformaciones de Galileo
+[()=>{const vr=R(1,4),vb=vr+R(2,6),t=R(1,6),D=(vb+vr)*t;return Math.random()<.5?Q(`Un bote va a ${vb} m/s respecto del agua, y el río corre a ${vr} m/s. ¿Cuánto tarda en recorrer ${D} m río abajo (en s)?`,t,[D/vb===Math.round(D/vb)?D/vb:t+1,Math.round(D/(vb-vr)),D],`Río abajo las velocidades se suman: ${vb} + ${vr} = ${vb+vr} m/s, y ${D}/${vb+vr} = ${t} s.`):Q(`Un bote va a ${vb} m/s respecto del agua, y el río corre a ${vr} m/s. ¿Qué velocidad tiene respecto de la orilla yendo río arriba (en m/s)?`,vb-vr,[vb+vr,vb,vr],`Río arriba la corriente resta: ${vb} − ${vr} = ${vb-vr} m/s.`)},
+ ()=>{const V=R(5,30),u=R(1,4),f=Math.random()<.5;return Q(`Un tren va a ${V} m/s y un pasajero camina a ${u} m/s ${f?'hacia adelante':'hacia atrás'} dentro del tren. ¿Qué velocidad tiene respecto de la vía (en m/s)?`,f?V+u:V-u,[f?V-u:V+u,V,u],`Teorema de adición: v = V + u′ = ${V} ${f?'+':'−'} ${u} = ${f?V+u:V-u} m/s.`)},
+ ()=>{const[a,b,c]=P(TRI),W=a*R(2,6);return Math.random()<.5?Q(`Un bote cruza un río apuntando perpendicular a la orilla a ${a} m/s; la corriente va a ${b} m/s. ¿Qué rapidez tiene respecto de la orilla (en m/s)?`,c,[a+b,Math.abs(a-b),a],`Las velocidades son perpendiculares: √(${a}² + ${b}²) = ${c} m/s.`):Q(`Un bote cruza un río de ${W} m de ancho apuntando perpendicular a la orilla a ${a} m/s; la corriente va a ${b} m/s. ¿Cuánto lo arrastra río abajo (en m)?`,b*W/a,[W,c*W/a,a*W/b===Math.round(a*W/b)?a*W/b:W+b],`Tarda ${W}/${a} = ${W/a} s en cruzar, y en ese tiempo la corriente lo lleva ${b}·${W/a} = ${b*W/a} m.`)},
+ ()=>{const x0=R(-5,5),v=nz(-8,8),V=nz(-6,6);return Q(`En S, un cuerpo se mueve según x(t) = ${poly([x0,v],['','t'])}. S′ se mueve a ${M(V)} m/s respecto de S (los orígenes coinciden en t = 0). ¿Qué velocidad mide S′ (en m/s)?`,v-V,[v+V,v,-V],`Galileo: x′ = x − Vt = ${M(x0)} + (${M(v)} − ${M(V)})t, así que v′ = v − V = ${M(v-V)} m/s.`)},
+ CQ([{q:'Dos sistemas de referencia se mueven uno respecto del otro con velocidad constante. La aceleración de un cuerpo…',ok:'Es la misma en los dos',wr:['Difiere en la velocidad relativa','Es cero en uno de ellos','Depende de dónde esté el origen'],exp:'Derivando v′ = v − V con V constante queda a′ = a: la aceleración es invariante ante transformaciones de Galileo.'}])]
+];
+//GEN-END
+
+const REG=[
+ {n:'Sistemas de coordenadas',t:'Ubicar un cuerpo en la recta, distancias, unidades y cambio de origen',g:'x',c:'#b9e769',s:'blob',e:['Origen Perdido','Unidad Torcida','Slime Coordenado'],th:'Para ubicar un punto en una recta elegís origen, sentido positivo y unidad; su coordenada x es un número con unidades. La distancia entre x₁ y x₂ es |x₂ − x₁|. Si el nuevo origen está en b: x′ = x − b (mismo sentido) o x′ = b − x (sentido invertido). 1 m/s = 3,6 km/h.'},
+ {n:'Funciones de movimiento',t:'Posición en función del tiempo, gráficos y ejemplos',g:'x(t)',c:'#d4ad82',s:'block',e:['Reloj Parado','Gráfico Mentiroso','Gólem del Tiempo'],th:'El movimiento en una dimensión se describe con x(t), que es continua. Constante: reposo. Lineal x₀ + vt: velocidad constante. Cuadrática: aceleración constante. A cos(ωt): oscila entre −A y A con período 2π/ω. En el gráfico x(t) la pendiente es la velocidad.'},
+ {n:'Velocidad',t:'Velocidad media e instantánea, derivadas y puntos críticos',g:'v',c:'#ff9f43',s:'blob',e:['Promedio Engañoso','Instante Fugaz','Serpiente Veloz'],th:'Velocidad media: v̄ = Δx/Δt = (x(t₂) − x(t₁))/(t₂ − t₁). Instantánea: v(t) = x′(t), el límite de la media cuando Δt → 0. Donde v = 0 el cuerpo se detiene; si v cambia de signo, da la vuelta (máximo o mínimo de x).'},
+ {n:'Aceleración',t:'Aceleración como segunda derivada, MRUV e integración',g:'a',c:'#ef5a6f',s:'ghost',e:['Freno Brusco','Arranque Loco','Hidra Acelerada'],th:'a(t) = v′(t) = x″(t). Con a constante: v = v₀ + at, x = x₀ + v₀t + at²/2 y v² = v₀² + 2a(x − x₀). Integrar a da v (con la condición v₀) e integrar v da x (con x₀). Distancia de frenado: v₀²/(2a).'},
+ {n:'Cinemática en el plano',t:'Puntos y distancias en el plano, trayectorias, encuentros',g:'xy',c:'#6fd3ff',s:'ghost',e:['Desvío Fantasma','Trayectoria Oculta','Espectro del Encuentro'],th:'En el plano la posición es (x(t), y(t)). Distancia: √(Δx² + Δy²). La trayectoria se obtiene eliminando t. El desplazamiento une inicio y fin; la distancia recorrida suma todo el camino. Dos cuerpos se encuentran cuando sus posiciones coinciden en el mismo instante.'},
+ {n:'Vectores r, v y a',t:'Vector velocidad, aceleración tangencial y normal, tiro oblicuo',g:'r⃗',c:'#ff7fbf',s:'blob',e:['Vector Rebelde','Parábola Traviesa','Dragón Balístico'],th:'v⃗ = dr⃗/dt y a⃗ = dv⃗/dt, componente a componente. a tangencial cambia la rapidez; a normal, la dirección. Tiro oblicuo: x = v₀ₓt, y = y₀ + v₀ᵧt − gt²/2. Altura máxima v₀ᵧ²/(2g), tiempo de vuelo 2v₀ᵧ/g (desde el suelo), alcance v₀² sen 2θ/g.'},
+ {n:'Movimiento circular',t:'Coordenadas polares, velocidad y aceleración angular, encuentros',g:'ω',c:'#a99bff',s:'block',e:['Radio Mareado','Ángulo Giratorio','Quimera Centrípeta'],th:'Polares: x = r cos θ, y = r sen θ. ω = dθ/dt; en MCU, ω = 2π/T. Rapidez v = ωr. Aceleración centrípeta a = v²/r = ω²r, hacia el centro; si ω cambia hay además aceleración tangencial αr. Encuentros en pista: misma dirección (1/T₁ − 1/T₂)t = 1; opuestas (1/T₁ + 1/T₂)t = 1.'},
+ {n:'Transformaciones de Galileo',t:'Traslación del origen, composición de movimientos, velocidad relativa',g:'V',c:'#ffd166',s:'ghost',e:['Corriente Traicionera','Pasajero Apurado','Titán Relativo'],th:'Si S′ se mueve con velocidad constante V⃗ respecto de S: r⃗′ = r⃗ − V⃗t, v⃗′ = v⃗ − V⃗ (teorema de adición de velocidades) y a⃗′ = a⃗. Río: a favor de la corriente se suman las velocidades, en contra se restan; cruzando perpendicular, se componen como vectores.'}
+];
+const TITLES=['Aprendiz','Iniciado','Calculista','Hechicero','Mago','Gran Mago','Archimago'];
+const XPL=120,HEARTS=5;
+let uid=0;
+const SH={blob:'M20 92 C14 60 30 22 60 22 C90 22 106 60 100 92 Z',block:'M26 92 L26 40 Q26 28 38 28 L82 28 Q94 28 94 40 L94 92 Z',ghost:'M24 96 L24 54 C24 30 40 18 60 18 C80 18 96 30 96 54 L96 96 L86 88 L76 96 L66 88 L56 96 L46 88 L36 96 Z'};
+function spr(r,boss){const id='cl'+(++uid),body=SH[r.s];return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs><ellipse cx="60" cy="101" rx="42" ry="7" fill="#000" opacity=".3"/>${boss?'<path d="M36 36 L26 6 L50 26 Z M84 36 L94 6 L70 26 Z" fill="#ffe14d"/>':''}<path d="${body}" fill="${r.c}"/><g clip-path="url(#${id})"><ellipse cx="92" cy="76" rx="42" ry="48" fill="#000" opacity=".2"/><ellipse cx="42" cy="32" rx="22" ry="11" fill="#fff" opacity=".28"/></g><circle cx="47" cy="54" r="8.5" fill="#fff"/><circle cx="73" cy="54" r="8.5" fill="#fff"/><circle cx="49" cy="56" r="3.8" fill="#14201f"/><circle cx="75" cy="56" r="3.8" fill="#14201f"/>${boss?'<path d="M38 42 L54 47 M82 42 L66 47" stroke="#14201f" stroke-width="3.5" stroke-linecap="round"/>':''}<text x="60" y="86" text-anchor="middle" font-size="22" font-weight="800" fill="#14201f" opacity=".75" font-family="Nunito,sans-serif">${r.g}</text></svg>`}
+const WIZ='<svg viewBox="0 0 80 100" aria-hidden="true"><ellipse cx="40" cy="95" rx="24" ry="5" fill="#000" opacity=".3"/><path d="M18 92 L28 50 L52 50 L62 92 Z" fill="#ff7a59"/><path d="M40 50 L52 50 L62 92 L44 92 Z" fill="#000" opacity=".18"/><circle cx="40" cy="42" r="11" fill="#f2c9a0"/><path d="M33 49 Q40 62 47 49 Z" fill="#eee"/><path d="M21 36 L59 36 L44 3 Z" fill="#2f6fe0"/><path d="M44 3 L59 36 L47 36 Z" fill="#000" opacity=".2"/><circle cx="36" cy="43" r="1.8" fill="#14201f"/><circle cx="44" cy="43" r="1.8" fill="#14201f"/><path d="M64 30 L67 92" stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"/><circle cx="64" cy="27" r="5.5" fill="#ffe14d"/></svg>';
+
+const $=id=>document.getElementById(id);
+let st={xp:0,done:[],best:{}};
+const save=()=>{try{localStorage.setItem('ifq1',JSON.stringify(st))}catch(e){}};
+const stars=h=>h>=5?3:h>=3?2:1;
+function renderMap(){
+  const lv=Math.floor(st.xp/XPL)+1,ttl=TITLES[Math.min(lv-1,TITLES.length-1)];
+  $('hero').innerHTML=`${WIZ}<div><b>${ttl} · nivel ${lv}</b><div class="small">${st.xp} XP · ${st.done.length} de ${REG.length} regiones</div><div class="xp"><i style="width:${(st.xp%XPL)/XPL*100}%"></i></div></div>`;
+  $('road').innerHTML=REG.map((r,i)=>{const open=i===0||st.done.includes(i-1),done=st.done.includes(i);
+    return `<button class="node" data-i="${i}" ${open?'':'disabled'}><span class="badge" style="background:${r.c}">${r.g}</span><span><h3>${i+1} · ${r.n}</h3><div class="t">${r.t}</div></span><span class="st">${open?spr(r,true):''}${done?`<span class="stars">${'★'.repeat(stars(st.best[i]||1))}${'☆'.repeat(3-stars(st.best[i]||1))}</span>`:open?'Jugar':'Bloqueada'}</span></button>`}).join('');
+}
+let B=null;
+function openRegion(i){B={i,ei:0,hp:3,max:3,hearts:HEARTS,streak:0,last:-1,ok:0,tot:0,xp0:st.xp};$('map').hidden=true;$('battle').hidden=false;$('rname').textContent=`${i+1} · ${REG[i].n}`;$('wizB').innerHTML=WIZ;setEnemy();nextQ();window.scrollTo(0,0)}
+function setEnemy(){const r=REG[B.i],boss=B.ei===2;B.max=boss?5:3;B.hp=B.max;$('ename').textContent=r.e[B.ei]+(boss?' (jefe)':'');$('esvg').innerHTML=spr(r,boss);$('eleft').textContent=`Enemigo ${B.ei+1} de 3`;drawBars()}
+function drawBars(){$('hpbar').style.width=(B.hp/B.max*100)+'%';$('hearts').textContent='♥'.repeat(B.hearts)+'♡'.repeat(HEARTS-B.hearts);$('combo').textContent=B.streak>=2?`Racha de ${B.streak}${B.streak>=3?' · golpe crítico':''}`:''}
+function nextQ(){const gs=G[B.i];let k;do{k=Math.floor(Math.random()*gs.length)}while(gs.length>1&&k===B.last);B.last=k;B.q=gs[k]();B.done=false;
+  $('qcard').innerHTML=B.q.q;$('opts').innerHTML=B.q.opts.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('');$('fb').hidden=true}
+function answer(j){if(B.done)return;B.done=true;B.tot++;const pick=B.q.opts[j],good=pick===B.q.ok;
+  [...$('opts').children].forEach((b,x)=>{b.disabled=true;if(B.q.opts[x]===B.q.ok)b.classList.add('ok');else if(x===j)b.classList.add('no')});
+  let msg;
+  if(good){B.ok++;B.streak++;const dmg=B.streak>=3?2:1;B.hp=Math.max(0,B.hp-dmg);st.xp+=dmg===2?15:10;msg=`<p><b>${dmg===2?'¡Golpe crítico!':'¡Correcto!'}</b> ${dmg===2?'−2':'−1'} de vida al enemigo.</p>`;
+    const a=$('arena');a.classList.remove('hit');void a.offsetWidth;a.classList.add('hit');
+    if(B.hp===0)msg+=`<p><b>Derrotaste a ${REG[B.i].e[B.ei]}.</b></p>`}
+  else{B.streak=0;B.hearts--;msg=`<p><b>Fallaste.</b> La respuesta era <b>${B.q.ok}</b>. Perdés una vida.</p>`}
+  drawBars();save();
+  const fb=$('fb');fb.className='fb'+(good?'':' bad');fb.innerHTML=`${msg}<p>${B.q.exp}</p><button class="go" id="cont">Seguir</button>`;fb.hidden=false;$('cont').focus({preventScroll:true});
+}
+function cont(){if(B.hearts<=0)return result(false);if(B.hp===0){B.ei++;if(B.ei>2)return result(true);setEnemy()}nextQ()}
+function result(win){const i=B.i,r=REG[i];let h;
+  if(win){if(!st.done.includes(i))st.done.push(i);st.best[i]=Math.max(st.best[i]||0,B.hearts);st.xp+=50;save();const s=stars(B.hearts);
+    h=`<h2>¡Región superada!</h2><div class="esvg" style="margin:0 auto">${spr(r,true)}</div><p>Venciste a <b>${r.e[2]}</b> con ${B.hearts} vidas: <span class="stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span></p><p>${B.ok} de ${B.tot} respuestas correctas · +${st.xp-B.xp0} XP (incluye 50 de bonus).</p><div class="row">${i<REG.length-1?'<button class="go" data-a="next">Siguiente región</button>':''}<button class="ghost" data-a="map">Volver al mapa</button></div>`}
+  else h=`<h2>Te quedaste sin vidas</h2><p>${r.e[B.ei]} sigue en pie. Llegaste con ${B.ok} de ${B.tot} correctas. Leé el pergamino y volvé a intentar.</p><div class="row"><button class="go" data-a="retry">Reintentar</button><button class="ghost" data-a="scroll">Pergamino</button><button class="ghost" data-a="map">Volver al mapa</button></div>`;
+  showOv(h)}
+function showOv(h){$('box').innerHTML=h;$('ov').hidden=false;const f=$('box').querySelector('button');if(f)f.focus()}
+function scroll(){const r=REG[B?B.i:0];showOv(`<h2>Pergamino</h2><h3 style="font-size:20px;margin-bottom:10px">${r.n}</h3><p>${r.th}</p><div class="row"><button class="go" data-a="close">Volver a la batalla</button></div>`)}
+function toMap(){$('ov').hidden=true;$('battle').hidden=true;$('map').hidden=false;B=null;renderMap();window.scrollTo(0,0)}
+
+$('road').addEventListener('click',e=>{const n=e.target.closest('.node');if(n&&!n.disabled)openRegion(+n.dataset.i)});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(+b.dataset.j)});
+$('fb').addEventListener('click',e=>{if(e.target.id==='cont')cont()});
+$('back').addEventListener('click',toMap);
+$('scrollBtn').addEventListener('click',scroll);
+$('box').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;
+  if(a==='map')toMap();else if(a==='next'){const n=B.i+1;$('ov').hidden=true;openRegion(n)}else if(a==='retry'){const n=B.i;$('ov').hidden=true;openRegion(n)}else if(a==='scroll')scroll();else if(a==='close'){$('ov').hidden=true;if(B&&(B.hearts<=0))result(false)}});
+$('reset').addEventListener('click',()=>showOv('<h2>¿Borrar progreso?</h2><p>Se pierden tu XP y las regiones superadas.</p><div class="row"><button class="go" id="yes">Sí, borrar</button><button class="ghost" data-a="map">Cancelar</button></div>'));
+document.addEventListener('click',e=>{if(e.target.id==='yes'){st={xp:0,done:[],best:{}};save();toMap()}});
+document.addEventListener('keydown',e=>{if(!B||$('battle').hidden||!$('ov').hidden)return;if(!B.done&&e.key>='1'&&e.key<='4')answer(+e.key-1);else if(B.done&&e.key==='Enter'&&document.activeElement.id!=='cont')cont()});
+
+const start=d=>{if(d&&typeof d.xp==='number')st=d;else{try{const s=JSON.parse(localStorage.getItem('ifq1'));if(s&&typeof s.xp==='number')st=s}catch(e){}}renderMap()};
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

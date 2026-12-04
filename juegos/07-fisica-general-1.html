@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Física General I Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a learning game, bright and characterful but readable
+   IDEA a wizard's quest map through the ten units of Física General I (FaMAF), each guarded by a creature
+   PICTURE the battle arena: the enemy sprite large with its life bar, the question as the spell to cast
+   COLOUR one night-teal world in both themes, cream ink, coral for the hero, lemon for hits and correct answers
+   TYPE Cinzel for titles + Nunito for text
+   LAYOUT map: header band then a road of stations; battle: arena beside the question on laptop, stacked on phone */
+:root{color-scheme:dark;--bg:#0c3b3d;--deep:#082a2c;--panel:#124c4e;--line:#1f6466;--ink:#f6f1e6;--mute:#a9cbc7;--coral:#ff7a59;--lemon:#ffe14d;--bad:#ff6b6b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
+.top{background:var(--deep);border-bottom:4px solid var(--line);padding:22px 0 20px}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.top h1{font-size:clamp(34px,6vw,52px);font-weight:900;color:var(--lemon)}
+.top p{margin:6px 0 0;color:var(--mute)}
+.hero{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:10px 14px}
+.hero svg{width:56px;height:70px;flex:none}
+.hero b{display:block;font-size:17px}
+.xp{height:10px;width:170px;background:var(--deep);border-radius:6px;overflow:hidden;margin-top:6px}
+.xp i{display:block;height:100%;background:var(--lemon);border-radius:6px}
+.small{font-size:13px;color:var(--mute)}
+.road{position:relative;padding:28px 0 40px}
+.road:before{content:"";position:absolute;left:calc(max(16px,4vw) + 31px);top:40px;bottom:60px;width:8px;border-radius:4px;background:repeating-linear-gradient(var(--line) 0 14px,transparent 14px 24px)}
+.node{position:relative;display:grid;grid-template-columns:70px minmax(0,1fr) 92px;gap:14px;align-items:center;width:100%;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 14px 12px 0;margin:0 0 14px;min-height:96px;transition:transform .15s}
+.node:hover:not(:disabled){transform:translateX(4px);border-color:var(--lemon)}
+.node:disabled{opacity:.5;cursor:not-allowed}
+.badge{justify-self:center;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:800 24px Nunito,sans-serif;color:#10302f;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 0 0 5px var(--bg)}
+.node h3{font-size:19px}
+.node .t{font-size:14px;color:var(--mute);margin-top:4px}
+.node .st{text-align:center;font-weight:800;font-size:14px}
+.node .st svg{width:64px;height:64px;display:block;margin:0 auto}
+.stars{color:var(--lemon);letter-spacing:2px}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:30px}
+.link{color:var(--mute);text-decoration:underline;padding:10px 0;min-height:44px}
+/* battle */
+#battle{min-height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:10px;padding:10px max(16px,3vw);background:var(--deep);border-bottom:4px solid var(--line);flex-wrap:wrap}
+.bar h2{font-size:18px;flex:1}
+.pill{background:var(--panel);border-radius:10px;padding:8px 12px;min-height:44px;font-weight:800}
+.hearts{color:var(--coral);font-size:20px;letter-spacing:2px;white-space:nowrap}
+.field{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;padding:20px max(16px,3vw);max-width:1200px;width:100%;margin:0 auto}
+.arena{background:linear-gradient(var(--deep),var(--panel));border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;border:2px solid var(--line)}
+.ename{font-family:Cinzel,serif;font-size:20px;text-align:center}
+.hp{width:100%;max-width:300px;height:14px;background:var(--deep);border-radius:8px;overflow:hidden;margin:8px 0 2px}
+.hp i{display:block;height:100%;background:var(--bad);transition:width .35s}
+.esvg{width:min(240px,70%);aspect-ratio:1}
+.esvg svg{width:100%;height:100%}
+.duel{display:flex;align-items:flex-end;justify-content:space-between;width:100%}
+.duel>svg{width:64px;height:80px;flex:none}
+.hit .esvg{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-10px) rotate(-4deg)}40%{transform:translateX(9px) rotate(3deg)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.hit .esvg{animation:none}.node,.hp i{transition:none}}
+.combo{min-height:22px;font-weight:800;color:var(--lemon)}
+.qcard{background:var(--ink);color:#16302f;border-radius:18px;padding:20px;font-size:18px;line-height:1.5;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.qcard b{white-space:nowrap}
+.mx2,.mx3,.mx4{display:inline-grid;gap:0 .7em;padding:.1em .45em;margin:2px;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:5px;vertical-align:middle;text-align:right;white-space:nowrap;line-height:1.35}
+.mx2{grid-template-columns:repeat(2,auto)}
+.mx3{grid-template-columns:repeat(3,auto)}
+.mx4{grid-template-columns:repeat(4,auto)}
+.mx4>span:nth-child(4n){border-left:1px dashed currentColor;padding-left:.5em}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.opt{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:56px;font-weight:700;font-size:16px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--lemon)}
+.opt.ok{background:var(--lemon);color:#16302f;border-color:var(--lemon)}
+.opt.no{background:var(--bad);color:#2a0d0d;border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;background:var(--deep);border-left:6px solid var(--lemon);border-radius:12px;padding:14px 16px}
+.fb.bad{border-left-color:var(--bad)}
+.fb p{margin:0 0 8px}
+.go{background:var(--coral);color:#2a120a;font-weight:800;border-radius:12px;padding:12px 20px;min-height:48px}
+.go:hover{filter:brightness(1.08)}
+.ov{position:fixed;inset:0;background:rgba(4,20,21,.82);display:grid;place-items:center;padding:16px;z-index:5}
+.box{background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:24px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.box h2{font-size:30px;color:var(--lemon);margin-bottom:10px}
+.box .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.ghost{background:var(--deep);border-radius:12px;padding:12px 18px;min-height:48px;font-weight:700}
+@media(max-width:820px){.field{grid-template-columns:minmax(0,1fr);gap:14px}.esvg{width:min(150px,45%)}.duel>svg{width:48px;height:60px}}
+@media(max-width:600px){.top .wrap{grid-template-columns:minmax(0,1fr)}.node{grid-template-columns:62px minmax(0,1fr)}.node .st{grid-column:2;text-align:left}.node .st svg{display:none}.road:before{left:calc(max(16px,4vw) + 27px)}.opts{grid-template-columns:minmax(0,1fr)}.qcard{font-size:17px;padding:16px}.xp{width:140px}}
+</style>
+</head>
+<body>
+<section id="map">
+  <header class="top"><div class="wrap">
+    <div><h1>Física General I Quest</h1><p>Física General I · FaMAF UNC. Diez regiones, una por unidad del programa 2026.</p></div>
+    <div class="hero" id="hero"></div>
+  </div></header>
+  <div class="wrap"><div class="road" id="road"></div>
+  <div class="foot"><span class="small">Las preguntas se generan al azar: cada partida es distinta.</span><button class="link" id="reset">Borrar progreso</button></div></div>
+</section>
+
+<section id="battle" hidden>
+  <div class="bar">
+    <button class="pill" id="back">← Mapa</button>
+    <h2 id="rname"></h2>
+    <button class="pill" id="scrollBtn">Pergamino</button>
+    <span class="hearts" id="hearts" aria-label="vidas"></span>
+  </div>
+  <div class="field">
+    <div class="arena" id="arena">
+      <div class="ename" id="ename"></div>
+      <div class="hp"><i id="hpbar"></i></div>
+      <div class="small" id="eleft"></div>
+      <div class="duel"><span id="wizB"></span><div class="esvg" id="esvg"></div><span style="width:48px"></span></div>
+      <div class="combo" id="combo"></div>
+    </div>
+    <div>
+      <div class="qcard" id="qcard"></div>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb" hidden></div>
+    </div>
+  </div>
+</section>
+
+<div class="ov" id="ov" hidden><div class="box" id="box"></div></div>
+
+<script>
+{
+//GEN-START
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+const M=s=>String(s).replace(/-/g,'−');
+const sup=n=>`<sup>${M(n)}</sup>`;
+function Q(q,ok,wr,exp){ok=M(ok);const o=[ok];for(const w of wr){const s=M(w);if(!o.includes(s)&&o.length<4)o.push(s)}
+  if(/^−?\d+$/.test(ok)){const v=+ok.replace('−','-');let d=1;while(o.length<4){for(const x of[v+d,v-d]){const s=M(x);if(o.length<4&&!o.includes(s))o.push(s)}d++}}
+  return{q,ok,opts:sh(o),exp}}
+const CQ=list=>()=>{const it=P(list);return Q(it.q,it.ok,it.wr,it.exp)};
+const nz=(a,b)=>{let v;do{v=R(a,b)}while(v===0);return v};
+const fr=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;return d===1?M(n):M(n)+'/'+d};
+const vs=v=>M('('+v.join(', ')+')');
+const TRI=[[3,4,5],[6,8,10],[5,12,13],[8,6,10],[4,3,5],[9,12,15]];
+const G10='(g = 10 m/s²)';
+const dec=x=>String(x).replace('.',',');
+
+const G=[
+// 1 Leyes de Newton
+[()=>{const m=R(1,20),a=R(1,10);return P([Q(`Sobre un cuerpo de ${m} kg actúa una fuerza neta que le da una aceleración de ${a} m/s². ¿Cuánto vale la fuerza (en N)?`,m*a,[m+a,a,m],`Segunda ley: F = m·a = ${m}·${a} = ${m*a} N.`),Q(`Una fuerza neta de ${m*a} N actúa sobre un cuerpo de ${m} kg. ¿Qué aceleración tiene (en m/s²)?`,a,[m*a*m,m,m*a],`a = F/m = ${m*a}/${m} = ${a} m/s².`)])},
+ ()=>{const[a,b,c]=P(TRI),k=R(1,3);return Q(`Sobre un cuerpo actúan dos fuerzas perpendiculares de ${a*k} N y ${b*k} N. ¿Cuánto vale la fuerza resultante (en N)?`,c*k,[(a+b)*k,Math.abs(a-b)*k,c*c*k*k],`Las fuerzas se suman como vectores: √(${a*k}² + ${b*k}²) = ${c*k} N.`)},
+ ()=>{const k=R(1,6),h=5*k*k,m=R(1,10);return P([Q(`Se suelta un objeto desde ${h} m. ¿Con qué velocidad llega al suelo (en m/s)? ${G10}`,10*k,[5*k,10*k*k,h],`v = √(2gh) = √(${20*h}) = ${10*k} m/s. Con energías: mgh = mv²/2, la masa no importa.`),Q(`¿Cuánto pesa un cuerpo de ${m} kg en la Tierra (en N)? ${G10}`,10*m,[m,m/10===Math.round(m/10)?m/10:m+10,100*m],`P = m·g = ${m}·10 = ${10*m} N. La masa (${m} kg) no cambia de planeta en planeta; el peso sí.`)])},
+ CQ([{q:'Un libro está apoyado sobre una mesa. El par acción-reacción de su peso es…',ok:'La fuerza con que el libro atrae a la Tierra',wr:['La normal que hace la mesa','La fuerza que el libro hace sobre la mesa','No tiene par: está en equilibrio'],exp:'El peso es la atracción Tierra → libro; su reacción es libro → Tierra. La normal equilibra al peso pero actúa sobre el mismo cuerpo: no es su par.'},{q:'Si la fuerza neta sobre un cuerpo es cero, el cuerpo…',ok:'Está en reposo o se mueve con velocidad constante',wr:['Necesariamente está en reposo','Va frenando hasta pararse','Se mueve en círculos'],exp:'Primera ley (inercia): sin fuerza neta no cambia la velocidad, sea cual sea.'}])],
+// 2 Ejemplos de las leyes de Newton
+[()=>{const m=R(1,10);return P([Q(`Un bloque baja por un plano inclinado sin rozamiento con sen θ = 3/5. ¿Qué aceleración tiene (en m/s²)? ${G10}`,6,[8,10,5],`a = g sen θ = 10·3/5 = 6 m/s². No depende de la masa.`),Q(`Un bloque de ${m} kg está en un plano inclinado con sen θ = 3/5 (cos θ = 4/5). ¿Cuánto vale la normal (en N)? ${G10}`,8*m,[6*m,10*m,m],`N = mg cos θ = ${m}·10·4/5 = ${8*m} N: equilibra la componente del peso perpendicular al plano.`),Q(`Un bloque baja por un plano inclinado con sen θ = 3/5, cos θ = 4/5 y μ = 1/4. ¿Qué aceleración tiene (en m/s²)? ${G10}`,4,[6,2,8],`a = g(sen θ − μ cos θ) = 10(3/5 − 1/4·4/5) = 10·2/5 = 4 m/s².`)])},
+ ()=>{const m1=R(1,8),m2=R(1,8);return Math.random()<.5?Q(`Un bloque de ${m1} kg sobre una mesa sin rozamiento está atado a otro de ${m2} kg que cuelga por una polea. ¿Qué aceleración tienen (en m/s²)? ${G10}`,fr(10*m2,m1+m2),[fr(10*m1,m1+m2),'10',fr(10*m2,m1),fr(10*m2,m1+2*m2)],`El peso del que cuelga (${10*m2} N) acelera a los dos: a = m₂g/(m₁ + m₂) = ${10*m2}/${m1+m2} = ${fr(10*m2,m1+m2)} m/s².`):Q(`Un bloque de ${m1} kg sobre una mesa sin rozamiento está atado a otro de ${m2} kg que cuelga. ¿Cuánto vale la tensión de la cuerda (en N)? ${G10}`,fr(10*m1*m2,m1+m2),[M(10*m2),fr(10*m2,m1+m2),fr(10*m1,m1+m2),fr(10*m1*m2,m2)],`a = ${fr(10*m2,m1+m2)} m/s², y la tensión es lo único que tira del bloque de la mesa: T = m₁a = ${fr(10*m1*m2,m1+m2)} N (menos que el peso del que cuelga).`)},
+ ()=>{const m=R(1,10),k=R(1,5),F=k*m*10+m*R(1,6);return Q(`Empujás un bloque de ${m} kg con ${F} N sobre un piso con μ<sub>d</sub> = ${dec(k/10)}. ¿Qué aceleración tiene (en m/s²)? ${G10}`,fr(F-k*m*10,m),[fr(F,m),fr(F+k*m*10,m),fr(F-k*m,m)],`Rozamiento: f = μN = ${dec(k/10)}·${10*m} = ${k*m*10} N. a = (${F} − ${k*m*10})/${m} = ${fr(F-k*m*10,m)} m/s².`)},
+ ()=>{const m=R(1,6),v=R(3,10),r=P([1,2,4,5]);return Q(`Un cuerpo de ${m} kg gira a ${v} m/s en un círculo de ${r} m de radio. ¿Qué fuerza centrípeta necesita (en N)?`,fr(m*v*v,r),[fr(m*v,r),M(m*v*v),fr(m*v*v,2*r),fr(v*v,r),fr(m*v*v+1,r),fr(2*m*v*v,r)],`F = mv²/r = ${m}·${v*v}/${r} = ${fr(m*v*v,r)} N, dirigida hacia el centro.`)},
+ CQ([{q:'El rozamiento estático máximo vale μₑN. Si empujás un bloque con menos fuerza que eso…',ok:'El rozamiento iguala a tu fuerza y el bloque no se mueve',wr:['El rozamiento vale μₑN igual','El bloque se mueve despacio','El rozamiento es cero'],exp:'El rozamiento estático se ajusta a lo necesario para impedir el movimiento, hasta el máximo μₑN.'}])],
+// 3 Gravitación
+[()=>{const a=P([2,3]),d=P([2,3,4,1/2]),num=a,den=d*d;const ok=d===1/2?fr(4*a,1):fr(a,d*d);return Q(`Dos masas se atraen con fuerza F. Si una masa se multiplica por ${a} y la distancia por ${d===1/2?'1/2':d}, ¿cuánto vale la nueva fuerza?`,`${ok}·F`.replace(/^1·F$/,'F'),[`${d===1/2?fr(a,2):fr(a,d)}·F`,`${d===1/2?fr(a,4):fr(a*d*d,1)}·F`,`${fr(a*2,1)}·F`,`${d===1/2?fr(2*a,1):fr(a,2*d*d)}·F`].map(s=>s.replace(/^1·F$/,'F')),`F = Gm₁m₂/d²: proporcional a cada masa e inversa al cuadrado de la distancia. ${a}/(${d===1/2?'1/2':d})² = ${ok}.`)},
+ ()=>{const n=R(1,4);return Q(`¿Cuánto vale la gravedad a una altura h = ${n===1?'':n}R sobre la superficie terrestre (R = radio de la Tierra)? ${G10}`,fr(10,(n+1)**2),[fr(10,n*n),fr(10,n+1),fr(10,2*n),fr(10,(n+1)**3)],`g(h) = g·R²/(R + h)² = 10/(1 + ${n})² = ${fr(10,(n+1)**2)} m/s².`)},
+ ()=>{const k=P([2,3]),r=k*k;return Q(`Un satélite está en una órbita circular ${r} veces más grande que la de otro. ¿Cuántas veces más tarda en dar una vuelta?`,k**3,[r,r*r,k],`Tercera ley de Kepler: T² ∝ r³. T ∝ r^(3/2) = ${r}^(3/2) = ${k**3}.`)},
+ CQ([{q:'¿Cuánto vale la velocidad de escape comparada con la de una órbita circular rasante?',ok:'√2 veces mayor',wr:['El doble','Igual','La mitad'],exp:'Órbita: v² = GM/R; escape: v²/2 = GM/R, o sea v² = 2GM/R.'},{q:'La segunda ley de Kepler (áreas iguales en tiempos iguales) es consecuencia de…',ok:'La conservación del momento angular',wr:['La conservación de la energía','Que la órbita es una elipse','Que la masa del planeta es pequeña'],exp:'La gravedad es central (no hace torque respecto del Sol): L se conserva, y dA/dt = L/(2m) es constante.'},{q:'En una órbita circular, la energía total del satélite es…',ok:'Negativa: E = −GMm/(2r)',wr:['Cero','Positiva','Igual a la cinética'],exp:'E = K + U = GMm/(2r) − GMm/r. Que sea negativa significa que está ligado.'}])],
+// 4 Movimiento oscilatorio armónico
+[()=>{const w=P([1,2,4]),m=R(1,5),k=m*w*w,per={1:'2π',2:'π',4:'π/2'};return Q(`Una masa de ${m} kg cuelga de un resorte de k = ${k} N/m. ¿Cuál es el período de oscilación (en s)?`,per[w],Object.values(per).filter(x=>x!==per[w]).concat(['4π']),`ω = √(k/m) = √(${k}/${m}) = ${w} rad/s, y T = 2π/ω = ${per[w]} s.`)},
+ ()=>{const A=R(1,6),w=R(1,6);return Math.random()<.5?Q(`x(t) = ${A} cos(${w}t) m. ¿Cuál es la velocidad máxima (en m/s)?`,A*w,[A*w*w,A,w],`v(t) = −${A*w} sen(${w}t): su máximo es Aω = ${A*w} m/s, al pasar por el equilibrio.`):Q(`x(t) = ${A} cos(${w}t) m. ¿Cuál es la aceleración máxima (en m/s²)?`,A*w*w,[A*w,A*A*w,w*w],`a(t) = −ω²x: su máximo es Aω² = ${A*w*w} m/s², en los extremos.`)},
+ ()=>{const k=R(1,10)*10,A=P([1,2,3]);return Q(`Un resorte de k = ${k} N/m oscila con amplitud ${A} m. ¿Cuál es su energía total (en J)?`,k*A*A/2,[k*A,k*A*A,k*A/2],`E = kA²/2 = ${k}·${A*A}/2 = ${k*A*A/2} J. Se conserva: es toda potencial en los extremos y toda cinética en el centro.`)},
+ ()=>{const n=P([2,3,4]);return Math.random()<.5?Q(`Si la longitud de un péndulo se multiplica por ${n*n}, su período…`,`se multiplica por ${n}`,[`se multiplica por ${n*n}`,`se divide por ${n}`,'no cambia'],`T = 2π√(L/g): es proporcional a √L, y √${n*n} = ${n}.`):Q(`Si la masa colgada de un péndulo ideal se multiplica por ${n}, su período…`,'no cambia',[`se multiplica por ${n}`,`se multiplica por √${n}`,`se divide por ${n}`],`T = 2π√(L/g) no depende de la masa (para amplitudes pequeñas).`)},
+ CQ([{q:'El módulo de Young de un material mide…',ok:'La relación entre tensión (fuerza/área) y deformación relativa',wr:['La fuerza máxima antes de romperse','Su densidad','Cuánto se calienta al estirarse'],exp:'Ley de Hooke para sólidos: F/A = Y·ΔL/L. Equivale a una constante de resorte que no depende del tamaño de la pieza.'}])],
+// 5 Momento lineal
+[()=>{const m1=P([4,5,6]),m2=m1*R(10,15),u=R(1,3),vb=u*m2/m1;return Q(`Una persona de ${m2} kg en patines, quieta, tira hacia adelante una bolsa de ${m1} kg a ${vb} m/s. ¿Con qué velocidad retrocede (en m/s)?`,u,[vb,fr(m2,vb),u*m1],`Al principio p = 0, así que m₁v₁ = m₂v₂: ${m1}·${vb} = ${m2}·v, v = ${u} m/s hacia atrás.`)},
+ ()=>{let m1,m2,x1,x2;do{m1=R(1,6);m2=R(1,6);x1=R(-5,5);x2=R(-5,5)}while(m1===m2||x1===x2||!x1||!x2);return Q(`Hay ${m1} kg en x = ${M(x1)} m y ${m2} kg en x = ${M(x2)} m. ¿Dónde está el centro de masa (en m)?`,fr(m1*x1+m2*x2,m1+m2),[fr(x1+x2,2),fr(m1*x2+m2*x1,m1+m2),fr(m1*x1+m2*x2,m1*m2),fr(m1*x1-m2*x2,m1+m2),fr(m1*x1+m2*x2+1,m1+m2),fr(m1*x1+m2*x2-1,m1+m2)],`x_cm = (m₁x₁ + m₂x₂)/(m₁ + m₂) = (${M(m1*x1)} + ${M(m2*x2)})/${m1+m2} = ${fr(m1*x1+m2*x2,m1+m2)} m.`)},
+ ()=>{const m=R(1,4),v1=R(2,10),v2=R(1,v1);return Q(`Una pelota de ${m} kg llega a una pared a ${v1} m/s y rebota a ${v2} m/s. ¿Cuánto vale el impulso que recibe (en N·s)?`,m*(v1+v2),[m*(v1-v2),m*v1,m*v2],`Impulso = Δp = m(v_f − v_i) = ${m}·(${v2} − (−${v1})) = ${m*(v1+v2)} N·s, tomando positivo el sentido del rebote. Rebotar implica más impulso que solo frenar.`)},
+ CQ([{q:'El momento lineal total de un sistema se conserva si…',ok:'La fuerza externa neta es cero',wr:['No hay fuerzas internas','Todos los choques son elásticos','La energía se conserva'],exp:'Las fuerzas internas se cancelan de a pares (acción y reacción). Solo las externas cambian el momento total.'},{q:'Una granada en vuelo explota. Justo después, el centro de masa de los fragmentos…',ok:'Sigue la misma parábola que traía',wr:['Se detiene','Cae verticalmente','Sale en la dirección del fragmento más grande'],exp:'La explosión solo tiene fuerzas internas; la externa sigue siendo el peso total, así que el CM no se entera.'}])],
+// 6 Momento angular
+[()=>{const u=[nz(-3,3),nz(-3,3),nz(-3,3)],v=[nz(-3,3),nz(-3,3),nz(-3,3)],c=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];if(c.filter(x=>x).length<2)return G[5][0]();return Q(`Calculá <b>${vs(u)} × ${vs(v)}</b>`,vs(c),[vs(c.map(x=>-x)),vs([u[1]*v[2]+u[2]*v[1],u[2]*v[0]+u[0]*v[2],u[0]*v[1]+u[1]*v[0]]),vs(u.map((x,i)=>x*v[i])),vs([c[0],-c[1],c[2]]),vs([c[1],c[0],c[2]]),vs([c[0]+1,c[1],c[2]-1])],`Con el determinante: (${M(u[1])}·${M(v[2])} − ${M(u[2])}·${M(v[1])}, ${M(u[2])}·${M(v[0])} − ${M(u[0])}·${M(v[2])}, ${M(u[0])}·${M(v[1])} − ${M(u[1])}·${M(v[0])}). Ojo: u × v = −(v × u).`)},
+ ()=>{const r=R(1,5),F=R(2,20),[s,c,lab]=P([[1,1,'90°'],[1,2,'30°']]);return Q(`Aplicás una fuerza de ${F*c} N a ${r} m del eje, formando un ángulo de ${lab} con la palanca. ¿Cuánto vale el torque (en N·m)?`,r*F,[r*F*c,F*c,r+F*c],`τ = rF sen θ = ${r}·${F*c}·sen ${lab} = ${r*F} N·m.${lab==='30°'?' Con sen 30° = 1/2.':''}`)},
+ ()=>{const I1=R(2,8),w1=R(1,6),f=P([2,3,4]);return Q(`Una patinadora gira a ${w1} vueltas/s y cierra los brazos: su momento de inercia se divide por ${f}. ¿A cuántas vueltas/s gira ahora?`,w1*f,[fr(w1,f),w1,w1*f*f],`Sin torque externo se conserva L = Iω: si I baja ${f} veces, ω sube ${f} veces: ${w1*f} vueltas/s.`)},
+ CQ([{q:'Una fuerza central (que apunta siempre hacia un punto fijo)…',ok:'Conserva el momento angular respecto de ese punto',wr:['Conserva el momento lineal','No hace trabajo nunca','Produce un movimiento rectilíneo'],exp:'r y F son paralelos, así que τ = r × F = 0 y dL/dt = 0. De ahí sale la ley de las áreas.'},{q:'Un par de fuerzas (iguales, opuestas y no alineadas) produce…',ok:'Torque, pero fuerza neta cero',wr:['Fuerza neta pero no torque','Ni fuerza ni torque','Traslación pura'],exp:'Las fuerzas se cancelan, pero sus torques se suman: el cuerpo gira sin que su CM acelere.'}])],
+// 7 Trabajo y energía
+[()=>{const F=R(2,20),d=R(1,10),t=P([1,2,5]);return P([Q(`Empujás un carro con ${F} N a lo largo de ${d} m, en la dirección del movimiento. ¿Cuánto trabajo hacés (en J)?`,F*d,[F+d,fr(F,d),F*d*2],`W = F·d·cos 0° = ${F}·${d} = ${F*d} J.`),Q(`Hacés ${F*d*t} J de trabajo en ${t} s. ¿Qué potencia desarrollás (en W)?`,F*d,[F*d*t*t,F*d*t,t],`P = W/t = ${F*d*t}/${t} = ${F*d} W.`)])},
+ ()=>{const m=P([2,4,8]),v=R(1,6)*2,W=m*v*v/2;return Q(`Sobre un cuerpo de ${m} kg en reposo se hace un trabajo neto de ${W} J. ¿Qué velocidad alcanza (en m/s)?`,v,[v*v,W/m,2*v],`Teorema trabajo-energía: W = mv²/2, v = √(2W/m) = √(${2*W/m}) = ${v} m/s.`)},
+ ()=>{const n=R(1,10),k=200*n,c=P([1,2,3]);return Q(`Un resorte de k = ${k} N/m se comprime ${dec(c/10)} m. ¿Cuánta energía potencial guarda (en J)?`,n*c*c,[2*n*c*c,20*n*c,n*c],`U = kx²/2 = ${k}·${dec(c*c/100)}/2 = ${n*c*c} J.`)},
+ ()=>{const k=R(1,5),h=5*k*k;return Q(`Un carrito de montaña rusa parte del reposo a ${h} m de altura. Sin rozamiento, ¿con qué velocidad pasa por el punto más bajo (en m/s)? ${G10}`,10*k,[5*k,10*k*k,h],`Se conserva la energía: mgh = mv²/2, v = √(2gh) = √(${20*h}) = ${10*k} m/s. No depende de la forma del camino.`)},
+ CQ([{q:'Una fuerza es conservativa si…',ok:'Su trabajo entre dos puntos no depende del camino',wr:['No hace trabajo','Es constante','Conserva el momento lineal'],exp:'Equivale a que el trabajo en un camino cerrado sea cero, y a que exista una energía potencial con F = −dU/dx. El rozamiento no es conservativo.'},{q:'En un gráfico U(x), los puntos de equilibrio estable son…',ok:'Los mínimos de U',wr:['Los máximos de U','Donde U = 0','Donde U es más grande'],exp:'F = −dU/dx se anula en los extremos; en un mínimo, cualquier desplazamiento genera una fuerza que te devuelve.'}])],
+// 8 Colisiones
+[()=>{let m1,m2,v1,v2;do{m1=R(1,6);m2=R(1,6);v1=R(1,10);v2=nz(-6,6)}while(m1===m2||v1===v2);return Q(`Un cuerpo de ${m1} kg a ${v1} m/s choca con otro de ${m2} kg a ${M(v2)} m/s y quedan pegados. ¿Con qué velocidad siguen (en m/s)?`,fr(m1*v1+m2*v2,m1+m2),[fr(v1+v2,2),fr(m1*v1-m2*v2,m1+m2),fr(m1*v1+m2*v2,m1*m2),fr(m1*v2+m2*v1,m1+m2),fr(m1*v1+m2*v2+1,m1+m2),fr(m1*v1+m2*v2-1,m1+m2)],`Choque plástico: se conserva el momento. (${m1}·${v1} + ${m2}·${M(v2)})/${m1+m2} = ${fr(m1*v1+m2*v2,m1+m2)} m/s.`)},
+ ()=>{let m1,m2;do{m1=R(1,6);m2=R(1,6)}while(m1===m2);const v=R(1,6)*(m1+m2),w=Math.random()<.5;return w?Q(`Una bola de ${m1} kg a ${v} m/s choca elásticamente de frente con otra de ${m2} kg en reposo. ¿Con qué velocidad sale la segunda (en m/s)?`,fr(2*m1*v,m1+m2),[fr((m1-m2)*v,m1+m2),M(v),fr(m1*v,m1+m2),fr(m1*v,m2)],`En un choque elástico con el blanco en reposo: v₂′ = 2m₁v/(m₁ + m₂) = ${fr(2*m1*v,m1+m2)} m/s.`):Q(`Una bola de ${m1} kg a ${v} m/s choca elásticamente de frente con otra de ${m2} kg en reposo. ¿Con qué velocidad queda la primera (en m/s)?`,fr((m1-m2)*v,m1+m2),[fr(2*m1*v,m1+m2),'0',fr((m2-m1)*v,m1+m2),M(v)],`v₁′ = (m₁ − m₂)v/(m₁ + m₂) = ${fr((m1-m2)*v,m1+m2)} m/s. ${m1<m2?'Es negativa: rebota.':'Sigue para adelante, más lenta.'}`)},
+ ()=>{const m=R(2,10),m1=R(1,m-1),v1=R(1,8)*(m-m1),m2=m-m1;return Q(`Un cuerpo de ${m} kg en reposo explota en dos pedazos. El de ${m1} kg sale a ${v1} m/s. ¿A qué velocidad sale el de ${m2} kg (en m/s)?`,(m1*v1/m2),[v1,m1*v1,m2*v1/m1===Math.round(m2*v1/m1)?m2*v1/m1:v1+1],`El momento era cero y sigue siéndolo: ${m1}·${v1} = ${m2}·v, v = ${m1*v1/m2} m/s en sentido contrario.`)},
+ CQ([{q:'Dos bolas de billar de igual masa chocan de frente elásticamente. ¿Qué pasa?',ok:'Intercambian sus velocidades',wr:['Quedan pegadas','Las dos se detienen','Rebotan con la misma velocidad que traían'],exp:'Con masas iguales, conservar momento y energía cinética obliga a que se cambien las velocidades: la que venía se detiene y la otra sale.'},{q:'En un choque plástico…',ok:'Se conserva el momento pero se pierde energía cinética',wr:['Se conservan momento y energía cinética','Se pierde momento','No se conserva nada'],exp:'El momento siempre se conserva en un choque aislado. La energía cinética perdida se va en deformación y calor.'}])],
+// 9 Cinemática del cuerpo rígido
+[()=>{const c=P([1,2,5]),k=R(1,6),w=10*k,v=c*k;return P([Q(`Una rueda de radio ${dec(c/10)} m rueda sin deslizar a ${w} rad/s. ¿Qué velocidad tiene su centro (en m/s)?`,v,[2*v,w,w*c],`Rodar sin deslizar: v_cm = ωR = ${w}·${dec(c/10)} = ${v} m/s.`),Q(`Una rueda rueda sin deslizar con su centro a ${v} m/s. ¿Qué velocidad tiene el punto más alto (en m/s)?`,2*v,[v,0,4*v],`El punto de contacto está quieto (es el eje instantáneo) y la velocidad crece con la distancia a él: arriba es 2v_cm = ${2*v} m/s.`)])},
+ ()=>{const w0=R(1,10),w1=w0+R(2,20),t=P([2,4,5]);return Q(`Un disco pasa de ${w0} rad/s a ${w1} rad/s en ${t} s con aceleración angular constante. ¿Cuánto vale α (en rad/s²)?`,fr(w1-w0,t),[fr(w1,t),fr(w1+w0,t),M(w1-w0),fr(w1-w0,2*t),fr(w1-w0+1,t)],`α = Δω/Δt = (${w1} − ${w0})/${t} = ${fr(w1-w0,t)} rad/s².`)},
+ ()=>{const w=R(1,8),r=R(1,9);return Q(`Un cuerpo rígido gira a ${w} rad/s alrededor de un eje fijo. ¿Qué rapidez tiene un punto a ${r} m del eje (en m/s)?`,w*r,[w,w*r*r,w*w*r],`Todos los puntos tienen la misma ω, pero v = ωr crece con la distancia: ${w}·${r} = ${w*r} m/s.`)},
+ CQ([{q:'En una rueda que rueda sin deslizar, el punto que toca el suelo…',ok:'Está instantáneamente en reposo',wr:['Va al doble que el centro','Va igual que el centro','Va hacia atrás a la velocidad del centro'],exp:'Es el eje instantáneo de rotación: la velocidad de traslación (v_cm) y la de rotación (−ωR) se cancelan justo ahí.'},{q:'Cualquier movimiento plano de un cuerpo rígido se puede describir como…',ok:'Una traslación del centro de masa más una rotación alrededor de él',wr:['Solo una traslación','Solo una rotación alrededor del CM','Una rotación alrededor del punto más alto'],exp:'Es la rototraslación: v_P = v_cm + ω × r_P/cm para cada punto P.'}])],
+// 10 Dinámica del cuerpo rígido
+[()=>{const L=[['un disco macizo respecto de su eje','MR²/2'],['un aro delgado respecto de su eje','MR²'],['una esfera maciza respecto de un diámetro','2MR²/5'],['una varilla respecto de su centro','ML²/12'],['una varilla respecto de un extremo','ML²/3'],['una esfera hueca respecto de un diámetro','2MR²/3']],k=P(L);return Q(`¿Cuál es el momento de inercia de ${k[0]}?`,k[1],sh(L.filter(x=>x!==k&&x[1]!==k[1])).map(x=>x[1]),`I = ${k[1]}. Cuanta más masa lejos del eje, mayor I: por eso el aro (MR²) supera al disco (MR²/2).`)},
+ ()=>{const Icm=R(1,10),m=R(1,5),d=R(1,4);return Q(`Un cuerpo de ${m} kg tiene I<sub>cm</sub> = ${Icm} kg·m². ¿Cuánto vale I respecto de un eje paralelo a ${d} m del CM (en kg·m²)?`,Icm+m*d*d,[Icm+m*d,Icm*d*d,m*d*d],`Teorema de Steiner: I = I_cm + Md² = ${Icm} + ${m}·${d*d} = ${Icm+m*d*d} kg·m².`)},
+ ()=>{const I=R(1,10),a=R(1,8),w=R(1,6)*2;return Math.random()<.5?Q(`Un torque neto de ${I*a} N·m actúa sobre un cuerpo con I = ${I} kg·m². ¿Qué aceleración angular le da (en rad/s²)?`,a,[I*a*I,I,I*a],`τ = Iα, así que α = ${I*a}/${I} = ${a} rad/s².`):Q(`Un volante con I = ${I} kg·m² gira a ${w} rad/s. ¿Cuánta energía cinética de rotación tiene (en J)?`,I*w*w/2,[I*w,I*w*w,I*w/2],`K = Iω²/2 = ${I}·${w*w}/2 = ${I*w*w/2} J.`)},
+ CQ([{q:'Una esfera, un disco y un aro (macizos y de igual masa y radio) bajan rodando un plano inclinado desde la misma altura. ¿Cuál llega primero?',ok:'La esfera',wr:['El aro','El disco','Llegan juntos'],exp:'v² = 2gh/(1 + I/(MR²)). La esfera tiene el menor I/(MR²) (2/5), así que menos energía se va en rotación.'},{q:'Un trompo inclinado que gira rápido, en lugar de caerse…',ok:'Precesa: su eje gira alrededor de la vertical',wr:['Se endereza solo','Se cae más rápido que uno quieto','Se queda inmóvil'],exp:'El peso hace un torque horizontal, y dL/dt = τ cambia la dirección de L sin voltearlo: eso es la precesión.'}])]
+];
+//GEN-END
+
+const REG=[
+ {n:'Leyes de Newton',t:'Fuerza, las tres leyes, masa, peso, caída libre y tiro en el vacío',g:'F',c:'#b9e769',s:'blob',e:['Inercia Perezosa','Reacción Tramposa','Slime de Newton'],th:'1ª ley: sin fuerza neta, la velocidad no cambia. 2ª ley: F⃗ = m·a⃗ (las fuerzas se suman como vectores). 3ª ley: si A empuja a B, B empuja a A con fuerza igual y opuesta, aplicada sobre A. Peso P = mg. Caída libre: v = √(2gh), y mgh se transforma en mv²/2.'},
+ {n:'Aplicaciones de Newton',t:'Tensiones, normal, plano inclinado, fuerza centrípeta y rozamiento',g:'μ',c:'#d4ad82',s:'block',e:['Cuerda Tensa','Plano Resbaloso','Gólem del Rozamiento'],th:'Plano inclinado: la componente del peso a lo largo es mg sen θ y la normal vale mg cos θ. Rozamiento dinámico f = μ_d N; estático hasta μ_e N. Movimiento circular: la fuerza neta hacia el centro es mv²/r. En sistemas con cuerdas, planteá F = ma para cada cuerpo.'},
+ {n:'Gravitación',t:'Ley universal, satélites, velocidad de escape, energía orbital, Kepler',g:'G',c:'#ff9f43',s:'blob',e:['Satélite Errante','Órbita Elíptica','Serpiente de Kepler'],th:'F = Gm₁m₂/r². g(h) = g R²/(R + h)². Órbita circular: v² = GM/r; escape: v² = 2GM/R. Energía orbital E = −GMm/(2r) < 0 (ligado). Kepler: órbitas elípticas, áreas iguales en tiempos iguales (conservación de L) y T² ∝ r³.'},
+ {n:'Oscilaciones',t:'MAS: ecuación, período, energía, resorte, Young y péndulo',g:'ω',c:'#ef5a6f',s:'ghost',e:['Resorte Loco','Péndulo Hipnótico','Hidra Armónica'],th:'x″ = −ω²x tiene solución x = A cos(ωt + φ). Resorte: ω = √(k/m); péndulo (amplitud chica): ω = √(g/L). T = 2π/ω. v_máx = Aω, a_máx = Aω². Energía E = kA²/2, constante. Módulo de Young: F/A = Y·ΔL/L.'},
+ {n:'Momento lineal',t:'Conservación del momento, centro de masa, impulso',g:'p',c:'#6fd3ff',s:'ghost',e:['Retroceso Fantasma','Impulso Oculto','Espectro del Momento'],th:'p⃗ = m v⃗. dP⃗/dt = F⃗_ext: las fuerzas internas no cambian el momento total. Impulso: Δp⃗ = ∫F⃗ dt. Centro de masa: r_cm = Σmᵢrᵢ/Σmᵢ, y se mueve como una partícula con toda la masa bajo la fuerza externa total.'},
+ {n:'Momento angular',t:'Producto vectorial, torque, pares, fuerzas centrales, áreas',g:'L',c:'#ff7fbf',s:'blob',e:['Torque Torcido','Par Gemelo','Dragón Giratorio'],th:'L⃗ = r⃗ × p⃗ y τ⃗ = r⃗ × F⃗, con |τ| = rF sen θ. dL⃗/dt = τ⃗_ext. Una fuerza central no hace torque respecto del centro: L se conserva (teorema de las áreas). Un par de fuerzas da torque sin fuerza neta. Con I: L = Iω se conserva si no hay torque externo.'},
+ {n:'Trabajo y energía',t:'Teorema del trabajo y la energía, potencia, fuerzas conservativas',g:'W',c:'#a99bff',s:'block',e:['Fuerza Disipativa','Potencial Profundo','Quimera de la Energía'],th:'W = ∫F⃗·dr⃗; para F constante y paralela, W = Fd. W_neto = ΔK, con K = mv²/2. Potencia P = dW/dt = F⃗·v⃗. Conservativas (peso, gravitatoria, elástica): W no depende del camino y existe U (mgh, −GMm/r, kx²/2). Equilibrio estable en mínimos de U.'},
+ {n:'Colisiones',t:'Choques elásticos, plásticos y explosiones en 1, 2 y 3 dimensiones',g:'↯',c:'#ffd166',s:'ghost',e:['Bola Rebelde','Choque Pegajoso','Titán Explosivo'],th:'En todo choque aislado se conserva el momento. Elástico: también la energía cinética (masas iguales intercambian velocidades; con el blanco quieto, v₁′ = (m₁ − m₂)v/(m₁ + m₂), v₂′ = 2m₁v/(m₁ + m₂)). Plástico: quedan juntos, v = Σmᵢvᵢ/Σmᵢ, y se pierde K. Explosión: parte de p = 0.'},
+ {n:'Cinemática del rígido',t:'Traslación, rotación, rototraslación, eje instantáneo y rodadura',g:'⟳',c:'#7bdcb5',s:'blob',e:['Rueda Patinadora','Eje Instantáneo','Coloso Rodante'],th:'En un rígido todos los puntos tienen la misma ω; v = ωr respecto del eje. Movimiento general: v⃗_P = v⃗_cm + ω⃗ × r⃗_P/cm. Rodar sin deslizar: v_cm = ωR, el punto de contacto está quieto (eje instantáneo) y el más alto va a 2v_cm. α = dω/dt.'},
+ {n:'Dinámica del rígido',t:'Momento de inercia, Steiner, energía de rotación, péndulo físico, trompo',g:'I',c:'#f4978e',s:'block',e:['Inercia Pesada','Volante Imparable','Trompo Supremo'],th:'τ = Iα (eje fijo). I = Σmr²: disco MR²/2, aro MR², esfera 2MR²/5, varilla ML²/12 (centro) o ML²/3 (extremo). Steiner: I = I_cm + Md². K_rot = Iω²/2; rodando, K = Mv²/2 + Iω²/2. Péndulo físico: T = 2π√(I/(Mgd)). Trompo: el torque del peso hace precesar a L.'}
+];
+const TITLES=['Aprendiz','Iniciado','Calculista','Hechicero','Mago','Gran Mago','Archimago'];
+const XPL=120,HEARTS=5;
+let uid=0;
+const SH={blob:'M20 92 C14 60 30 22 60 22 C90 22 106 60 100 92 Z',block:'M26 92 L26 40 Q26 28 38 28 L82 28 Q94 28 94 40 L94 92 Z',ghost:'M24 96 L24 54 C24 30 40 18 60 18 C80 18 96 30 96 54 L96 96 L86 88 L76 96 L66 88 L56 96 L46 88 L36 96 Z'};
+function spr(r,boss){const id='cl'+(++uid),body=SH[r.s];return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs><ellipse cx="60" cy="101" rx="42" ry="7" fill="#000" opacity=".3"/>${boss?'<path d="M36 36 L26 6 L50 26 Z M84 36 L94 6 L70 26 Z" fill="#ffe14d"/>':''}<path d="${body}" fill="${r.c}"/><g clip-path="url(#${id})"><ellipse cx="92" cy="76" rx="42" ry="48" fill="#000" opacity=".2"/><ellipse cx="42" cy="32" rx="22" ry="11" fill="#fff" opacity=".28"/></g><circle cx="47" cy="54" r="8.5" fill="#fff"/><circle cx="73" cy="54" r="8.5" fill="#fff"/><circle cx="49" cy="56" r="3.8" fill="#14201f"/><circle cx="75" cy="56" r="3.8" fill="#14201f"/>${boss?'<path d="M38 42 L54 47 M82 42 L66 47" stroke="#14201f" stroke-width="3.5" stroke-linecap="round"/>':''}<text x="60" y="86" text-anchor="middle" font-size="22" font-weight="800" fill="#14201f" opacity=".75" font-family="Nunito,sans-serif">${r.g}</text></svg>`}
+const WIZ='<svg viewBox="0 0 80 100" aria-hidden="true"><ellipse cx="40" cy="95" rx="24" ry="5" fill="#000" opacity=".3"/><path d="M18 92 L28 50 L52 50 L62 92 Z" fill="#ff7a59"/><path d="M40 50 L52 50 L62 92 L44 92 Z" fill="#000" opacity=".18"/><circle cx="40" cy="42" r="11" fill="#f2c9a0"/><path d="M33 49 Q40 62 47 49 Z" fill="#eee"/><path d="M21 36 L59 36 L44 3 Z" fill="#2f6fe0"/><path d="M44 3 L59 36 L47 36 Z" fill="#000" opacity=".2"/><circle cx="36" cy="43" r="1.8" fill="#14201f"/><circle cx="44" cy="43" r="1.8" fill="#14201f"/><path d="M64 30 L67 92" stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"/><circle cx="64" cy="27" r="5.5" fill="#ffe14d"/></svg>';
+
+const $=id=>document.getElementById(id);
+let st={xp:0,done:[],best:{}};
+const save=()=>{try{localStorage.setItem('fg1q1',JSON.stringify(st))}catch(e){}};
+const stars=h=>h>=5?3:h>=3?2:1;
+function renderMap(){
+  const lv=Math.floor(st.xp/XPL)+1,ttl=TITLES[Math.min(lv-1,TITLES.length-1)];
+  $('hero').innerHTML=`${WIZ}<div><b>${ttl} · nivel ${lv}</b><div class="small">${st.xp} XP · ${st.done.length} de ${REG.length} regiones</div><div class="xp"><i style="width:${(st.xp%XPL)/XPL*100}%"></i></div></div>`;
+  $('road').innerHTML=REG.map((r,i)=>{const open=i===0||st.done.includes(i-1),done=st.done.includes(i);
+    return `<button class="node" data-i="${i}" ${open?'':'disabled'}><span class="badge" style="background:${r.c}">${r.g}</span><span><h3>${i+1} · ${r.n}</h3><div class="t">${r.t}</div></span><span class="st">${open?spr(r,true):''}${done?`<span class="stars">${'★'.repeat(stars(st.best[i]||1))}${'☆'.repeat(3-stars(st.best[i]||1))}</span>`:open?'Jugar':'Bloqueada'}</span></button>`}).join('');
+}
+let B=null;
+function openRegion(i){B={i,ei:0,hp:3,max:3,hearts:HEARTS,streak:0,last:-1,ok:0,tot:0,xp0:st.xp};$('map').hidden=true;$('battle').hidden=false;$('rname').textContent=`${i+1} · ${REG[i].n}`;$('wizB').innerHTML=WIZ;setEnemy();nextQ();window.scrollTo(0,0)}
+function setEnemy(){const r=REG[B.i],boss=B.ei===2;B.max=boss?5:3;B.hp=B.max;$('ename').textContent=r.e[B.ei]+(boss?' (jefe)':'');$('esvg').innerHTML=spr(r,boss);$('eleft').textContent=`Enemigo ${B.ei+1} de 3`;drawBars()}
+function drawBars(){$('hpbar').style.width=(B.hp/B.max*100)+'%';$('hearts').textContent='♥'.repeat(B.hearts)+'♡'.repeat(HEARTS-B.hearts);$('combo').textContent=B.streak>=2?`Racha de ${B.streak}${B.streak>=3?' · golpe crítico':''}`:''}
+function nextQ(){const gs=G[B.i];let k;do{k=Math.floor(Math.random()*gs.length)}while(gs.length>1&&k===B.last);B.last=k;B.q=gs[k]();B.done=false;
+  $('qcard').innerHTML=B.q.q;$('opts').innerHTML=B.q.opts.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('');$('fb').hidden=true}
+function answer(j){if(B.done)return;B.done=true;B.tot++;const pick=B.q.opts[j],good=pick===B.q.ok;
+  [...$('opts').children].forEach((b,x)=>{b.disabled=true;if(B.q.opts[x]===B.q.ok)b.classList.add('ok');else if(x===j)b.classList.add('no')});
+  let msg;
+  if(good){B.ok++;B.streak++;const dmg=B.streak>=3?2:1;B.hp=Math.max(0,B.hp-dmg);st.xp+=dmg===2?15:10;msg=`<p><b>${dmg===2?'¡Golpe crítico!':'¡Correcto!'}</b> ${dmg===2?'−2':'−1'} de vida al enemigo.</p>`;
+    const a=$('arena');a.classList.remove('hit');void a.offsetWidth;a.classList.add('hit');
+    if(B.hp===0)msg+=`<p><b>Derrotaste a ${REG[B.i].e[B.ei]}.</b></p>`}
+  else{B.streak=0;B.hearts--;msg=`<p><b>Fallaste.</b> La respuesta era <b>${B.q.ok}</b>. Perdés una vida.</p>`}
+  drawBars();save();
+  const fb=$('fb');fb.className='fb'+(good?'':' bad');fb.innerHTML=`${msg}<p>${B.q.exp}</p><button class="go" id="cont">Seguir</button>`;fb.hidden=false;$('cont').focus({preventScroll:true});
+}
+function cont(){if(B.hearts<=0)return result(false);if(B.hp===0){B.ei++;if(B.ei>2)return result(true);setEnemy()}nextQ()}
+function result(win){const i=B.i,r=REG[i];let h;
+  if(win){if(!st.done.includes(i))st.done.push(i);st.best[i]=Math.max(st.best[i]||0,B.hearts);st.xp+=50;save();const s=stars(B.hearts);
+    h=`<h2>¡Región superada!</h2><div class="esvg" style="margin:0 auto">${spr(r,true)}</div><p>Venciste a <b>${r.e[2]}</b> con ${B.hearts} vidas: <span class="stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span></p><p>${B.ok} de ${B.tot} respuestas correctas · +${st.xp-B.xp0} XP (incluye 50 de bonus).</p><div class="row">${i<REG.length-1?'<button class="go" data-a="next">Siguiente región</button>':''}<button class="ghost" data-a="map">Volver al mapa</button></div>`}
+  else h=`<h2>Te quedaste sin vidas</h2><p>${r.e[B.ei]} sigue en pie. Llegaste con ${B.ok} de ${B.tot} correctas. Leé el pergamino y volvé a intentar.</p><div class="row"><button class="go" data-a="retry">Reintentar</button><button class="ghost" data-a="scroll">Pergamino</button><button class="ghost" data-a="map">Volver al mapa</button></div>`;
+  showOv(h)}
+function showOv(h){$('box').innerHTML=h;$('ov').hidden=false;const f=$('box').querySelector('button');if(f)f.focus()}
+function scroll(){const r=REG[B?B.i:0];showOv(`<h2>Pergamino</h2><h3 style="font-size:20px;margin-bottom:10px">${r.n}</h3><p>${r.th}</p><div class="row"><button class="go" data-a="close">Volver a la batalla</button></div>`)}
+function toMap(){$('ov').hidden=true;$('battle').hidden=true;$('map').hidden=false;B=null;renderMap();window.scrollTo(0,0)}
+
+$('road').addEventListener('click',e=>{const n=e.target.closest('.node');if(n&&!n.disabled)openRegion(+n.dataset.i)});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(+b.dataset.j)});
+$('fb').addEventListener('click',e=>{if(e.target.id==='cont')cont()});
+$('back').addEventListener('click',toMap);
+$('scrollBtn').addEventListener('click',scroll);
+$('box').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;
+  if(a==='map')toMap();else if(a==='next'){const n=B.i+1;$('ov').hidden=true;openRegion(n)}else if(a==='retry'){const n=B.i;$('ov').hidden=true;openRegion(n)}else if(a==='scroll')scroll();else if(a==='close'){$('ov').hidden=true;if(B&&(B.hearts<=0))result(false)}});
+$('reset').addEventListener('click',()=>showOv('<h2>¿Borrar progreso?</h2><p>Se pierden tu XP y las regiones superadas.</p><div class="row"><button class="go" id="yes">Sí, borrar</button><button class="ghost" data-a="map">Cancelar</button></div>'));
+document.addEventListener('click',e=>{if(e.target.id==='yes'){st={xp:0,done:[],best:{}};save();toMap()}});
+document.addEventListener('keydown',e=>{if(!B||$('battle').hidden||!$('ov').hidden)return;if(!B.done&&e.key>='1'&&e.key<='4')answer(+e.key-1);else if(B.done&&e.key==='Enter'&&document.activeElement.id!=='cont')cont()});
+
+const start=d=>{if(d&&typeof d.xp==='number')st=d;else{try{const s=JSON.parse(localStorage.getItem('fg1q1'));if(s&&typeof s.xp==='number')st=s}catch(e){}}renderMap()};
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

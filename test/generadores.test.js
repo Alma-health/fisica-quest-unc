@@ -1,0 +1,80 @@
+// Test de generadores: llama N veces a cada generador de cada materia y comprueba que
+//  - haya siempre 4 opciones distintas y `ok` esté entre ellas;
+//  - no aparezcan NaN, undefined, null, Infinity ni decimales con punto.
+// Cada materia corre en un worker con timeout, para detectar bucles do...while colgados.
+// Uso: node test/generadores.test.js [veces=5000] [timeoutSeg=120]
+const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const APP = path.join(__dirname, '..', 'app', 'js');
+const N = +process.argv[2] || 5000;
+const TIMEOUT = (+process.argv[3] || 120) * 1000;
+
+function loadSubject(file) {
+  const ctx = vm.createContext({ console });
+  vm.runInContext(fs.readFileSync(path.join(APP, 'helpers.js'), 'utf8'), ctx, { filename: 'helpers.js' });
+  vm.runInContext(fs.readFileSync(path.join(APP, 'materias', file), 'utf8'), ctx, { filename: file });
+  return ctx.FQ.subjects[0];
+}
+
+const BAD = /\b(NaN|undefined|null|Infinity)\b/;
+const DOT_DECIMAL = /\d\.\d/;
+
+function check(r) {
+  const errs = [];
+  if (!r || typeof r !== 'object') return ['no devolvió un objeto'];
+  for (const k of ['q', 'ok', 'exp']) if (typeof r[k] !== 'string' || !r[k]) errs.push(`${k} vacío o no es texto`);
+  if (!Array.isArray(r.opts) || r.opts.length !== 4) errs.push(`opts tiene ${r.opts && r.opts.length} elementos`);
+  else {
+    if (new Set(r.opts).size !== 4) errs.push('opciones repetidas: ' + JSON.stringify(r.opts));
+    if (!r.opts.includes(r.ok)) errs.push('ok no está entre las opciones');
+  }
+  const all = [r.q, r.ok, r.exp, ...(r.opts || [])].map(String);
+  for (const s of all) {
+    if (BAD.test(s)) errs.push('valor inválido en: ' + s.slice(0, 120));
+    if (DOT_DECIMAL.test(s)) errs.push('decimal con punto en: ' + s.slice(0, 120));
+  }
+  return errs;
+}
+
+if (!isMainThread) {
+  const s = loadSubject(workerData.file);
+  const fails = [];
+  if (s.G.length !== s.REG.length) fails.push(`G tiene ${s.G.length} regiones y REG ${s.REG.length}`);
+  let calls = 0;
+  s.G.forEach((gs, ri) => gs.forEach((gen, gi) => {
+    parentPort.postMessage({ at: `región ${ri + 1}, generador ${gi + 1}` });
+    const seen = new Set();
+    for (let k = 0; k < workerData.n; k++) {
+      let errs;
+      try { errs = check(gen()); } catch (e) { errs = ['excepción: ' + e.message]; }
+      calls++;
+      for (const e of errs) {
+        const key = `región ${ri + 1}, generador ${gi + 1}: ${e}`;
+        if (!seen.has(e) && seen.size < 3) { seen.add(e); fails.push(key); }
+      }
+    }
+  }));
+  parentPort.postMessage({ done: true, fails, calls, name: s.name });
+} else {
+  const files = fs.readdirSync(path.join(APP, 'materias')).filter(f => f.endsWith('.js')).sort();
+  let failed = false;
+  const runs = files.map(file => new Promise(resolve => {
+    const w = new Worker(__filename, { workerData: { file, n: N } });
+    let at = 'cargando';
+    const t = setTimeout(() => { failed = true; console.log(`✗ ${file}: timeout de ${TIMEOUT / 1000} s en ${at} (¿bucle colgado?)`); w.terminate(); resolve(); }, TIMEOUT);
+    w.on('message', m => {
+      if (m.at) at = m.at;
+      if (m.done) {
+        clearTimeout(t);
+        if (m.fails.length) { failed = true; console.log(`✗ ${file} (${m.name}):`); m.fails.forEach(f => console.log('   ' + f)); }
+        else console.log(`✓ ${file} (${m.name}): ${m.calls} llamadas`);
+        resolve();
+      }
+    });
+    w.on('error', e => { clearTimeout(t); failed = true; console.log(`✗ ${file}: ${e.message}`); resolve(); });
+  }));
+  Promise.all(runs).then(() => { console.log(failed ? '\nFALLÓ' : '\nTodo bien'); process.exit(failed ? 1 : 0); });
+}

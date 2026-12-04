@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nivelación Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a learning game, bright and characterful but readable
+   IDEA a wizard's quest map through the math of the FaMAF Curso de Nivelación, each guarded by a creature
+   PICTURE the battle arena: the enemy sprite large with its life bar, the question as the spell to cast
+   COLOUR one night-teal world in both themes, cream ink, coral for the hero, lemon for hits and correct answers
+   TYPE Cinzel for titles + Nunito for text
+   LAYOUT map: header band then a road of stations; battle: arena beside the question on laptop, stacked on phone */
+:root{color-scheme:dark;--bg:#0c3b3d;--deep:#082a2c;--panel:#124c4e;--line:#1f6466;--ink:#f6f1e6;--mute:#a9cbc7;--coral:#ff7a59;--lemon:#ffe14d;--bad:#ff6b6b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
+.top{background:var(--deep);border-bottom:4px solid var(--line);padding:22px 0 20px}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.top h1{font-size:clamp(34px,6vw,52px);font-weight:900;color:var(--lemon)}
+.top p{margin:6px 0 0;color:var(--mute)}
+.hero{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:10px 14px}
+.hero svg{width:56px;height:70px;flex:none}
+.hero b{display:block;font-size:17px}
+.xp{height:10px;width:170px;background:var(--deep);border-radius:6px;overflow:hidden;margin-top:6px}
+.xp i{display:block;height:100%;background:var(--lemon);border-radius:6px}
+.small{font-size:13px;color:var(--mute)}
+.road{position:relative;padding:28px 0 40px}
+.road:before{content:"";position:absolute;left:calc(max(16px,4vw) + 31px);top:40px;bottom:60px;width:8px;border-radius:4px;background:repeating-linear-gradient(var(--line) 0 14px,transparent 14px 24px)}
+.node{position:relative;display:grid;grid-template-columns:70px minmax(0,1fr) 92px;gap:14px;align-items:center;width:100%;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 14px 12px 0;margin:0 0 14px;min-height:96px;transition:transform .15s}
+.node:hover:not(:disabled){transform:translateX(4px);border-color:var(--lemon)}
+.node:disabled{opacity:.5;cursor:not-allowed}
+.badge{justify-self:center;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:800 24px Nunito,sans-serif;color:#10302f;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 0 0 5px var(--bg)}
+.node h3{font-size:19px}
+.node .t{font-size:14px;color:var(--mute);margin-top:4px}
+.node .st{text-align:center;font-weight:800;font-size:14px}
+.node .st svg{width:64px;height:64px;display:block;margin:0 auto}
+.stars{color:var(--lemon);letter-spacing:2px}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:30px}
+.link{color:var(--mute);text-decoration:underline;padding:10px 0;min-height:44px}
+/* battle */
+#battle{min-height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:10px;padding:10px max(16px,3vw);background:var(--deep);border-bottom:4px solid var(--line);flex-wrap:wrap}
+.bar h2{font-size:18px;flex:1}
+.pill{background:var(--panel);border-radius:10px;padding:8px 12px;min-height:44px;font-weight:800}
+.hearts{color:var(--coral);font-size:20px;letter-spacing:2px;white-space:nowrap}
+.field{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;padding:20px max(16px,3vw);max-width:1200px;width:100%;margin:0 auto}
+.arena{background:linear-gradient(var(--deep),var(--panel));border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;border:2px solid var(--line)}
+.ename{font-family:Cinzel,serif;font-size:20px;text-align:center}
+.hp{width:100%;max-width:300px;height:14px;background:var(--deep);border-radius:8px;overflow:hidden;margin:8px 0 2px}
+.hp i{display:block;height:100%;background:var(--bad);transition:width .35s}
+.esvg{width:min(240px,70%);aspect-ratio:1}
+.esvg svg{width:100%;height:100%}
+.duel{display:flex;align-items:flex-end;justify-content:space-between;width:100%}
+.duel>svg{width:64px;height:80px;flex:none}
+.hit .esvg{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-10px) rotate(-4deg)}40%{transform:translateX(9px) rotate(3deg)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.hit .esvg{animation:none}.node,.hp i{transition:none}}
+.combo{min-height:22px;font-weight:800;color:var(--lemon)}
+.qcard{background:var(--ink);color:#16302f;border-radius:18px;padding:20px;font-size:18px;line-height:1.5;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.qcard b{white-space:nowrap}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.opt{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:56px;font-weight:700;font-size:16px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--lemon)}
+.opt.ok{background:var(--lemon);color:#16302f;border-color:var(--lemon)}
+.opt.no{background:var(--bad);color:#2a0d0d;border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;background:var(--deep);border-left:6px solid var(--lemon);border-radius:12px;padding:14px 16px}
+.fb.bad{border-left-color:var(--bad)}
+.fb p{margin:0 0 8px}
+.go{background:var(--coral);color:#2a120a;font-weight:800;border-radius:12px;padding:12px 20px;min-height:48px}
+.go:hover{filter:brightness(1.08)}
+.ov{position:fixed;inset:0;background:rgba(4,20,21,.82);display:grid;place-items:center;padding:16px;z-index:5}
+.box{background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:24px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.box h2{font-size:30px;color:var(--lemon);margin-bottom:10px}
+.box .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.ghost{background:var(--deep);border-radius:12px;padding:12px 18px;min-height:48px;font-weight:700}
+@media(max-width:820px){.field{grid-template-columns:minmax(0,1fr);gap:14px}.esvg{width:min(150px,45%)}.duel>svg{width:48px;height:60px}}
+@media(max-width:600px){.top .wrap{grid-template-columns:minmax(0,1fr)}.node{grid-template-columns:62px minmax(0,1fr)}.node .st{grid-column:2;text-align:left}.node .st svg{display:none}.road:before{left:calc(max(16px,4vw) + 27px)}.opts{grid-template-columns:minmax(0,1fr)}.qcard{font-size:17px;padding:16px}.xp{width:140px}}
+</style>
+</head>
+<body>
+<section id="map">
+  <header class="top"><div class="wrap">
+    <div><h1>Nivelación Quest</h1><p>Curso de Nivelación de Matemática · FaMAF UNC. Siete regiones con los temas de los módulos II a IV.</p></div>
+    <div class="hero" id="hero"></div>
+  </div></header>
+  <div class="wrap"><div class="road" id="road"></div>
+  <div class="foot"><span class="small">Las preguntas se generan al azar: cada partida es distinta.</span><button class="link" id="reset">Borrar progreso</button></div></div>
+</section>
+
+<section id="battle" hidden>
+  <div class="bar">
+    <button class="pill" id="back">← Mapa</button>
+    <h2 id="rname"></h2>
+    <button class="pill" id="scrollBtn">Pergamino</button>
+    <span class="hearts" id="hearts" aria-label="vidas"></span>
+  </div>
+  <div class="field">
+    <div class="arena" id="arena">
+      <div class="ename" id="ename"></div>
+      <div class="hp"><i id="hpbar"></i></div>
+      <div class="small" id="eleft"></div>
+      <div class="duel"><span id="wizB"></span><div class="esvg" id="esvg"></div><span style="width:48px"></span></div>
+      <div class="combo" id="combo"></div>
+    </div>
+    <div>
+      <div class="qcard" id="qcard"></div>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb" hidden></div>
+    </div>
+  </div>
+</section>
+
+<div class="ov" id="ov" hidden><div class="box" id="box"></div></div>
+
+<script>
+{
+//GEN-START
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+const M=s=>String(s).replace(/-/g,'−');
+const sup=n=>`<sup>${M(n)}</sup>`;
+function Q(q,ok,wr,exp){ok=M(ok);const o=[ok];for(const w of wr){const s=M(w);if(!o.includes(s)&&o.length<4)o.push(s)}
+  if(/^−?\d+$/.test(ok)){const v=+ok.replace('−','-');let d=1;while(o.length<4){for(const x of[v+d,v-d]){const s=M(x);if(o.length<4&&!o.includes(s))o.push(s)}d++}}
+  return{q,ok,opts:sh(o),exp}}
+const CQ=list=>()=>{const it=P(list);return Q(it.q,it.ok,it.wr,it.exp)};
+const nz=(a,b)=>{let v;do{v=R(a,b)}while(v===0);return v};
+const fr=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;return d===1?M(n):M(n)+'/'+d};
+const term=(k,v,first)=>{if(k===0)return'';const a=Math.abs(k),body=((a===1&&v)?'':a)+v;return first?(k<0?'−':'')+body:` ${k<0?'−':'+'} ${body}`};
+const poly=(cs,vs)=>{let o='';cs.forEach((k,i)=>{o+=term(k,vs[i],o==='')});return o||'0'};
+const xm=a=>a===0?'x':`x ${a<0?'+ '+(-a):'− '+a}`;
+const lineStr=(m,b)=>'y = '+poly([m,b],['x','']);
+const pt=(x,y)=>M(`(${x}, ${y})`);
+const fs=a=>a.length?'{'+[...a].sort((x,y)=>x-y).join(', ')+'}':'∅';
+const sub10=n=>sh([1,2,3,4,5,6,7,8,9,10]).slice(0,n).sort((a,b)=>a-b);
+const radStr=d=>{let n=d,den=180;const g=gcd(n,den);n/=g;den/=g;const num=n===1?'π':`${n}π`;return den===1?num:`${num}/${den}`};
+const TRIG=[[30,'1/2','√3/2'],[45,'√2/2','√2/2'],[60,'√3/2','1/2'],[90,'1','0'],[120,'√3/2','−1/2'],[135,'√2/2','−√2/2'],[150,'1/2','−√3/2'],[180,'0','−1'],[210,'−1/2','−√3/2'],[225,'−√2/2','−√2/2'],[240,'−√3/2','−1/2'],[270,'−1','0'],[300,'−√3/2','1/2'],[315,'−√2/2','√2/2'],[330,'−1/2','√3/2']];
+const TPOOL=['0','1','−1','1/2','−1/2','√2/2','−√2/2','√3/2','−√3/2'];
+const TRI=[[3,4,5],[5,12,13],[6,8,10],[8,15,17],[4,3,5],[12,5,13]];
+
+const G=[
+// 1 Números y operaciones
+[()=>{const a=R(1,8),b=R(2,9),c=R(1,8),d=R(2,9);return Q(`¿Cuánto es <b>${a}/${b} + ${c}/${d}</b>?`,fr(a*d+c*b,b*d),[fr(a+c,b+d),fr(a*d-c*b,b*d),fr(a*c,b*d),fr(a*d+c*b,b+d),fr(a*d+c*b+b*d,b*d),fr(a+c,b*d)],`Común denominador: (${a}·${d} + ${c}·${b})/(${b}·${d}) = ${a*d+c*b}/${b*d} = ${fr(a*d+c*b,b*d)}, simplificado.`)},
+ ()=>{const B=P([2,3,5,10]),a=R(2,9),b=R(2,9),c=R(1,6),k=a+b-c;const e=x=>`${B}${sup(x)}`;return Q(`Simplificá <b>${B}${sup(a)} · ${B}${sup(b)} / ${B}${sup(c)}</b>`,e(k),[e(a*b-c),e(a+b+c),e(a*b),e(k-1),e(k+2)],`Misma base: los exponentes se suman al multiplicar y se restan al dividir. ${a} + ${b} − ${c} = ${k}.`)},
+ ()=>{const irr=P(['√2','√3','π','√5','1 + √2','√7']),rat=sh(['√16','0,333…','22/7','√(9/4)','−5','1,25','√0,04']).slice(0,3);return Q('¿Cuál de estos números es irracional?',irr,rat,`${irr} no se puede escribir como cociente de enteros. Los otros sí, por ejemplo √16 = 4, 0,333… = 1/3, √(9/4) = 3/2 y √0,04 = 0,2.`)},
+ ()=>{const k=R(2,7),m=P([2,3,5,6,7]),n=k*k*m;return Q(`Simplificá <b>√${n}</b>`,`${k}√${m}`,[`${m}√${k}`,`${k*k}√${m}`,`${k}√${2*m}`,`${k+1}√${m}`,`${k-1}√${m}`],`√${n} = √(${k*k}·${m}) = √${k*k}·√${m} = ${k}√${m}.`)},
+ ()=>{const a=R(2,20),b=R(2,5),c=R(3,9),d=R(1,c-1),v=a-b*(c-d)**2;return Q(`Calculá <b>${a} − ${b}·(${c} − ${d})²</b>`,v,[(a-b)*(c-d)**2,a-b*(c*c-d*d),a-(b*(c-d))**2,a+b*(c-d)**2],`Primero el paréntesis (${c-d}), después la potencia (${(c-d)**2}), después el producto (${b*(c-d)**2}) y al final la resta: ${M(v)}.`)}],
+// 2 Polinomios
+[()=>{const a=R(-5,5),b=R(-5,5),c=R(-5,5),r=nz(-3,3),f=x=>x**3+a*x*x+b*x+c;return Q(`¿Cuál es el resto de dividir P(x) = ${poly([1,a,b,c],['x³','x²','x',''])} por (${xm(r)})?`,f(r),[f(-r),c,f(1)+1],`Teorema del resto: el resto de dividir por (x − a) es P(a). P(${M(r)}) = ${M(f(r))}.`)},
+ ()=>{const p=R(-6,6),q=R(-6,6),r=nz(-4,4),rem=r*r+p*r+q,qq=k=>poly([1,k],['x','']);return Q(`Dividí <b>${poly([1,p,q],['x²','x',''])}</b> por <b>(${xm(r)})</b>.`,`cociente ${qq(p+r)}, resto ${M(rem)}`,[`cociente ${qq(p-r)}, resto ${M(r*r-p*r+q)}`,`cociente ${qq(p+r)}, resto ${M(q)}`,`cociente ${qq(p)}, resto ${M(rem)}`,`cociente ${qq(p+r)}, resto ${M(rem+1)}`],`Con Ruffini usando ${M(r)}: bajás el 1, ${M(r)}·1 + ${M(p)} = ${M(p+r)}, y ${M(r)}·${M(p+r)} + ${M(q)} = ${M(rem)}. El resto coincide con P(${M(r)}).`)},
+ ()=>{let r,s;do{r=nz(-5,5);s=nz(-5,5)}while(r===s);const c=r*s,k=-(r+s);return Q(`¿Para qué valor de k el polinomio x² + kx ${c<0?'− '+(-c):'+ '+c} es divisible por (${xm(r)})?`,k,[r+s,-r,-s,c],`Divisible por (x − ${M(r)}) quiere decir P(${M(r)}) = 0: ${r*r} + ${M(r)}k ${c<0?'− '+(-c):'+ '+c} = 0, entonces k = ${M(k)}.`)},
+ ()=>{let r,s;do{r=nz(-6,6);s=nz(-6,6)}while(r===s||r===-s);const f=(u,v)=>`(${poly([1,u],['x',''])})(${poly([1,v],['x',''])})`;return Q(`Factorizá <b>${poly([1,-(r+s),r*s],['x²','x',''])}</b>`,f(-r,-s),[f(r,s),f(-r,s),f(r,-s)],`Buscás dos números que sumen ${M(r+s)} y multipliquen ${M(r*s)}: son ${M(r)} y ${M(s)}. Las raíces son x = ${M(r)} y x = ${M(s)}.`)},
+ ()=>{const m=R(1,6),n=R(1,6);return P([Q(`Si gr(P) = ${m} y gr(Q) = ${n}, ¿qué grado tiene P·Q?`,m+n,[m*n,Math.max(m,n),m+n-1],`Al multiplicar, los términos principales se multiplican y los exponentes se suman: ${m} + ${n} = ${m+n}.`),Q(`Si gr(P) = ${m} y gr(Q) = ${m+n}, ¿qué grado tiene P + Q?`,m+n,[m,2*m+n,m*(m+n)],`Como los grados son distintos, manda el mayor: ${m+n}.`)])}],
+// 3 Ecuaciones y sistemas
+[()=>{const a=nz(-6,6),b=nz(-5,5),c=R(-9,9),x0=R(-6,8),d=a*(x0-b)+c;return Q(`Resolvé <b>${M(a)}(${xm(b)}) ${c<0?'− '+(-c):'+ '+c} = ${M(d)}</b>`,x0,[x0-b,-x0,d-c,x0+b],`Pasás ${M(c)}: ${M(a)}(${xm(b)}) = ${M(d-c)}. Dividís por ${M(a)}: ${xm(b)} = ${M(x0-b)}. Entonces x = ${M(x0)}.`)},
+ ()=>{const x0=R(-5,5),y0=R(-5,5);let a1,b1,a2,b2;do{a1=nz(-4,4);b1=nz(-4,4);a2=nz(-4,4);b2=nz(-4,4)}while(a1*b2-a2*b1===0);const s=(x,y)=>`x = ${x}, y = ${y}`;
+  return Q(`Resolvé el sistema:<br><b>${poly([a1,b1],['x','y'])} = ${M(a1*x0+b1*y0)}</b><br><b>${poly([a2,b2],['x','y'])} = ${M(a2*x0+b2*y0)}</b>`,s(x0,y0),[s(y0,x0),s(-x0,y0),s(x0,-y0),s(x0+1,y0-1),s(x0-1,y0+1),s(x0+1,y0),s(x0,y0+2)],`Por sustitución o igualación sale x = ${M(x0)}, y = ${M(y0)}. Verificá: ${M(a1)}·${M(x0)} + ${M(b1)}·${M(y0)} = ${M(a1*x0+b1*y0)}.`)},
+ ()=>{const t=R(0,2),a1=nz(-4,4),b1=nz(-4,4),c1=R(-6,6),k=P([2,3,-2]);let a2,b2,c2;
+  if(t===0){do{a2=nz(-4,4);b2=nz(-4,4)}while(a1*b2-a2*b1===0);c2=R(-6,6)}else{a2=k*a1;b2=k*b1;c2=t===1?k*c1:k*c1+R(1,5)}
+  const O=['Compatible determinado (una solución)','Compatible indeterminado (infinitas soluciones)','Incompatible (sin solución)','Tiene exactamente dos soluciones'];
+  const ex=[`Los coeficientes de x e y no son proporcionales: las rectas se cortan en un solo punto.`,`La segunda ecuación es la primera multiplicada por ${M(k)}: es la misma recta.`,`Los coeficientes de x e y son proporcionales (×${M(k)}) pero los términos independientes no: rectas paralelas.`];
+  return Q(`Clasificá el sistema:<br><b>${poly([a1,b1],['x','y'])} = ${M(c1)}</b><br><b>${poly([a2,b2],['x','y'])} = ${M(c2)}</b>`,O[t],O.filter((x,j)=>j!==t),ex[t])},
+ ()=>{const H=R(10,40),c=R(1,H-1),L=4*c+2*(H-c);return Q(`En un corral hay gallinas y conejos: ${H} cabezas y ${L} patas. ¿Cuántos conejos hay?`,c,[H-c,Math.round(L/4),c+2],`Con c conejos y g gallinas: c + g = ${H} y 4c + 2g = ${L}. Restando el doble de la primera: 2c = ${L-2*H}, así que c = ${c}.`)}],
+// 4 Cuadráticas y fraccionarias
+[()=>{const t=R(0,2),a=P([1,2,-1]);let b,c;if(t===0){let r,s;do{r=R(-5,5);s=R(-5,5)}while(r===s);b=-a*(r+s);c=a*r*s}else if(t===1){const r=R(-5,5);b=-2*a*r;c=a*r*r}else{b=R(-4,4);c=Math.floor(b*b/(4*a))+(a>0?R(1,5):-R(1,5));if(a<0)c=-Math.abs(c)-1}
+  const D=b*b-4*a*c,k=D>0?0:D===0?1:2,O=['2 raíces reales distintas','1 raíz real doble','Ninguna raíz real','Infinitas raíces reales'];
+  return Q(`¿Cuántas raíces reales tiene <b>${poly([a,b,c],['x²','x',''])} = 0</b>?`,O[k],O.filter((x,j)=>j!==k),`Discriminante: Δ = b² − 4ac = ${M(b*b)} − 4·(${M(a)})·(${M(c)}) = ${M(D)}. Si Δ > 0 hay dos raíces, si Δ = 0 una doble, si Δ < 0 ninguna real.`)},
+ ()=>{let r,s;do{r=nz(-6,6);s=nz(-6,6)}while(r===s||r===-s);const pr=(u,v)=>{const[x,y]=[u,v].sort((m,n)=>m-n);return x===y?`x = ${x} (doble)`:`x = ${x} y x = ${y}`};
+  return Q(`Resolvé <b>${poly([1,-(r+s),r*s],['x²','x',''])} = 0</b>`,pr(r,s),[pr(-r,-s),pr(-r,s),pr(r,-s),pr(r+s,r*s)],`Con la resolvente, o buscando dos números que sumen ${M(r+s)} y multipliquen ${M(r*s)}: x = ${M(Math.min(r,s))} y x = ${M(Math.max(r,s))}.`)},
+ ()=>{const a=P([1,2,3,-1,-2]),r=R(-5,5),s=R(-5,5),b=-a*(r+s),c=a*r*s,eq=poly([a,b,c],['x²','x','']);return P([Q(`¿Cuánto suman las raíces de <b>${eq} = 0</b>?`,r+s,[b,c,-(r+s)],`Suma de raíces = −b/a = ${M(-b)}/${M(a)} = ${M(r+s)}.`),Q(`¿Cuánto da el producto de las raíces de <b>${eq} = 0</b>?`,r*s,[c===r*s?c+1:c,-(r*s),r+s],`Producto de raíces = c/a = ${M(c)}/${M(a)} = ${M(r*s)}.`)])},
+ ()=>{const x0=R(-6,6);let b;do{b=R(-6,6)}while(b===x0);const k=P([2,3,-1,-2,4]),a=k*(x0-b)-x0;return Q(`Resolvé <b>(${poly([1,a],['x',''])}) / (${xm(b)}) = ${M(k)}</b>`,x0,[b,-x0,x0+1],`Con x ≠ ${M(b)} (anula el denominador): ${poly([1,a],['x',''])} = ${M(k)}(${xm(b)}). Despejando, x = ${M(x0)}, que es válida porque no es ${M(b)}.`)},
+ ()=>{let p,q;do{p=R(1,5);q=R(1,5)}while(p===q);return Q(`¿Cuál es la mayor solución real de <b>x⁴ − ${p*p+q*q}x² + ${p*p*q*q} = 0</b>?`,Math.max(p,q),[p*p+q*q,Math.max(p,q)**2,Math.min(p,q)],`Con t = x²: t² − ${p*p+q*q}t + ${p*p*q*q} = 0 da t = ${p*p} y t = ${q*q}. Entonces x = ±${p} y x = ±${q}; la mayor es ${Math.max(p,q)}.`)}],
+// 5 Lógica y conjuntos
+[()=>{const p=Math.random()<.5,q=Math.random()<.5,F=[['p ∧ q',p&&q],['p ∨ q',p||q],['p ⇒ q',!p||q],['p ⇔ q',p===q],['¬p ∨ q',!p||q],['¬(p ∧ q)',!(p&&q)],['p ∧ ¬q',p&&!q],['¬p ∧ q',!p&&q],['¬p ∨ ¬q',!p||!q]];
+  const T=F.filter(f=>f[1]).map(f=>f[0]),Fa=sh(F.filter(f=>!f[1]).map(f=>f[0])),ok=P(T);
+  return Q(`Si p es <b>${p?'verdadera':'falsa'}</b> y q es <b>${q?'verdadera':'falsa'}</b>, ¿cuál de estas proposiciones es verdadera?`,ok,Fa,`${ok} es verdadera con esos valores. Recordá: p ⇒ q solo es falsa cuando p es V y q es F; p ⇔ q es verdadera cuando p y q tienen el mismo valor.`)},
+ CQ([{q:'¿A qué es equivalente ¬(p ∧ q)?',ok:'¬p ∨ ¬q',wr:['¬p ∧ ¬q','p ∨ q','¬p ∧ q'],exp:'Ley de De Morgan: negar una conjunción da la disyunción de las negaciones.'},
+  {q:'¿A qué es equivalente ¬(p ∨ q)?',ok:'¬p ∧ ¬q',wr:['¬p ∨ ¬q','p ∧ q','¬p ∨ q'],exp:'Ley de De Morgan: negar una disyunción da la conjunción de las negaciones.'},
+  {q:'¿Cuál es la negación de p ⇒ q?',ok:'p ∧ ¬q',wr:['¬p ⇒ ¬q','q ⇒ p','¬p ∧ q'],exp:'p ⇒ q equivale a ¬p ∨ q; al negarla queda p ∧ ¬q.'},
+  {q:'¿Qué proposición es equivalente a p ⇒ q?',ok:'¬q ⇒ ¬p',wr:['q ⇒ p','¬p ⇒ ¬q','p ∧ q'],exp:'Es la contrarrecíproca. Ojo: la recíproca (q ⇒ p) y la contraria (¬p ⇒ ¬q) no son equivalentes.'},
+  {q:'La negación de «todos los números primos son impares» es…',ok:'Existe un número primo que no es impar',wr:['Ningún número primo es impar','Todos los números primos son pares','Existe un número impar que no es primo'],exp:'¬(∀x, P(x)) ≡ ∃x, ¬P(x). Y es verdadera: 2 es primo y par.'},
+  {q:'¿A qué es equivalente ¬(∃x, P(x))?',ok:'∀x, ¬P(x)',wr:['∃x, ¬P(x)','∀x, P(x)','¬∀x, P(x)'],exp:'Negar «existe uno que cumple» es decir «ninguno cumple»: para todo x, no P(x).'}]),
+ ()=>{const A=sub10(R(4,5)),B=sub10(R(4,5)),U=[1,2,3,4,5,6,7,8,9,10],un=[...new Set([...A,...B])],O={'Aᶜ':[U.filter(x=>!A.includes(x)),'el complemento son los elementos de U que no están en A'],'A ∪ B':[un,'la unión junta lo que está en A o en B'],'A ∩ B':[A.filter(x=>B.includes(x)),'la intersección es lo que está en los dos'],'(A ∪ B)ᶜ':[U.filter(x=>!un.includes(x)),'primero la unión y después lo que queda afuera'],'A − B':[A.filter(x=>!B.includes(x)),'A − B = A ∩ Bᶜ: lo de A que no está en B']};
+  const op=P(Object.keys(O)),ok=fs(O[op][0]);return Q(`U = {1, …, 10}, A = ${fs(A)}, B = ${fs(B)}.<br>¿Cuánto es <b>${op}</b>?`,ok,[...Object.values(O).map(v=>fs(v[0])),fs(sub10(3)),fs(sub10(4))],`Es ${ok}: ${O[op][1]}.`)},
+ ()=>{const RG=[['x > 0 e y ≤ 2x',(x,y)=>x>0&&y<=2*x],['y ≥ x²',(x,y)=>y>=x*x],['x + y < 3',(x,y)=>x+y<3],['|x| ≤ 2 e y > 1',(x,y)=>Math.abs(x)<=2&&y>1],['x² + y² ≤ 9',(x,y)=>x*x+y*y<=9]],[d,f]=P(RG);let inn=null;const out=[];let g=0;
+  while((!inn||out.length<3)&&g<500){g++;const x=R(-4,4),y=R(-4,4),s=pt(x,y);if(f(x,y)){if(!inn)inn=s}else if(!out.includes(s)&&out.length<3)out.push(s)}
+  return Q(`¿Qué punto pertenece a la región { (x, y) : <b>${d}</b> }?`,inn,out,`Reemplazando las coordenadas, ${inn} cumple ${d}. Cada uno de los otros falla en alguna condición.`)}],
+// 6 Funciones, rectas y parábolas
+[()=>{const m=nz(-4,4),b=R(-6,6),x1=R(-4,4);let x2;do{x2=R(-4,4)}while(x2===x1);const y=x=>m*x+b;return Q(`¿Cuál es la ecuación de la recta que pasa por ${pt(x1,y(x1))} y ${pt(x2,y(x2))}?`,lineStr(m,b),[lineStr(-m,b),lineStr(m,-b),lineStr(m,b+m),lineStr(m,b-1),b!==0?lineStr(b,m):lineStr(2*m,b)],`Pendiente: m = (${M(y(x2))} − ${M(y(x1))})/(${M(x2)} − ${M(x1)}) = ${M(m)}. Reemplazando un punto, la ordenada al origen es ${M(b)}.`)},
+ ()=>{const m=P([2,3,4,5,-2,-3,-4,-5]),b=R(-5,5),eq=lineStr(m,b);return P([Q(`¿Qué pendiente tiene una recta perpendicular a <b>${eq}</b>?`,fr(-1,m),[M(m),M(-m),fr(1,m)],`Las pendientes de rectas perpendiculares cumplen m₁·m₂ = −1: −1/${M(m)} = ${fr(-1,m)}.`),Q(`¿Qué pendiente tiene una recta paralela a <b>${eq}</b>?`,M(m),[fr(-1,m),M(-m),fr(1,m)],`Las rectas paralelas tienen la misma pendiente: ${M(m)}.`)])},
+ ()=>{const a=P([1,-1,2,-2]),h=R(-5,5),k=R(-5,5);return Q(`¿Cuál es el vértice de la parábola <b>y = ${poly([a,-2*a*h,a*h*h+k],['x²','x',''])}</b>?`,pt(h,k),[pt(-h,k),pt(h,-k),pt(k,h),pt(-h,-k),pt(h+1,k),pt(h,k+2),pt(h-1,k+1)],`x<sub>v</sub> = −b/(2a) = ${M(2*a*h)}/${M(2*a)} = ${M(h)}, y y<sub>v</sub> = f(${M(h)}) = ${M(k)}.`)},
+ ()=>{const a=R(-5,5),F=[[`√(${xm(a)})`,`[${a}, +∞)`,'lo de adentro de la raíz tiene que ser ≥ 0'],[`1/(${xm(a)})`,`ℝ − {${a}}`,'el denominador no puede ser 0'],[`√(${poly([-1,a],['x',''])})`,`(−∞, ${a}]`,`${M(a)} − x ≥ 0, o sea x ≤ ${M(a)}`],[`1/√(${xm(a)})`,`(${a}, +∞)`,'la raíz tiene que ser positiva (no puede ser 0 porque está en el denominador)']],i=R(0,3);
+  return Q(`¿Cuál es el dominio de <b>f(x) = ${F[i][0]}</b>?`,F[i][1],F.filter((x,j)=>j!==i).map(x=>x[1]),`El dominio es ${M(F[i][1])}: ${F[i][2]}.`)},
+ ()=>{const a=R(1,5),b=R(1,5),sa=P([1,-1]),sb=P([1,-1]),d=(x,y)=>`${a} a la ${x>0?'derecha':'izquierda'} y ${b} hacia ${y>0?'arriba':'abajo'}`;
+  return Q(`El gráfico de <b>g(x) = f(x ${sa>0?'−':'+'} ${a}) ${sb>0?'+':'−'} ${b}</b> se obtiene desplazando el de f…`,d(sa,sb),[d(-sa,sb),d(sa,-sb),d(-sa,-sb)],`f(x − c) corre el gráfico c unidades a la derecha (al revés de lo que parece), y sumar afuera lo sube.`)},
+ ()=>{const x0=R(-4,4),y0=R(-4,4);let m1,m2;do{m1=R(-3,3);m2=R(-3,3)}while(m1===m2);return Q(`¿En qué punto se cortan <b>${lineStr(m1,y0-m1*x0)}</b> y <b>${lineStr(m2,y0-m2*x0)}</b>?`,pt(x0,y0),[pt(y0,x0),pt(-x0,y0),pt(x0,-y0),pt(x0+1,y0+m1),pt(x0+2,y0),pt(x0,y0+2),pt(x0-1,y0-1)],`Igualando: ${poly([m1,y0-m1*x0],['x',''])} = ${poly([m2,y0-m2*x0],['x',''])} da x = ${M(x0)}; reemplazando, y = ${M(y0)}.`)},
+ ()=>{const t=R(-1,2),c=R(-3,3),d=R(-3,3),z=R(-4,4),f1=x=>x*x+c,f2=x=>2*x+d,v=z<t?f1(z):f2(z);return Q(`f(x) = ${poly([1,c],['x²',''])} si x < ${M(t)}; f(x) = ${poly([2,d],['x',''])} si x ≥ ${M(t)}.<br>¿Cuánto vale <b>f(${M(z)})</b>?`,v,[z<t?f2(z):f1(z),z,v+1],`Como ${M(z)} ${z<t?'<':'≥'} ${M(t)}, se usa la ${z<t?'primera':'segunda'} fórmula: f(${M(z)}) = ${M(v)}.`)}],
+// 7 Trigonometría y circunferencia
+[()=>{const L=TRIG.map(t=>t[0]).concat([360]),d=P(L),o=sh(L.filter(x=>x!==d));return Math.random()<.5?Q(`Pasá <b>${d}°</b> a radianes.`,radStr(d),o.map(radStr),`180° = π, así que ${d}° = ${d}·π/180 = ${radStr(d)}.`):Q(`Pasá <b>${radStr(d)}</b> a grados.`,`${d}°`,o.map(x=>x+'°'),`π = 180°, así que ${radStr(d)} = ${d}°.`)},
+ ()=>{const[d,s,c]=P(TRIG),fn=P(['sen','cos']),ok=fn==='sen'?s:c;return Q(`¿Cuánto vale <b>${fn}(${radStr(d)})</b>?`,ok,sh(TPOOL.filter(x=>x!==ok)),`${radStr(d)} = ${d}°. En la circunferencia trigonométrica ese punto es (cos, sen) = (${c}, ${s}).`)},
+ ()=>{const A=P([1,2,3,4,5,-2,-3]),B=P([1,2,3,4]),per={1:'2π',2:'π',3:'2π/3',4:'π/2'},f=`${A===1?'':M(A)} sen(${B===1?'':B}x)`;return Math.random()<.5?Q(`¿Cuál es el período de <b>f(x) = ${f}</b>?`,per[B],Object.values(per).filter(x=>x!==per[B]),`El período de sen(Bx) es 2π/B = 2π/${B} = ${per[B]}.`):Q(`¿Cuál es la amplitud de <b>f(x) = ${f}</b>?`,Math.abs(A),[A,B,2*Math.abs(A)],`La amplitud es |A| = ${Math.abs(A)}: f oscila entre ${M(-Math.abs(A))} y ${Math.abs(A)}.`)},
+ ()=>{const[a,b,c]=P(TRI),fn=P(['sen','cos','tg']),V={sen:fr(a,c),cos:fr(b,c),tg:fr(a,b)};return Q(`En un triángulo rectángulo, el cateto opuesto a α mide ${a}, el adyacente ${b} y la hipotenusa ${c}. ¿Cuánto vale <b>${fn} α</b>?`,V[fn],[...Object.values(V).filter(x=>x!==V[fn]),fr(c,a),fr(b,a)],`sen = opuesto/hipotenusa, cos = adyacente/hipotenusa, tg = opuesto/adyacente. ${fn} α = ${V[fn]}.`)},
+ ()=>{const L=2*R(2,10);return P([Q(`Una escalera de ${L} m está apoyada en una pared y forma un ángulo de 30° con el suelo. ¿A qué altura toca la pared (en metros)?`,L/2,[L,L/4,L-2],`La altura es el cateto opuesto: ${L}·sen 30° = ${L}·1/2 = ${L/2} m.`),Q(`Una escalera de ${L} m forma un ángulo de 60° con el suelo. ¿A qué distancia de la pared está su pie (en metros)?`,L/2,[L,L/4,L-2],`La distancia es el cateto adyacente: ${L}·cos 60° = ${L}·1/2 = ${L/2} m.`)])},
+ ()=>{const[a,b,c]=P(TRI),x1=R(-5,5),y1=R(-5,5),x2=x1+P([1,-1])*a,y2=y1+P([1,-1])*b;return Q(`¿Cuál es la distancia entre ${pt(x1,y1)} y ${pt(x2,y2)}?`,c,[a+b,c*c,Math.abs(a-b)],`d = √((Δx)² + (Δy)²) = √(${a*a} + ${b*b}) = √${c*c} = ${c}.`)},
+ ()=>{const h=R(-5,5),k=R(-5,5),r=R(1,6),F=h*h+k*k-r*r,eq=poly([1,1,-2*h,-2*k,F],['x²','y²','x','y',''])+' = 0';return Math.random()<.5?Q(`¿Cuál es el centro de la circunferencia <b>${eq}</b>?`,pt(h,k),[pt(-h,-k),pt(k,h),pt(h,-k),pt(-h,k),pt(h+1,k),pt(h,k+1),pt(h-1,k-1)],`Completando cuadrados: (${xm(h)})² + (y ${k<0?'+ '+(-k):'− '+k})² = ${r*r}. Centro ${pt(h,k)}, radio ${r}.`):Q(`¿Cuál es el radio de la circunferencia <b>${eq}</b>?`,r,[r*r,2*r,Math.abs(F)],`Completando cuadrados: (${xm(h)})² + (y ${k<0?'+ '+(-k):'− '+k})² = ${r*r}, así que el radio es √${r*r} = ${r}.`)},
+ CQ([{q:'Resolvé sen x = 1/2 en [0, 2π).',ok:'x = π/6 y x = 5π/6',wr:['x = π/3 y x = 2π/3','x = π/6 y x = 7π/6','x = π/6 solamente'],exp:'El seno es positivo en el primer y segundo cuadrante: π/6 y π − π/6 = 5π/6.'},
+  {q:'Resolvé cos x = 0 en [0, 2π).',ok:'x = π/2 y x = 3π/2',wr:['x = 0 y x = π','x = π/2 solamente','x = π/4 y x = 3π/4'],exp:'El coseno es la coordenada x del punto: vale 0 arriba y abajo de la circunferencia.'},
+  {q:'Resolvé tg x = 1 en [0, 2π).',ok:'x = π/4 y x = 5π/4',wr:['x = π/4 y x = 3π/4','x = π/4 solamente','x = π/3 y x = 4π/3'],exp:'tg x = 1 cuando sen x = cos x: en π/4 y en π/4 + π = 5π/4 (la tangente tiene período π).'},
+  {q:'¿Qué identidad vale para todo x?',ok:'sen²x + cos²x = 1',wr:['sen x + cos x = 1','sen(2x) = 2 sen x','tg x = cos x / sen x'],exp:'Es Pitágoras en la circunferencia de radio 1: el punto (cos x, sen x) está a distancia 1 del origen.'},
+  {q:'¿A qué es igual cos(−x)?',ok:'cos x',wr:['−cos x','sen x','−sen x'],exp:'El coseno es par: reflejar el ángulo respecto del eje x no cambia la coordenada x.'}])]
+];
+//GEN-END
+
+const REG=[
+ {n:'Números y operaciones',t:'Conjuntos numéricos, fracciones, potencias, raíces y jerarquía de operaciones',g:'½',c:'#b9e769',s:'blob',e:['Fracción Rebelde','Raíz Inexacta','Slime Irracional'],th:'ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ ⊂ ℂ. Un racional es un cociente de enteros; un irracional (√2, π) no lo es. a/b + c/d = (ad + cb)/(bd). Potencias de igual base: aᵐ·aⁿ = aᵐ⁺ⁿ y aᵐ/aⁿ = aᵐ⁻ⁿ. √(a²b) = |a|√b. Orden: paréntesis, potencias y raíces, productos y cocientes, sumas y restas.'},
+ {n:'Polinomios',t:'Operaciones, división, Ruffini, teorema del resto y factorización',g:'P',c:'#d4ad82',s:'block',e:['Monomio Pesado','Binomio Terco','Gólem de Ruffini'],th:'Al multiplicar polinomios los grados se suman. Algoritmo de división: P = D·C + R con gr(R) < gr(D). Teorema del resto: el resto de dividir P(x) por (x − a) es P(a); si P(a) = 0, (x − a) divide a P. x² + bx + c = (x − r)(x − s) cuando r + s = −b y r·s = c.'},
+ {n:'Ecuaciones y sistemas',t:'Ecuaciones lineales, sistemas 2×2, clasificación y problemas',g:'=',c:'#ff9f43',s:'blob',e:['Incógnita Escurridiza','Ecuación Gemela','Serpiente del Sistema'],th:'Para despejar, aplicás la misma operación a los dos lados. Un sistema 2×2 es compatible determinado si los coeficientes de x e y no son proporcionales (una solución), compatible indeterminado si las ecuaciones son proporcionales (infinitas) e incompatible si solo lo son los coeficientes (rectas paralelas, sin solución).'},
+ {n:'Cuadráticas y fraccionarias',t:'Resolvente, discriminante, suma y producto de raíces, fraccionarias',g:'x²',c:'#ef5a6f',s:'ghost',e:['Raíz Doble','Sombra del Discriminante','Hidra Cuadrática'],th:'ax² + bx + c = 0: x = (−b ± √Δ)/(2a) con Δ = b² − 4ac. Δ > 0: dos raíces; Δ = 0: una doble; Δ < 0: ninguna real. Suma de raíces −b/a, producto c/a. En una ecuación fraccionaria primero excluís los valores que anulan denominadores. Bicuadrada: sustituís t = x².'},
+ {n:'Lógica y conjuntos',t:'Conectivos, equivalencias, cuantificadores, conjuntos y regiones del plano',g:'∧',c:'#6fd3ff',s:'ghost',e:['Eco del Conectivo','Espíritu de De Morgan','Espectro Cuantificador'],th:'p ⇒ q es falsa solo si p es V y q es F. De Morgan: ¬(p ∧ q) ≡ ¬p ∨ ¬q y ¬(p ∨ q) ≡ ¬p ∧ ¬q. p ⇒ q ≡ ¬q ⇒ ¬p. ¬(∀x, P(x)) ≡ ∃x, ¬P(x). En conjuntos, ∪ es «o», ∩ es «y» y el complemento es «no»: A − B = A ∩ Bᶜ.'},
+ {n:'Funciones, rectas y parábolas',t:'Dominio, rectas, paralelas y perpendiculares, vértice, desplazamientos',g:'f',c:'#ff7fbf',s:'blob',e:['Recta Errante','Parábola Saltarina','Dragón de las Funciones'],th:'Recta: y = mx + b con m = (y₂ − y₁)/(x₂ − x₁). Paralelas: misma pendiente; perpendiculares: m₁·m₂ = −1. Parábola y = ax² + bx + c: vértice en x = −b/(2a). f(x − c) corre el gráfico c a la derecha y f(x) + d lo sube d. Dominio: denominadores ≠ 0, raíces pares de números ≥ 0.'},
+ {n:'Trigonometría y circunferencia',t:'Radianes, valores notables, período, triángulos, distancia y circunferencia',g:'π',c:'#a99bff',s:'block',e:['Ángulo Agudo','Seno Oscilante','Quimera Trigonométrica'],th:'π rad = 180°. En la circunferencia de radio 1, el punto del ángulo x es (cos x, sen x), y sen²x + cos²x = 1. A sen(Bx) tiene amplitud |A| y período 2π/B. En un triángulo rectángulo: sen = op/hip, cos = ady/hip, tg = op/ady. Distancia: √((Δx)² + (Δy)²). Circunferencia: (x − h)² + (y − k)² = r².'}
+];
+const TITLES=['Aprendiz','Iniciado','Calculista','Hechicero','Mago','Gran Mago','Archimago'];
+const XPL=120,HEARTS=5;
+let uid=0;
+const SH={blob:'M20 92 C14 60 30 22 60 22 C90 22 106 60 100 92 Z',block:'M26 92 L26 40 Q26 28 38 28 L82 28 Q94 28 94 40 L94 92 Z',ghost:'M24 96 L24 54 C24 30 40 18 60 18 C80 18 96 30 96 54 L96 96 L86 88 L76 96 L66 88 L56 96 L46 88 L36 96 Z'};
+function spr(r,boss){const id='cl'+(++uid),body=SH[r.s];return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs><ellipse cx="60" cy="101" rx="42" ry="7" fill="#000" opacity=".3"/>${boss?'<path d="M36 36 L26 6 L50 26 Z M84 36 L94 6 L70 26 Z" fill="#ffe14d"/>':''}<path d="${body}" fill="${r.c}"/><g clip-path="url(#${id})"><ellipse cx="92" cy="76" rx="42" ry="48" fill="#000" opacity=".2"/><ellipse cx="42" cy="32" rx="22" ry="11" fill="#fff" opacity=".28"/></g><circle cx="47" cy="54" r="8.5" fill="#fff"/><circle cx="73" cy="54" r="8.5" fill="#fff"/><circle cx="49" cy="56" r="3.8" fill="#14201f"/><circle cx="75" cy="56" r="3.8" fill="#14201f"/>${boss?'<path d="M38 42 L54 47 M82 42 L66 47" stroke="#14201f" stroke-width="3.5" stroke-linecap="round"/>':''}<text x="60" y="86" text-anchor="middle" font-size="22" font-weight="800" fill="#14201f" opacity=".75" font-family="Nunito,sans-serif">${r.g}</text></svg>`}
+const WIZ='<svg viewBox="0 0 80 100" aria-hidden="true"><ellipse cx="40" cy="95" rx="24" ry="5" fill="#000" opacity=".3"/><path d="M18 92 L28 50 L52 50 L62 92 Z" fill="#ff7a59"/><path d="M40 50 L52 50 L62 92 L44 92 Z" fill="#000" opacity=".18"/><circle cx="40" cy="42" r="11" fill="#f2c9a0"/><path d="M33 49 Q40 62 47 49 Z" fill="#eee"/><path d="M21 36 L59 36 L44 3 Z" fill="#2f6fe0"/><path d="M44 3 L59 36 L47 36 Z" fill="#000" opacity=".2"/><circle cx="36" cy="43" r="1.8" fill="#14201f"/><circle cx="44" cy="43" r="1.8" fill="#14201f"/><path d="M64 30 L67 92" stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"/><circle cx="64" cy="27" r="5.5" fill="#ffe14d"/></svg>';
+
+const $=id=>document.getElementById(id);
+let st={xp:0,done:[],best:{}};
+const save=()=>{try{localStorage.setItem('nq1',JSON.stringify(st))}catch(e){}};
+const stars=h=>h>=5?3:h>=3?2:1;
+function renderMap(){
+  const lv=Math.floor(st.xp/XPL)+1,ttl=TITLES[Math.min(lv-1,TITLES.length-1)];
+  $('hero').innerHTML=`${WIZ}<div><b>${ttl} · nivel ${lv}</b><div class="small">${st.xp} XP · ${st.done.length} de 7 regiones</div><div class="xp"><i style="width:${(st.xp%XPL)/XPL*100}%"></i></div></div>`;
+  $('road').innerHTML=REG.map((r,i)=>{const open=i===0||st.done.includes(i-1),done=st.done.includes(i);
+    return `<button class="node" data-i="${i}" ${open?'':'disabled'}><span class="badge" style="background:${r.c}">${r.g}</span><span><h3>${i+1} · ${r.n}</h3><div class="t">${r.t}</div></span><span class="st">${open?spr(r,true):''}${done?`<span class="stars">${'★'.repeat(stars(st.best[i]||1))}${'☆'.repeat(3-stars(st.best[i]||1))}</span>`:open?'Jugar':'Bloqueada'}</span></button>`}).join('');
+}
+let B=null;
+function openRegion(i){B={i,ei:0,hp:3,max:3,hearts:HEARTS,streak:0,last:-1,ok:0,tot:0,xp0:st.xp};$('map').hidden=true;$('battle').hidden=false;$('rname').textContent=`${i+1} · ${REG[i].n}`;$('wizB').innerHTML=WIZ;setEnemy();nextQ();window.scrollTo(0,0)}
+function setEnemy(){const r=REG[B.i],boss=B.ei===2;B.max=boss?5:3;B.hp=B.max;$('ename').textContent=r.e[B.ei]+(boss?' (jefe)':'');$('esvg').innerHTML=spr(r,boss);$('eleft').textContent=`Enemigo ${B.ei+1} de 3`;drawBars()}
+function drawBars(){$('hpbar').style.width=(B.hp/B.max*100)+'%';$('hearts').textContent='♥'.repeat(B.hearts)+'♡'.repeat(HEARTS-B.hearts);$('combo').textContent=B.streak>=2?`Racha de ${B.streak}${B.streak>=3?' · golpe crítico':''}`:''}
+function nextQ(){const gs=G[B.i];let k;do{k=Math.floor(Math.random()*gs.length)}while(gs.length>1&&k===B.last);B.last=k;B.q=gs[k]();B.done=false;
+  $('qcard').innerHTML=B.q.q;$('opts').innerHTML=B.q.opts.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('');$('fb').hidden=true}
+function answer(j){if(B.done)return;B.done=true;B.tot++;const pick=B.q.opts[j],good=pick===B.q.ok;
+  [...$('opts').children].forEach((b,x)=>{b.disabled=true;if(B.q.opts[x]===B.q.ok)b.classList.add('ok');else if(x===j)b.classList.add('no')});
+  let msg;
+  if(good){B.ok++;B.streak++;const dmg=B.streak>=3?2:1;B.hp=Math.max(0,B.hp-dmg);st.xp+=dmg===2?15:10;msg=`<p><b>${dmg===2?'¡Golpe crítico!':'¡Correcto!'}</b> ${dmg===2?'−2':'−1'} de vida al enemigo.</p>`;
+    const a=$('arena');a.classList.remove('hit');void a.offsetWidth;a.classList.add('hit');
+    if(B.hp===0)msg+=`<p><b>Derrotaste a ${REG[B.i].e[B.ei]}.</b></p>`}
+  else{B.streak=0;B.hearts--;msg=`<p><b>Fallaste.</b> La respuesta era <b>${B.q.ok}</b>. Perdés una vida.</p>`}
+  drawBars();save();
+  const fb=$('fb');fb.className='fb'+(good?'':' bad');fb.innerHTML=`${msg}<p>${B.q.exp}</p><button class="go" id="cont">Seguir</button>`;fb.hidden=false;$('cont').focus({preventScroll:true});
+}
+function cont(){if(B.hearts<=0)return result(false);if(B.hp===0){B.ei++;if(B.ei>2)return result(true);setEnemy()}nextQ()}
+function result(win){const i=B.i,r=REG[i];let h;
+  if(win){if(!st.done.includes(i))st.done.push(i);st.best[i]=Math.max(st.best[i]||0,B.hearts);st.xp+=50;save();const s=stars(B.hearts);
+    h=`<h2>¡Región superada!</h2><div class="esvg" style="margin:0 auto">${spr(r,true)}</div><p>Venciste a <b>${r.e[2]}</b> con ${B.hearts} vidas: <span class="stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span></p><p>${B.ok} de ${B.tot} respuestas correctas · +${st.xp-B.xp0} XP (incluye 50 de bonus).</p><div class="row">${i<6?'<button class="go" data-a="next">Siguiente región</button>':''}<button class="ghost" data-a="map">Volver al mapa</button></div>`}
+  else h=`<h2>Te quedaste sin vidas</h2><p>${r.e[B.ei]} sigue en pie. Llegaste con ${B.ok} de ${B.tot} correctas. Leé el pergamino y volvé a intentar.</p><div class="row"><button class="go" data-a="retry">Reintentar</button><button class="ghost" data-a="scroll">Pergamino</button><button class="ghost" data-a="map">Volver al mapa</button></div>`;
+  showOv(h)}
+function showOv(h){$('box').innerHTML=h;$('ov').hidden=false;const f=$('box').querySelector('button');if(f)f.focus()}
+function scroll(){const r=REG[B?B.i:0];showOv(`<h2>Pergamino</h2><h3 style="font-size:20px;margin-bottom:10px">${r.n}</h3><p>${r.th}</p><div class="row"><button class="go" data-a="close">Volver a la batalla</button></div>`)}
+function toMap(){$('ov').hidden=true;$('battle').hidden=true;$('map').hidden=false;B=null;renderMap();window.scrollTo(0,0)}
+
+$('road').addEventListener('click',e=>{const n=e.target.closest('.node');if(n&&!n.disabled)openRegion(+n.dataset.i)});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(+b.dataset.j)});
+$('fb').addEventListener('click',e=>{if(e.target.id==='cont')cont()});
+$('back').addEventListener('click',toMap);
+$('scrollBtn').addEventListener('click',scroll);
+$('box').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;
+  if(a==='map')toMap();else if(a==='next'){const n=B.i+1;$('ov').hidden=true;openRegion(n)}else if(a==='retry'){const n=B.i;$('ov').hidden=true;openRegion(n)}else if(a==='scroll')scroll();else if(a==='close'){$('ov').hidden=true;if(B&&(B.hearts<=0))result(false)}});
+$('reset').addEventListener('click',()=>showOv('<h2>¿Borrar progreso?</h2><p>Se pierden tu XP y las regiones superadas.</p><div class="row"><button class="go" id="yes">Sí, borrar</button><button class="ghost" data-a="map">Cancelar</button></div>'));
+document.addEventListener('click',e=>{if(e.target.id==='yes'){st={xp:0,done:[],best:{}};save();toMap()}});
+document.addEventListener('keydown',e=>{if(!B||$('battle').hidden||!$('ov').hidden)return;if(!B.done&&e.key>='1'&&e.key<='4')answer(+e.key-1);else if(B.done&&e.key==='Enter'&&document.activeElement.id!=='cont')cont()});
+
+const start=d=>{if(d&&typeof d.xp==='number')st=d;else{try{const s=JSON.parse(localStorage.getItem('nq1'));if(s&&typeof s.xp==='number')st=s}catch(e){}}renderMap()};
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

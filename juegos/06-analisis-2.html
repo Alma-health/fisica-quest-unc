@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Análisis II Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a learning game, bright and characterful but readable
+   IDEA a wizard's quest map through the seven units of Análisis Matemático II (FaMAF), each guarded by a creature
+   PICTURE the battle arena: the enemy sprite large with its life bar, the question as the spell to cast
+   COLOUR one night-teal world in both themes, cream ink, coral for the hero, lemon for hits and correct answers
+   TYPE Cinzel for titles + Nunito for text
+   LAYOUT map: header band then a road of stations; battle: arena beside the question on laptop, stacked on phone */
+:root{color-scheme:dark;--bg:#0c3b3d;--deep:#082a2c;--panel:#124c4e;--line:#1f6466;--ink:#f6f1e6;--mute:#a9cbc7;--coral:#ff7a59;--lemon:#ffe14d;--bad:#ff6b6b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
+.top{background:var(--deep);border-bottom:4px solid var(--line);padding:22px 0 20px}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.top h1{font-size:clamp(34px,6vw,52px);font-weight:900;color:var(--lemon)}
+.top p{margin:6px 0 0;color:var(--mute)}
+.hero{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:10px 14px}
+.hero svg{width:56px;height:70px;flex:none}
+.hero b{display:block;font-size:17px}
+.xp{height:10px;width:170px;background:var(--deep);border-radius:6px;overflow:hidden;margin-top:6px}
+.xp i{display:block;height:100%;background:var(--lemon);border-radius:6px}
+.small{font-size:13px;color:var(--mute)}
+.road{position:relative;padding:28px 0 40px}
+.road:before{content:"";position:absolute;left:calc(max(16px,4vw) + 31px);top:40px;bottom:60px;width:8px;border-radius:4px;background:repeating-linear-gradient(var(--line) 0 14px,transparent 14px 24px)}
+.node{position:relative;display:grid;grid-template-columns:70px minmax(0,1fr) 92px;gap:14px;align-items:center;width:100%;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 14px 12px 0;margin:0 0 14px;min-height:96px;transition:transform .15s}
+.node:hover:not(:disabled){transform:translateX(4px);border-color:var(--lemon)}
+.node:disabled{opacity:.5;cursor:not-allowed}
+.badge{justify-self:center;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:800 24px Nunito,sans-serif;color:#10302f;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 0 0 5px var(--bg)}
+.node h3{font-size:19px}
+.node .t{font-size:14px;color:var(--mute);margin-top:4px}
+.node .st{text-align:center;font-weight:800;font-size:14px}
+.node .st svg{width:64px;height:64px;display:block;margin:0 auto}
+.stars{color:var(--lemon);letter-spacing:2px}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:30px}
+.link{color:var(--mute);text-decoration:underline;padding:10px 0;min-height:44px}
+/* battle */
+#battle{min-height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:10px;padding:10px max(16px,3vw);background:var(--deep);border-bottom:4px solid var(--line);flex-wrap:wrap}
+.bar h2{font-size:18px;flex:1}
+.pill{background:var(--panel);border-radius:10px;padding:8px 12px;min-height:44px;font-weight:800}
+.hearts{color:var(--coral);font-size:20px;letter-spacing:2px;white-space:nowrap}
+.field{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;padding:20px max(16px,3vw);max-width:1200px;width:100%;margin:0 auto}
+.arena{background:linear-gradient(var(--deep),var(--panel));border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;border:2px solid var(--line)}
+.ename{font-family:Cinzel,serif;font-size:20px;text-align:center}
+.hp{width:100%;max-width:300px;height:14px;background:var(--deep);border-radius:8px;overflow:hidden;margin:8px 0 2px}
+.hp i{display:block;height:100%;background:var(--bad);transition:width .35s}
+.esvg{width:min(240px,70%);aspect-ratio:1}
+.esvg svg{width:100%;height:100%}
+.duel{display:flex;align-items:flex-end;justify-content:space-between;width:100%}
+.duel>svg{width:64px;height:80px;flex:none}
+.hit .esvg{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-10px) rotate(-4deg)}40%{transform:translateX(9px) rotate(3deg)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.hit .esvg{animation:none}.node,.hp i{transition:none}}
+.combo{min-height:22px;font-weight:800;color:var(--lemon)}
+.qcard{background:var(--ink);color:#16302f;border-radius:18px;padding:20px;font-size:18px;line-height:1.5;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.qcard b{white-space:nowrap}
+.mx2,.mx3,.mx4{display:inline-grid;gap:0 .7em;padding:.1em .45em;margin:2px;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:5px;vertical-align:middle;text-align:right;white-space:nowrap;line-height:1.35}
+.mx2{grid-template-columns:repeat(2,auto)}
+.mx3{grid-template-columns:repeat(3,auto)}
+.mx4{grid-template-columns:repeat(4,auto)}
+.mx4>span:nth-child(4n){border-left:1px dashed currentColor;padding-left:.5em}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.opt{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:56px;font-weight:700;font-size:16px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--lemon)}
+.opt.ok{background:var(--lemon);color:#16302f;border-color:var(--lemon)}
+.opt.no{background:var(--bad);color:#2a0d0d;border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;background:var(--deep);border-left:6px solid var(--lemon);border-radius:12px;padding:14px 16px}
+.fb.bad{border-left-color:var(--bad)}
+.fb p{margin:0 0 8px}
+.go{background:var(--coral);color:#2a120a;font-weight:800;border-radius:12px;padding:12px 20px;min-height:48px}
+.go:hover{filter:brightness(1.08)}
+.ov{position:fixed;inset:0;background:rgba(4,20,21,.82);display:grid;place-items:center;padding:16px;z-index:5}
+.box{background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:24px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.box h2{font-size:30px;color:var(--lemon);margin-bottom:10px}
+.box .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.ghost{background:var(--deep);border-radius:12px;padding:12px 18px;min-height:48px;font-weight:700}
+@media(max-width:820px){.field{grid-template-columns:minmax(0,1fr);gap:14px}.esvg{width:min(150px,45%)}.duel>svg{width:48px;height:60px}}
+@media(max-width:600px){.top .wrap{grid-template-columns:minmax(0,1fr)}.node{grid-template-columns:62px minmax(0,1fr)}.node .st{grid-column:2;text-align:left}.node .st svg{display:none}.road:before{left:calc(max(16px,4vw) + 27px)}.opts{grid-template-columns:minmax(0,1fr)}.qcard{font-size:17px;padding:16px}.xp{width:140px}}
+</style>
+</head>
+<body>
+<section id="map">
+  <header class="top"><div class="wrap">
+    <div><h1>Análisis II Quest</h1><p>Análisis Matemático II · FaMAF UNC. Siete regiones, una por unidad del programa 2026.</p></div>
+    <div class="hero" id="hero"></div>
+  </div></header>
+  <div class="wrap"><div class="road" id="road"></div>
+  <div class="foot"><span class="small">Las preguntas se generan al azar: cada partida es distinta.</span><button class="link" id="reset">Borrar progreso</button></div></div>
+</section>
+
+<section id="battle" hidden>
+  <div class="bar">
+    <button class="pill" id="back">← Mapa</button>
+    <h2 id="rname"></h2>
+    <button class="pill" id="scrollBtn">Pergamino</button>
+    <span class="hearts" id="hearts" aria-label="vidas"></span>
+  </div>
+  <div class="field">
+    <div class="arena" id="arena">
+      <div class="ename" id="ename"></div>
+      <div class="hp"><i id="hpbar"></i></div>
+      <div class="small" id="eleft"></div>
+      <div class="duel"><span id="wizB"></span><div class="esvg" id="esvg"></div><span style="width:48px"></span></div>
+      <div class="combo" id="combo"></div>
+    </div>
+    <div>
+      <div class="qcard" id="qcard"></div>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb" hidden></div>
+    </div>
+  </div>
+</section>
+
+<div class="ov" id="ov" hidden><div class="box" id="box"></div></div>
+
+<script>
+{
+//GEN-START
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+const M=s=>String(s).replace(/-/g,'−');
+const sup=n=>`<sup>${M(n)}</sup>`;
+function Q(q,ok,wr,exp){ok=M(ok);const o=[ok];for(const w of wr){const s=M(w);if(!o.includes(s)&&o.length<4)o.push(s)}
+  if(/^−?\d+$/.test(ok)){const v=+ok.replace('−','-');let d=1;while(o.length<4){for(const x of[v+d,v-d]){const s=M(x);if(o.length<4&&!o.includes(s))o.push(s)}d++}}
+  return{q,ok,opts:sh(o),exp}}
+const CQ=list=>()=>{const it=P(list);return Q(it.q,it.ok,it.wr,it.exp)};
+const nz=(a,b)=>{let v;do{v=R(a,b)}while(v===0);return v};
+const fr=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;return d===1?M(n):M(n)+'/'+d};
+const term=(k,v,first)=>{if(k===0)return'';const a=Math.abs(k),body=((a===1&&v)?'':a)+v;return first?(k<0?'−':'')+body:` ${k<0?'−':'+'} ${body}`};
+const poly=(cs,vs)=>{let o='';cs.forEach((k,i)=>{o+=term(k,vs[i],o==='')});return o||'0'};
+const xm=a=>a===0?'x':`x ${a<0?'+ '+(-a):'− '+a}`;
+const fact=n=>n<2?1:n*fact(n-1);
+const I=(a,b)=>`∫<sub>${M(a)}</sub><sup>${M(b)}</sup>`;
+const lim=a=>`lim<sub>${a}</sub>`;
+
+const G=[
+// 1 Integrales
+[()=>{const al=R(-2,2),be=R(-3,3),ga=R(-4,4);let a,b;do{a=R(-2,2);b=R(-1,3)}while(a>=b);const F=x=>al*x**3+be*x*x+ga*x,f=x=>3*al*x*x+2*be*x+ga;return Q(`Calculá <b>${I(a,b)} (${poly([3*al,2*be,ga],['x²','x',''])}) dx</b>`,F(b)-F(a),[F(b)+F(a),f(b)-f(a),F(b),F(a)-F(b)],`Una primitiva es F(x) = ${poly([al,be,ga],['x³','x²','x'])}. Regla de Barrow: F(${M(b)}) − F(${M(a)}) = ${M(F(b))} − ${M(F(a))} = ${M(F(b)-F(a))}.`)},
+ ()=>{const c=R(-4,4),k=nz(-3,3),v=(k*k+c)*2*k;return Q(`F(x) = ${I(0,'x²')} (${poly([1,c],['t',''])}) dt. ¿Cuánto vale <b>F′(${M(k)})</b>?`,v,[k*k+c,(k+c)*2*k,(k*k+c)*k],`Teorema fundamental + regla de la cadena: F′(x) = (x² ${c<0?'− '+(-c):'+ '+c})·2x. En x = ${M(k)}: (${M(k*k+c)})·${M(2*k)} = ${M(v)}.`)},
+ ()=>{const k=R(1,6);return Q(`¿Cuál es el área entre y = x² e y = ${k===1?'':k}x?`,fr(k**3,6),[fr(k**3,3),fr(k**3,2),fr(k*k,2),fr(k**3,12)],`Se cortan en x = 0 y x = ${k}. Área = ${I(0,k)} (${k===1?'':k}x − x²) dx = ${fr(k**3,2)} − ${fr(k**3,3)} = ${fr(k**3,6)}.`)},
+ ()=>{const a=R(-3,3),b=a+R(1,4),c=nz(-5,5);return Q(`Si ${I(a,b)} f(x) dx = ${M(c)}, ¿cuánto vale <b>${I(b,a)} 3f(x) dx</b>?`,-3*c,[3*c,-c,c],`Invertir los límites cambia el signo y la constante sale afuera: −3·${M(c)} = ${M(-3*c)}.`)},
+ CQ([{q:'¿Qué funciones son seguro integrables Riemann en [a, b]?',ok:'Las continuas en [a, b]',wr:['Todas las acotadas','Solo los polinomios','Solo las derivables'],exp:'Toda función continua en un intervalo cerrado y acotado es integrable. Ser acotada no alcanza: la función de Dirichlet (1 en racionales, 0 en irracionales) es acotada y no es integrable.'},{q:'Si f es continua y F(x) = ∫ₐˣ f(t) dt, entonces…',ok:'F′(x) = f(x)',wr:['F(x) = f′(x)','F′(x) = f(x) − f(a)','F es constante'],exp:'Es el primer teorema fundamental del cálculo: integrar y después derivar devuelve la función.'},{q:'¿Cuánto vale ∫₋₂² x³ dx?',ok:'0',wr:['8','16','4'],exp:'x³ es impar y el intervalo es simétrico: las áreas positiva y negativa se cancelan.'}])],
+// 2 Logaritmo y exponencial
+[()=>{let a,b,t;do{a=nz(-4,4);b=R(-6,6);t=R(-3,3)}while(a*t+b<=0);return Q(`f(x) = ln(${poly([a,b],['x',''])}). ¿Cuánto vale <b>f′(${M(t)})</b>?`,fr(a,a*t+b),[fr(1,a*t+b),fr(a*t+b,a),M(a),fr(-a,a*t+b)],`(ln u)′ = u′/u: f′(x) = ${M(a)}/(${poly([a,b],['x',''])}). En x = ${M(t)} da ${M(a)}/${M(a*t+b)} = ${fr(a,a*t+b)}.`)},
+ ()=>{const y0=R(1,6),n=R(2,5),T=P([1,2,3]),t=T*n;return Q(`y′ = ky con y(0) = ${y0}, y la cantidad se duplica cada ${T} ${T===1?'unidad':'unidades'} de tiempo. ¿Cuánto vale y(${t})?`,y0*2**n,[y0*2*n,y0*2**t,2**n,y0*(n+1)],`La solución es y = ${y0}·e${sup('kt')}, con e${sup('k·'+T)} = 2. En t = ${t} hay ${n} duplicaciones: ${y0}·2${sup(n)} = ${y0*2**n}.`)},
+ ()=>{const a=R(2,9),b=R(2,9);return P([Q(`¿Cuánto vale <b>e${sup('ln '+a+' + ln '+b)}</b>?`,a*b,[a+b,a**b,a*b+1],`ln ${a} + ln ${b} = ln(${a}·${b}), y e${sup('ln u')} = u: da ${a*b}.`),Q(`¿Cuánto vale <b>ln(e${sup(a)}·e${sup(b)})</b>?`,a+b,[a*b,a**b,a+b+1],`e${sup(a)}·e${sup(b)} = e${sup(a+b)}, y ln(e${sup('u')}) = u: da ${a+b}.`),Q(`Resolvé <b>ln(${xm(a)}) = 0</b>`,a+1,[a,a-1,0],`ln u = 0 ⇔ u = 1: x − ${a} = 1, o sea x = ${a+1}.`)])},
+ ()=>{const k=nz(-5,5),c=R(1,5);return Q(`¿Cuál es la solución de <b>y′ = ${M(k)}y</b> con y(0) = ${c}?`,`y = ${c}e${sup(k+'x')}`,[`y = ${c}e${sup(-k+'x')}`,`y = e${sup(k+'x')} + ${c-1}`,`y = ${k}e${sup(c+'x')}`,`y = ${c}x${sup(k)}`],`Las soluciones de y′ = ky son y = Ce${sup('kx')}, y la condición inicial da C = y(0) = ${c}.`)},
+ CQ([{q:'¿Qué identidad cumplen las funciones hiperbólicas?',ok:'cosh²x − senh²x = 1',wr:['cosh²x + senh²x = 1','senh²x − cosh²x = 1','cosh x − senh x = 1'],exp:'Con cosh x = (eˣ + e⁻ˣ)/2 y senh x = (eˣ − e⁻ˣ)/2, la diferencia de cuadrados da 1. Por eso parametrizan la hipérbola.'},{q:'¿Cuál es la derivada de senh x?',ok:'cosh x',wr:['−cosh x','senh x','1/cosh²x'],exp:'(eˣ − e⁻ˣ)′/2 = (eˣ + e⁻ˣ)/2 = cosh x. A diferencia de cos, no hay signo menos: (cosh x)′ = senh x.'},{q:'¿Cuál es la derivada de aˣ (a > 0)?',ok:'aˣ ln a',wr:['x aˣ⁻¹','aˣ','aˣ/ln a'],exp:'aˣ = e^(x ln a), y por la regla de la cadena la derivada es e^(x ln a)·ln a.'}])],
+// 3 Integración en términos elementales
+[()=>{let a,b;do{a=R(-4,4);b=R(-4,4)}while(a===b);const m=nz(-3,3),n=R(-4,4);if((m*a+n)===0||(m*b+n)===0)return G[2][0]();const A=fr(m*a+n,a-b),B=fr(m*b+n,b-a);return Q(`Descomponé <b>(${poly([m,n],['x',''])})/((${xm(a)})(${xm(b)})) = A/(${xm(a)}) + B/(${xm(b)})</b>`,`A = ${A}, B = ${B}`,[`A = ${B}, B = ${A}`,`A = ${fr(-(m*a+n),a-b)}, B = ${fr(-(m*b+n),b-a)}`,`A = ${fr(m*a+n,1)}, B = ${fr(m*b+n,1)}`,`A = ${fr(1,a-b)}, B = ${fr(1,b-a)}`,`A = ${fr(m*a+n+1,a-b)}, B = ${B}`,`A = ${A}, B = ${fr(m*b+n,a-b)}`,`A = ${fr(m*b+n,a-b)}, B = ${fr(m*a+n,b-a)}`],`Multiplicando por el denominador y evaluando: en x = ${M(a)} queda A = ${M(m*a+n)}/${M(a-b)} = ${A}; en x = ${M(b)}, B = ${M(m*b+n)}/${M(b-a)} = ${B}.`)},
+ ()=>{const m=R(1,3),c=R(1,4),v=fr(m*m*(m*m+2*c),2);return Q(`Calculá <b>${I(0,m)} 2x(x² + ${c}) dx</b> con la sustitución u = x² + ${c}`,v,[fr(m*m*(m*m+2*c),4),fr((m*m+c)**2,2),fr(m*m+c,1),fr(m*m*(m*m+2*c),1),fr(m*m*(m*m+2*c)+1,2),fr(m*m*(m*m+c),2)],`du = 2x dx, y u va de ${c} a ${m*m+c}: ∫ u du = [u²/2] = (${(m*m+c)**2} − ${c*c})/2 = ${v}.`)},
+ CQ([{q:'¿Cuál es una primitiva de x·eˣ?',ok:'(x − 1)eˣ',wr:['x²eˣ/2','(x + 1)eˣ','xeˣ − x'],exp:'Por partes con u = x, dv = eˣdx: xeˣ − ∫eˣ dx = (x − 1)eˣ.'},{q:'¿Cuál es una primitiva de ln x?',ok:'x ln x − x',wr:['1/x','x ln x','(ln x)²/2'],exp:'Por partes con u = ln x, dv = dx: x ln x − ∫ x·(1/x) dx = x ln x − x.'},{q:'¿Cuál es una primitiva de x·sen x?',ok:'sen x − x cos x',wr:['x cos x − sen x','−x cos x','(x²/2) sen x'],exp:'Por partes con u = x, dv = sen x dx: −x cos x + ∫ cos x dx = sen x − x cos x.'},{q:'¿Cuál es una primitiva de 2x·cos(x²)?',ok:'sen(x²)',wr:['cos(x²)','x² sen(x²)','2 sen(x²)'],exp:'Sustitución u = x², du = 2x dx: ∫ cos u du = sen u = sen(x²).'},{q:'¿Cuál es una primitiva de 1/(1 + x²)?',ok:'arctg x',wr:['ln(1 + x²)','1/(2x)','−1/(1 + x²)²'],exp:'Es la derivada de arctg x. ln(1 + x²) sería la primitiva de 2x/(1 + x²).'},{q:'¿Cuál es una primitiva de tg x?',ok:'−ln|cos x|',wr:['ln|cos x|','1/cos²x','sec²x'],exp:'tg x = sen x/cos x; con u = cos x, du = −sen x dx: −∫ du/u = −ln|cos x|.'}]),
+ ()=>{let a,b;do{a=R(-4,4);b=R(-4,4)}while(a===b);return Q(`¿Cuál es una primitiva de <b>1/((${xm(a)})(${xm(b)}))</b>?`,`${fr(1,a-b)}·ln|(${xm(a)})/(${xm(b)})|`,[`${fr(1,b-a)}·ln|(${xm(a)})/(${xm(b)})|`,`ln|(${xm(a)})(${xm(b)})|`,`${fr(1,a-b)}·ln|(${xm(b)})/(${xm(a)})|`.replace(/^/,'')+' + x',`1/(${xm(a)}) − 1/(${xm(b)})`],`Fracciones simples: 1/((${xm(a)})(${xm(b)})) = ${fr(1,a-b)}·[1/(${xm(a)}) − 1/(${xm(b)})]. Integrando cada término sale ${fr(1,a-b)}·(ln|${xm(a)}| − ln|${xm(b)}|).`)}],
+// 4 Integrales impropias
+[()=>{const F=[[`${I(1,'∞')} 1/x² dx`,'1','1/x^p con p = 2 > 1: [−1/x] de 1 a ∞ = 0 − (−1) = 1'],[`${I(1,'∞')} 1/x³ dx`,'1/2','p = 3 > 1: [−1/(2x²)] de 1 a ∞ = 1/2'],[`${I(1,'∞')} 1/x dx`,'Diverge','p = 1: ln x → ∞'],[`${I(1,'∞')} 1/√x dx`,'Diverge','p = 1/2 ≤ 1: 2√x → ∞'],[`${I(0,1)} 1/√x dx`,'2','cerca de 0 converge si p < 1: [2√x] de 0 a 1 = 2'],[`${I(0,1)} 1/x² dx`,'Diverge','cerca de 0 hace falta p < 1, y acá p = 2'],[`${I(1,'∞')} 1/x^(3/2) dx`,'2','p = 3/2 > 1: [−2/√x] de 1 a ∞ = 2'],[`${I(0,'∞')} e${sup('−2x')} dx`,'1/2','[−e^(−2x)/2] de 0 a ∞ = 0 − (−1/2) = 1/2'],[`${I(0,'∞')} e${sup('−x')} dx`,'1','[−e^(−x)] de 0 a ∞ = 1'],[`${I(0,'∞')} 1/(1 + x²) dx`,'π/2','arctg x va de 0 a π/2']],[q,ok,e]=P(F);return Q(`¿Cuánto vale <b>${q}</b>?`,ok,['Diverge','1','1/2','2','0','π/2','π'].filter(x=>x!==ok),`${e}.`)},
+ ()=>{const k=R(1,6);return Q(`¿Cuánto vale <b>${I(0,'∞')} e${sup('−'+(k===1?'':k)+'x')} dx</b>?`,fr(1,k),[M(k),'Diverge','0',fr(1,k+1)],`[−e^(−${k===1?'':k}x)/${k}] de 0 a ∞ = 0 − (−1/${k}) = ${fr(1,k)}.`)},
+ CQ([{q:'¿Para qué p converge ∫₁^∞ 1/xᵖ dx?',ok:'p > 1',wr:['p < 1','p ≥ 1','Para todo p > 0'],exp:'La primitiva x^(1−p)/(1 − p) tiende a 0 si p > 1; con p = 1 queda ln x, que diverge.'},{q:'¿Para qué p converge ∫₀¹ 1/xᵖ dx?',ok:'p < 1',wr:['p > 1','p ≤ 1','Para ningún p'],exp:'Es al revés que en el infinito: cerca de 0 hace falta que la función no crezca tan rápido, p < 1.'},{q:'¿Converge ∫₁^∞ sen²x/x² dx?',ok:'Sí, por comparación con 1/x²',wr:['No, porque sen²x no tiende a 0','No se puede saber','Sí, porque sen²x ≤ 1/x'],exp:'0 ≤ sen²x/x² ≤ 1/x², y ∫₁^∞ 1/x² converge.'},{q:'¿Converge ∫₁^∞ 1/(x + √x) dx?',ok:'No: se comporta como 1/x',wr:['Sí, porque el denominador crece','Sí, por comparación con 1/x²','No se puede saber'],exp:'El cociente con 1/x tiende a 1 (comparación por límite), y ∫₁^∞ 1/x diverge.'}])],
+// 5 Polinomios de Taylor
+[()=>{const k=R(1,5),fs=[['eˣ',()=>fr(1,fact(k))],['e²ˣ',()=>fr(2**k,fact(k))],['sen x',()=>k%2?fr((k%4===1?1:-1),fact(k)):'0'],['cos x',()=>k%2?'0':fr((k%4===0?1:-1),fact(k))],['ln(1 + x)',()=>fr(k%2?1:-1,k)],['1/(1 − x)',()=>'1'],['1/(1 + x)',()=>k%2?'−1':'1']],[f,g]=P(fs),ok=g();
+  return Q(`¿Cuál es el coeficiente de x${sup(k)} en el polinomio de Taylor de <b>${f}</b> en 0?`,ok,[fr(1,k),fr(1,fact(k)),fr(-1,fact(k)),'0','1',fr(1,fact(k+1)),fr(-1,k)].filter(x=>M(x)!==M(ok)),`El coeficiente de x${sup(k)} es f⁽${k}⁾(0)/${k}!. Para ${f} da ${M(ok)}.`)},
+ ()=>{const n=R(2,6),s=P([1,-1]),O=['Mínimo local','Máximo local','Ni máximo ni mínimo','No se puede saber'],k=n%2?2:s>0?0:1;return Q(`f′(c) = … = f⁽${n-1}⁾(c) = 0 y f⁽${n}⁾(c) ${s>0?'> 0':'< 0'}. ¿Qué tiene f en c?`,O[k],O.filter((x,j)=>j!==k),n%2?`La primera derivada no nula es de orden impar (${n}): f cambia de lado de su tangente, no hay extremo (como x³ en 0).`:`La primera derivada no nula es de orden par (${n}) y ${s>0?'positiva: mínimo':'negativa: máximo'} local (como ${s>0?'':'−'}x${sup(n)} en 0).`)},
+ ()=>{const a=nz(-3,3),b=R(-4,4),c=R(-4,4),p0=a*a+b*a+c,p1=2*a+b,u=`(${xm(a)})`,T=(x,y,z)=>poly([x,y,z],['',u,u+'²']);return Q(`Escribí p(x) = ${poly([1,b,c],['x²','x',''])} en potencias de ${u}.`,T(p0,p1,1),[T(p0,b,1),T(c,p1,1),T(p0,p1,2),T(p0,2*p1,1),T(p0+1,p1,1),T(p0,p1+1,1)],`Es su polinomio de Taylor en ${M(a)}: p(${M(a)}) = ${M(p0)}, p′(${M(a)}) = ${M(p1)} y p″/2 = 1.`)},
+ CQ([{q:'¿Cuál es el polinomio de Taylor de orden 3 de eˣ·sen x en 0?',ok:'x + x² + x³/3',wr:['x + x³/6','1 + x + x²/2','x − x³/6'],exp:'Multiplicás los desarrollos (1 + x + x²/2 + …)(x − x³/6 + …) y te quedás con los términos hasta x³: x + x² + (1/2 − 1/6)x³.'},{q:'¿Qué aproxima mejor e^0,1 usando Taylor de orden 2?',ok:'1,105',wr:['1,1','1,01','1,2'],exp:'1 + 0,1 + 0,1²/2 = 1,105. El valor real es 1,10517…'},{q:'El resto de Lagrange de orden n es…',ok:'f⁽ⁿ⁺¹⁾(ξ)(x − a)ⁿ⁺¹/(n + 1)! para algún ξ entre a y x',wr:['f⁽ⁿ⁾(a)(x − a)ⁿ/n!','f⁽ⁿ⁺¹⁾(a)(x − a)ⁿ⁺¹','Siempre 0 si f es derivable'],exp:'Permite acotar el error: si |f⁽ⁿ⁺¹⁾| ≤ K, el error es como mucho K|x − a|ⁿ⁺¹/(n + 1)!.'}])],
+// 6 Series numéricas
+[()=>{let p,q;do{p=nz(-4,4);q=R(2,6)}while(Math.abs(p)>=q||gcd(p,q)!==1);const from0=Math.random()<.5,ok=from0?fr(q,q-p):fr(p,q-p);return Q(`¿Cuánto vale <b>Σ<sub>n=${from0?0:1}</sub><sup>∞</sup> (${fr(p,q)})ⁿ</b>?`,ok,[from0?fr(p,q-p):fr(q,q-p),fr(q,q+p),fr(1,q-p),'Diverge'],`Serie geométrica con |r| = |${fr(p,q)}| < 1: ${from0?'1/(1 − r)':'r/(1 − r)'} = ${ok}.`)},
+ ()=>{const C=['Σ 1/n²','Σ 1/n^(3/2)','Σ (−1)ⁿ/n','Σ 1/2ⁿ','Σ n/3ⁿ','Σ 1/n!','Σ sen(n)/n²','Σ 1/(n² + 1)'],D=['Σ 1/n','Σ 1/√n','Σ n/(n + 1)','Σ (−1)ⁿ','Σ 2ⁿ/n²','Σ 1/ln n','Σ cos(1/n)','Σ 1/(2n + 1)'],w=Math.random()<.5;return w?Q('¿Cuál de estas series converge?',P(C),sh(D),'Las otras divergen: o el término general no tiende a 0, o se comparan con Σ 1/n. Converge Σ 1/nᵖ con p > 1, la geométrica con |r| < 1 y Σ (−1)ⁿ/n por Leibniz.'):Q('¿Cuál de estas series diverge?',P(D),sh(C),'Si el término general no tiende a 0 la serie diverge; y Σ 1/n, Σ 1/√n o Σ 1/(2n + 1) divergen por comparación con la armónica.')},
+ ()=>{const c=R(2,6),k=R(1,4),v=Math.random()<.5;return v?Q(`Criterio del cociente para Σ n${sup(k)}/${c}ⁿ: ¿cuánto vale ${lim('n→∞')} aₙ₊₁/aₙ?`,fr(1,c),[M(c),'1','0',fr(k,c)],`aₙ₊₁/aₙ = ((n + 1)/n)${sup(k)}·(1/${c}) → 1/${c} < 1: la serie converge.`):Q(`Criterio del cociente para Σ ${c}ⁿ/n!: ¿cuánto vale ${lim('n→∞')} aₙ₊₁/aₙ?`,'0',[M(c),'1',fr(1,c),'+∞'],`aₙ₊₁/aₙ = ${c}/(n + 1) → 0 < 1: converge (de hecho a e${sup(c)} − 1 si empieza en n = 1).`)},
+ CQ([{q:'¿Cómo converge Σ (−1)ⁿ/n?',ok:'Condicionalmente: converge, pero Σ 1/n no',wr:['Absolutamente','No converge','Converge a 0'],exp:'Por Leibniz converge (términos alternados que decrecen a 0), pero la serie de los módulos es la armónica, que diverge.'},{q:'¿Cuánto vale Σ 1/(n(n + 1)) desde n = 1?',ok:'1',wr:['1/2','∞','2'],exp:'Es telescópica: 1/(n(n + 1)) = 1/n − 1/(n + 1), y las sumas parciales son 1 − 1/(N + 1) → 1.'},{q:'Si aₙ no tiende a 0, la serie Σ aₙ…',ok:'Diverge',wr:['Converge','Puede converger o no','Converge absolutamente'],exp:'Condición necesaria: si Σ aₙ converge, aₙ → 0. Al revés no vale (Σ 1/n).'},{q:'Si Σ |aₙ| converge, entonces Σ aₙ…',ok:'También converge',wr:['Puede diverger','Converge a lo mismo','Diverge'],exp:'Convergencia absoluta implica convergencia. Al revés no: Σ (−1)ⁿ/n.'}])],
+// 7 Series de potencias
+[()=>{const k=R(2,7),a=R(-4,4),F=[[`Σ xⁿ/${k}ⁿ`,`${k}`,`geométrica de razón x/${k}`],[`Σ n·xⁿ`,'1',`aₙ₊₁/aₙ = (n + 1)/n → 1`],[`Σ xⁿ/n!`,'∞',`1/(n + 1) → 0`],[`Σ n!·xⁿ`,'0',`(n + 1) → ∞`],[`Σ (${xm(a)})ⁿ/(n·${k}ⁿ)`,`${k}`,`|aₙ₊₁/aₙ| → 1/${k}`],[`Σ ${k}ⁿ·xⁿ`,fr(1,k),`|aₙ₊₁/aₙ| = ${k}`]],[s,ok,e]=P(F);return Q(`¿Cuál es el radio de convergencia de <b>${s}</b>?`,ok,['0','1','∞',`${k}`,fr(1,k),`${k*k}`].filter(x=>M(x)!==M(ok)),`R = 1/lim|aₙ₊₁/aₙ|; acá ${e}, así que R = ${M(ok)}.`)},
+ ()=>{const k=R(2,6),a=R(-4,4);return Q(`¿En qué intervalo converge <b>Σ (${xm(a)})ⁿ/${k}ⁿ</b>?`,`(${a-k}, ${a+k})`,[`[${a-k}, ${a+k}]`,`(${-k}, ${k})`,`(${a-1}, ${a+1})`,`[${a-k}, ${a+k})`],`Es geométrica de razón (x − ${M(a)})/${k}: converge si |x − ${M(a)}| < ${k}. En los extremos el término general vale ±1 y no tiende a 0.`)},
+ ()=>{const k=R(2,6);return Q(`¿Cuánto vale <b>Σ<sub>n=1</sub><sup>∞</sup> n/${k}ⁿ</b>? (Ayuda: Σ n xⁿ = x/(1 − x)²)`,fr(k,(k-1)**2),[fr(1,k-1),fr(k,k-1),fr(k*k,(k-1)**2),'Diverge'],`Derivando la geométrica: Σ n xⁿ = x/(1 − x)² para |x| < 1. Con x = 1/${k}: (1/${k})/(${k-1}/${k})² = ${fr(k,(k-1)**2)}.`)},
+ ()=>{const L=[['Σ xⁿ/n!','eˣ','ℝ'],['Σ (−1)ⁿ x²ⁿ⁺¹/(2n + 1)!','sen x','ℝ'],['Σ (−1)ⁿ x²ⁿ/(2n)!','cos x','ℝ'],['Σ xⁿ','1/(1 − x)','|x| < 1'],['Σ (−1)ⁿ⁺¹ xⁿ/n (desde n = 1)','ln(1 + x)','−1 < x ≤ 1'],['Σ (−1)ⁿ x²ⁿ⁺¹/(2n + 1)','arctg x','|x| ≤ 1']],k=P(L);return Q(`¿Qué función es <b>${k[0]}</b>?`,k[1],sh(L.filter(x=>x!==k)).map(x=>x[1]),`Es la serie de Taylor de ${k[1]} en 0, válida para ${k[2]}.`)}]
+];
+//GEN-END
+
+const REG=[
+ {n:'Integrales',t:'Integral de Riemann, teoremas fundamentales, regla de Barrow, áreas',g:'∫',c:'#b9e769',s:'blob',e:['Suma Inferior','Rectángulo Rebelde','Slime de Riemann'],th:'Toda función continua en [a, b] es integrable. Primer teorema fundamental: si F(x) = ∫ₐˣ f, entonces F′ = f (y con límite g(x), F′ = f(g(x))·g′(x)). Regla de Barrow: ∫ₐᵇ f = G(b) − G(a) para cualquier primitiva G. ∫ᵇₐ f = −∫ₐᵇ f. Área entre curvas: ∫ (arriba − abajo).'},
+ {n:'Logaritmo y exponencial',t:'ln, exp, funciones hiperbólicas, derivadas, y′ = ky',g:'ln',c:'#d4ad82',s:'block',e:['Base Perdida','Exponente Fugaz','Gólem Exponencial'],th:'ln x = ∫₁ˣ dt/t, y exp es su inversa. ln(ab) = ln a + ln b; e^(a+b) = eᵃeᵇ. (ln u)′ = u′/u; (eᵘ)′ = eᵘu′; (aˣ)′ = aˣ ln a. Las soluciones de y′ = ky son y = Ce^(kx). cosh x = (eˣ + e⁻ˣ)/2, senh x = (eˣ − e⁻ˣ)/2, cosh² − senh² = 1.'},
+ {n:'Integración elemental',t:'Partes, sustitución y fracciones simples',g:'∫u',c:'#ff9f43',s:'blob',e:['Parte Rebelde','Sustituto Tramposo','Serpiente Racional'],th:'Por partes: ∫ u dv = uv − ∫ v du (elegí u lo que se simplifica al derivar). Sustitución: si u = g(x), ∫ f(g(x))g′(x) dx = ∫ f(u) du, y en definidas cambian los límites. Fracciones simples: (mx + n)/((x − a)(x − b)) = A/(x − a) + B/(x − b), con A y B evaluando en las raíces.'},
+ {n:'Integrales impropias',t:'Integrales en intervalos no acotados o con asíntotas, criterios',g:'∞',c:'#ef5a6f',s:'ghost',e:['Cola Infinita','Asíntota Hambrienta','Hidra Impropia'],th:'∫ₐ^∞ f = lim ∫ₐᵗ f cuando t → ∞, si existe. ∫₁^∞ 1/xᵖ converge ⇔ p > 1; ∫₀¹ 1/xᵖ converge ⇔ p < 1. ∫₀^∞ e^(−kx) = 1/k. Comparación: si 0 ≤ f ≤ g y ∫g converge, ∫f converge. Por límite: si f/g → L ≠ 0, las dos convergen o divergen juntas.'},
+ {n:'Polinomios de Taylor',t:'Aproximación, criterio de derivadas superiores, resto de Lagrange',g:'T',c:'#6fd3ff',s:'ghost',e:['Eco del Resto','Coeficiente Fantasma','Espectro de Taylor'],th:'Pₙ(x) = Σ f⁽ᵏ⁾(a)(x − a)ᵏ/k!. eˣ: Σ xᵏ/k!; sen x: x − x³/3! + …; cos x: 1 − x²/2! + …; ln(1 + x): x − x²/2 + …. Resto de Lagrange: f⁽ⁿ⁺¹⁾(ξ)(x − a)ⁿ⁺¹/(n + 1)!. Si la primera derivada no nula en un punto crítico es de orden par, hay extremo (mínimo si es positiva); si es impar, no.'},
+ {n:'Series numéricas',t:'Geométrica, comparación, cociente, raíz, Leibniz, integral',g:'Σ',c:'#ff7fbf',s:'blob',e:['Suma Parcial','Término Rebelde','Dragón Armónico'],th:'Si Σ aₙ converge, aₙ → 0 (no al revés). Geométrica: Σ rⁿ = 1/(1 − r) si |r| < 1. Σ 1/nᵖ converge ⇔ p > 1. Cociente/raíz: límite L < 1 converge, L > 1 diverge, L = 1 no decide. Leibniz: alternada con |aₙ| decreciente a 0 converge. Absoluta ⇒ convergente.'},
+ {n:'Series de potencias',t:'Radio de convergencia, derivación e integración, series de Taylor',g:'xⁿ',c:'#a99bff',s:'block',e:['Radio Escurridizo','Borde Dudoso','Quimera de Potencias'],th:'Σ aₙ(x − a)ⁿ converge si |x − a| < R y diverge si |x − a| > R, con 1/R = lim|aₙ₊₁/aₙ| (o lim ⁿ√|aₙ|). En los bordes hay que estudiar aparte. Se puede derivar e integrar término a término sin cambiar R. eˣ, sen x, cos x: R = ∞; 1/(1 − x), ln(1 + x), arctg x: R = 1.'}
+];
+const TITLES=['Aprendiz','Iniciado','Calculista','Hechicero','Mago','Gran Mago','Archimago'];
+const XPL=120,HEARTS=5;
+let uid=0;
+const SH={blob:'M20 92 C14 60 30 22 60 22 C90 22 106 60 100 92 Z',block:'M26 92 L26 40 Q26 28 38 28 L82 28 Q94 28 94 40 L94 92 Z',ghost:'M24 96 L24 54 C24 30 40 18 60 18 C80 18 96 30 96 54 L96 96 L86 88 L76 96 L66 88 L56 96 L46 88 L36 96 Z'};
+function spr(r,boss){const id='cl'+(++uid),body=SH[r.s];return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs><ellipse cx="60" cy="101" rx="42" ry="7" fill="#000" opacity=".3"/>${boss?'<path d="M36 36 L26 6 L50 26 Z M84 36 L94 6 L70 26 Z" fill="#ffe14d"/>':''}<path d="${body}" fill="${r.c}"/><g clip-path="url(#${id})"><ellipse cx="92" cy="76" rx="42" ry="48" fill="#000" opacity=".2"/><ellipse cx="42" cy="32" rx="22" ry="11" fill="#fff" opacity=".28"/></g><circle cx="47" cy="54" r="8.5" fill="#fff"/><circle cx="73" cy="54" r="8.5" fill="#fff"/><circle cx="49" cy="56" r="3.8" fill="#14201f"/><circle cx="75" cy="56" r="3.8" fill="#14201f"/>${boss?'<path d="M38 42 L54 47 M82 42 L66 47" stroke="#14201f" stroke-width="3.5" stroke-linecap="round"/>':''}<text x="60" y="86" text-anchor="middle" font-size="22" font-weight="800" fill="#14201f" opacity=".75" font-family="Nunito,sans-serif">${r.g}</text></svg>`}
+const WIZ='<svg viewBox="0 0 80 100" aria-hidden="true"><ellipse cx="40" cy="95" rx="24" ry="5" fill="#000" opacity=".3"/><path d="M18 92 L28 50 L52 50 L62 92 Z" fill="#ff7a59"/><path d="M40 50 L52 50 L62 92 L44 92 Z" fill="#000" opacity=".18"/><circle cx="40" cy="42" r="11" fill="#f2c9a0"/><path d="M33 49 Q40 62 47 49 Z" fill="#eee"/><path d="M21 36 L59 36 L44 3 Z" fill="#2f6fe0"/><path d="M44 3 L59 36 L47 36 Z" fill="#000" opacity=".2"/><circle cx="36" cy="43" r="1.8" fill="#14201f"/><circle cx="44" cy="43" r="1.8" fill="#14201f"/><path d="M64 30 L67 92" stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"/><circle cx="64" cy="27" r="5.5" fill="#ffe14d"/></svg>';
+
+const $=id=>document.getElementById(id);
+let st={xp:0,done:[],best:{}};
+const save=()=>{try{localStorage.setItem('an2q1',JSON.stringify(st))}catch(e){}};
+const stars=h=>h>=5?3:h>=3?2:1;
+function renderMap(){
+  const lv=Math.floor(st.xp/XPL)+1,ttl=TITLES[Math.min(lv-1,TITLES.length-1)];
+  $('hero').innerHTML=`${WIZ}<div><b>${ttl} · nivel ${lv}</b><div class="small">${st.xp} XP · ${st.done.length} de 7 regiones</div><div class="xp"><i style="width:${(st.xp%XPL)/XPL*100}%"></i></div></div>`;
+  $('road').innerHTML=REG.map((r,i)=>{const open=i===0||st.done.includes(i-1),done=st.done.includes(i);
+    return `<button class="node" data-i="${i}" ${open?'':'disabled'}><span class="badge" style="background:${r.c}">${r.g}</span><span><h3>${i+1} · ${r.n}</h3><div class="t">${r.t}</div></span><span class="st">${open?spr(r,true):''}${done?`<span class="stars">${'★'.repeat(stars(st.best[i]||1))}${'☆'.repeat(3-stars(st.best[i]||1))}</span>`:open?'Jugar':'Bloqueada'}</span></button>`}).join('');
+}
+let B=null;
+function openRegion(i){B={i,ei:0,hp:3,max:3,hearts:HEARTS,streak:0,last:-1,ok:0,tot:0,xp0:st.xp};$('map').hidden=true;$('battle').hidden=false;$('rname').textContent=`${i+1} · ${REG[i].n}`;$('wizB').innerHTML=WIZ;setEnemy();nextQ();window.scrollTo(0,0)}
+function setEnemy(){const r=REG[B.i],boss=B.ei===2;B.max=boss?5:3;B.hp=B.max;$('ename').textContent=r.e[B.ei]+(boss?' (jefe)':'');$('esvg').innerHTML=spr(r,boss);$('eleft').textContent=`Enemigo ${B.ei+1} de 3`;drawBars()}
+function drawBars(){$('hpbar').style.width=(B.hp/B.max*100)+'%';$('hearts').textContent='♥'.repeat(B.hearts)+'♡'.repeat(HEARTS-B.hearts);$('combo').textContent=B.streak>=2?`Racha de ${B.streak}${B.streak>=3?' · golpe crítico':''}`:''}
+function nextQ(){const gs=G[B.i];let k;do{k=Math.floor(Math.random()*gs.length)}while(gs.length>1&&k===B.last);B.last=k;B.q=gs[k]();B.done=false;
+  $('qcard').innerHTML=B.q.q;$('opts').innerHTML=B.q.opts.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('');$('fb').hidden=true}
+function answer(j){if(B.done)return;B.done=true;B.tot++;const pick=B.q.opts[j],good=pick===B.q.ok;
+  [...$('opts').children].forEach((b,x)=>{b.disabled=true;if(B.q.opts[x]===B.q.ok)b.classList.add('ok');else if(x===j)b.classList.add('no')});
+  let msg;
+  if(good){B.ok++;B.streak++;const dmg=B.streak>=3?2:1;B.hp=Math.max(0,B.hp-dmg);st.xp+=dmg===2?15:10;msg=`<p><b>${dmg===2?'¡Golpe crítico!':'¡Correcto!'}</b> ${dmg===2?'−2':'−1'} de vida al enemigo.</p>`;
+    const a=$('arena');a.classList.remove('hit');void a.offsetWidth;a.classList.add('hit');
+    if(B.hp===0)msg+=`<p><b>Derrotaste a ${REG[B.i].e[B.ei]}.</b></p>`}
+  else{B.streak=0;B.hearts--;msg=`<p><b>Fallaste.</b> La respuesta era <b>${B.q.ok}</b>. Perdés una vida.</p>`}
+  drawBars();save();
+  const fb=$('fb');fb.className='fb'+(good?'':' bad');fb.innerHTML=`${msg}<p>${B.q.exp}</p><button class="go" id="cont">Seguir</button>`;fb.hidden=false;$('cont').focus({preventScroll:true});
+}
+function cont(){if(B.hearts<=0)return result(false);if(B.hp===0){B.ei++;if(B.ei>2)return result(true);setEnemy()}nextQ()}
+function result(win){const i=B.i,r=REG[i];let h;
+  if(win){if(!st.done.includes(i))st.done.push(i);st.best[i]=Math.max(st.best[i]||0,B.hearts);st.xp+=50;save();const s=stars(B.hearts);
+    h=`<h2>¡Región superada!</h2><div class="esvg" style="margin:0 auto">${spr(r,true)}</div><p>Venciste a <b>${r.e[2]}</b> con ${B.hearts} vidas: <span class="stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span></p><p>${B.ok} de ${B.tot} respuestas correctas · +${st.xp-B.xp0} XP (incluye 50 de bonus).</p><div class="row">${i<6?'<button class="go" data-a="next">Siguiente región</button>':''}<button class="ghost" data-a="map">Volver al mapa</button></div>`}
+  else h=`<h2>Te quedaste sin vidas</h2><p>${r.e[B.ei]} sigue en pie. Llegaste con ${B.ok} de ${B.tot} correctas. Leé el pergamino y volvé a intentar.</p><div class="row"><button class="go" data-a="retry">Reintentar</button><button class="ghost" data-a="scroll">Pergamino</button><button class="ghost" data-a="map">Volver al mapa</button></div>`;
+  showOv(h)}
+function showOv(h){$('box').innerHTML=h;$('ov').hidden=false;const f=$('box').querySelector('button');if(f)f.focus()}
+function scroll(){const r=REG[B?B.i:0];showOv(`<h2>Pergamino</h2><h3 style="font-size:20px;margin-bottom:10px">${r.n}</h3><p>${r.th}</p><div class="row"><button class="go" data-a="close">Volver a la batalla</button></div>`)}
+function toMap(){$('ov').hidden=true;$('battle').hidden=true;$('map').hidden=false;B=null;renderMap();window.scrollTo(0,0)}
+
+$('road').addEventListener('click',e=>{const n=e.target.closest('.node');if(n&&!n.disabled)openRegion(+n.dataset.i)});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(+b.dataset.j)});
+$('fb').addEventListener('click',e=>{if(e.target.id==='cont')cont()});
+$('back').addEventListener('click',toMap);
+$('scrollBtn').addEventListener('click',scroll);
+$('box').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;
+  if(a==='map')toMap();else if(a==='next'){const n=B.i+1;$('ov').hidden=true;openRegion(n)}else if(a==='retry'){const n=B.i;$('ov').hidden=true;openRegion(n)}else if(a==='scroll')scroll();else if(a==='close'){$('ov').hidden=true;if(B&&(B.hearts<=0))result(false)}});
+$('reset').addEventListener('click',()=>showOv('<h2>¿Borrar progreso?</h2><p>Se pierden tu XP y las regiones superadas.</p><div class="row"><button class="go" id="yes">Sí, borrar</button><button class="ghost" data-a="map">Cancelar</button></div>'));
+document.addEventListener('click',e=>{if(e.target.id==='yes'){st={xp:0,done:[],best:{}};save();toMap()}});
+document.addEventListener('keydown',e=>{if(!B||$('battle').hidden||!$('ov').hidden)return;if(!B.done&&e.key>='1'&&e.key<='4')answer(+e.key-1);else if(B.done&&e.key==='Enter'&&document.activeElement.id!=='cont')cont()});
+
+const start=d=>{if(d&&typeof d.xp==='number')st=d;else{try{const s=JSON.parse(localStorage.getItem('an2q1'));if(s&&typeof s.xp==='number')st=s}catch(e){}}renderMap()};
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

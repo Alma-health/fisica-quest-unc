@@ -1,0 +1,55 @@
+# Física Quest UNC
+
+Las 7 materias del primer año de la Licenciatura en Física (FaMAF, UNC) en una sola app.
+
+## Estructura
+
+```
+app/
+  index.html            pantallas: mapa del año, mapa de materia, batalla
+  css/app.css           único CSS
+  js/helpers.js         helpers unificados (R, P, Q, fr, poly, mx, cx…) + registro FQ
+  js/materias/*.js      una materia por archivo: solo REG (datos) y G (generadores)
+  js/engine.js          motor: mapas, batalla, sprites, progreso, migración
+juegos/                 los 7 HTML originales (solo referencia)
+test/generadores.test.js
+tools/extraer-materias.js  migración única desde juegos/ (no volver a correrla: pisaría arreglos)
+tools/servir.js         servidor local para probar
+```
+
+Para agregar o editar preguntas: tocá `app/js/materias/<materia>.js`. Cada generador devuelve `{q, ok, opts, exp}`.
+
+## Uso
+
+```
+node tools/servir.js          # http://localhost:5173
+node test/generadores.test.js # 5000 llamadas por generador, timeout de 120 s por materia
+```
+
+`index.html` también se puede abrir directo con doble clic (no usa módulos ES).
+
+## Progreso
+
+- Se guarda en `localStorage['fqunc1']`: XP global y `done`/`best` por materia.
+- Al cargar se importan las claves viejas (`nq1`, `aq1`, `an1q1`, `ifq1`, `a2q1`, `an2q1`, `fg1q1`): se suma su XP y se unen regiones y récords. Cada clave se importa una sola vez.
+- Desbloqueo: la Nivelación abre las materias del 1° cuatrimestre; Álgebra II necesita Álgebra I, Análisis II necesita Análisis I y Física General I necesita Introducción a la Física y Análisis I. El **modo libre** abre todo (materias y regiones).
+
+## PWA (app descargable)
+
+- `app/manifest.webmanifest`, `app/sw.js` (funciona sin conexión) y `app/js/pwa.js` (botón **Instalar la app**, ayuda para iPhone y aviso **Actualizar** cuando hay versión nueva).
+- Íconos en `app/icons/`, generados con `node tools/iconos.js` (usa Chrome o Edge en modo headless).
+- **Cada vez que cambies un archivo de `app/`, subí `VERSION` en `app/sw.js`** (`fq-v1` → `fq-v2`…). Si no, los usuarios instalados siguen con la versión vieja guardada.
+- `node test/pwa.test.js` verifica que el service worker precachee todos los archivos y que el manifest y los íconos estén en orden.
+- Para instalarla hace falta servirla por **HTTPS** (o `localhost`): abriendo `index.html` con doble clic se juega, pero no se instala ni anda sin conexión. Se puede publicar tal cual la carpeta `app/` en GitHub Pages, Netlify, Vercel o Cloudflare Pages.
+
+## Publicación (GitHub Pages)
+
+El sitio sale de la rama `gh-pages`, que tiene el contenido de `app/`. Para publicar cambios:
+
+```
+node test/generadores.test.js && node test/pwa.test.js
+git add -A && git commit -m "…" && git push
+git push origin `git subtree split --prefix app main`:gh-pages --force
+```
+
+Acordate de subir `VERSION` en `app/sw.js` antes de publicar.

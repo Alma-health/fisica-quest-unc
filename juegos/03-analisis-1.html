@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Análisis I Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a learning game, bright and characterful but readable
+   IDEA a wizard's quest map through the seven units of Análisis Matemático I (FaMAF), each guarded by a creature
+   PICTURE the battle arena: the enemy sprite large with its life bar, the question as the spell to cast
+   COLOUR one night-teal world in both themes, cream ink, coral for the hero, lemon for hits and correct answers
+   TYPE Cinzel for titles + Nunito for text
+   LAYOUT map: header band then a road of stations; battle: arena beside the question on laptop, stacked on phone */
+:root{color-scheme:dark;--bg:#0c3b3d;--deep:#082a2c;--panel:#124c4e;--line:#1f6466;--ink:#f6f1e6;--mute:#a9cbc7;--coral:#ff7a59;--lemon:#ffe14d;--bad:#ff6b6b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
+.top{background:var(--deep);border-bottom:4px solid var(--line);padding:22px 0 20px}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.top h1{font-size:clamp(34px,6vw,52px);font-weight:900;color:var(--lemon)}
+.top p{margin:6px 0 0;color:var(--mute)}
+.hero{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:10px 14px}
+.hero svg{width:56px;height:70px;flex:none}
+.hero b{display:block;font-size:17px}
+.xp{height:10px;width:170px;background:var(--deep);border-radius:6px;overflow:hidden;margin-top:6px}
+.xp i{display:block;height:100%;background:var(--lemon);border-radius:6px}
+.small{font-size:13px;color:var(--mute)}
+.road{position:relative;padding:28px 0 40px}
+.road:before{content:"";position:absolute;left:calc(max(16px,4vw) + 31px);top:40px;bottom:60px;width:8px;border-radius:4px;background:repeating-linear-gradient(var(--line) 0 14px,transparent 14px 24px)}
+.node{position:relative;display:grid;grid-template-columns:70px minmax(0,1fr) 92px;gap:14px;align-items:center;width:100%;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 14px 12px 0;margin:0 0 14px;min-height:96px;transition:transform .15s}
+.node:hover:not(:disabled){transform:translateX(4px);border-color:var(--lemon)}
+.node:disabled{opacity:.5;cursor:not-allowed}
+.badge{justify-self:center;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:800 24px Nunito,sans-serif;color:#10302f;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 0 0 5px var(--bg)}
+.node h3{font-size:19px}
+.node .t{font-size:14px;color:var(--mute);margin-top:4px}
+.node .st{text-align:center;font-weight:800;font-size:14px}
+.node .st svg{width:64px;height:64px;display:block;margin:0 auto}
+.stars{color:var(--lemon);letter-spacing:2px}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:30px}
+.link{color:var(--mute);text-decoration:underline;padding:10px 0;min-height:44px}
+/* battle */
+#battle{min-height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:10px;padding:10px max(16px,3vw);background:var(--deep);border-bottom:4px solid var(--line);flex-wrap:wrap}
+.bar h2{font-size:18px;flex:1}
+.pill{background:var(--panel);border-radius:10px;padding:8px 12px;min-height:44px;font-weight:800}
+.hearts{color:var(--coral);font-size:20px;letter-spacing:2px;white-space:nowrap}
+.field{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;padding:20px max(16px,3vw);max-width:1200px;width:100%;margin:0 auto}
+.arena{background:linear-gradient(var(--deep),var(--panel));border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;border:2px solid var(--line)}
+.ename{font-family:Cinzel,serif;font-size:20px;text-align:center}
+.hp{width:100%;max-width:300px;height:14px;background:var(--deep);border-radius:8px;overflow:hidden;margin:8px 0 2px}
+.hp i{display:block;height:100%;background:var(--bad);transition:width .35s}
+.esvg{width:min(240px,70%);aspect-ratio:1}
+.esvg svg{width:100%;height:100%}
+.duel{display:flex;align-items:flex-end;justify-content:space-between;width:100%}
+.duel>svg{width:64px;height:80px;flex:none}
+.hit .esvg{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-10px) rotate(-4deg)}40%{transform:translateX(9px) rotate(3deg)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.hit .esvg{animation:none}.node,.hp i{transition:none}}
+.combo{min-height:22px;font-weight:800;color:var(--lemon)}
+.qcard{background:var(--ink);color:#16302f;border-radius:18px;padding:20px;font-size:18px;line-height:1.5;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.qcard b{white-space:nowrap}
+.mx2,.mx3,.mx4{display:inline-grid;gap:0 .7em;padding:.1em .45em;margin:2px;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:5px;vertical-align:middle;text-align:right;white-space:nowrap;line-height:1.35}
+.mx2{grid-template-columns:repeat(2,auto)}
+.mx3{grid-template-columns:repeat(3,auto)}
+.mx4{grid-template-columns:repeat(4,auto)}
+.mx4>span:nth-child(4n){border-left:1px dashed currentColor;padding-left:.5em}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.opt{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:56px;font-weight:700;font-size:16px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--lemon)}
+.opt.ok{background:var(--lemon);color:#16302f;border-color:var(--lemon)}
+.opt.no{background:var(--bad);color:#2a0d0d;border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;background:var(--deep);border-left:6px solid var(--lemon);border-radius:12px;padding:14px 16px}
+.fb.bad{border-left-color:var(--bad)}
+.fb p{margin:0 0 8px}
+.go{background:var(--coral);color:#2a120a;font-weight:800;border-radius:12px;padding:12px 20px;min-height:48px}
+.go:hover{filter:brightness(1.08)}
+.ov{position:fixed;inset:0;background:rgba(4,20,21,.82);display:grid;place-items:center;padding:16px;z-index:5}
+.box{background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:24px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.box h2{font-size:30px;color:var(--lemon);margin-bottom:10px}
+.box .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.ghost{background:var(--deep);border-radius:12px;padding:12px 18px;min-height:48px;font-weight:700}
+@media(max-width:820px){.field{grid-template-columns:minmax(0,1fr);gap:14px}.esvg{width:min(150px,45%)}.duel>svg{width:48px;height:60px}}
+@media(max-width:600px){.top .wrap{grid-template-columns:minmax(0,1fr)}.node{grid-template-columns:62px minmax(0,1fr)}.node .st{grid-column:2;text-align:left}.node .st svg{display:none}.road:before{left:calc(max(16px,4vw) + 27px)}.opts{grid-template-columns:minmax(0,1fr)}.qcard{font-size:17px;padding:16px}.xp{width:140px}}
+</style>
+</head>
+<body>
+<section id="map">
+  <header class="top"><div class="wrap">
+    <div><h1>Análisis I Quest</h1><p>Análisis Matemático I · FaMAF UNC. Siete regiones, una por unidad del programa 2026.</p></div>
+    <div class="hero" id="hero"></div>
+  </div></header>
+  <div class="wrap"><div class="road" id="road"></div>
+  <div class="foot"><span class="small">Las preguntas se generan al azar: cada partida es distinta.</span><button class="link" id="reset">Borrar progreso</button></div></div>
+</section>
+
+<section id="battle" hidden>
+  <div class="bar">
+    <button class="pill" id="back">← Mapa</button>
+    <h2 id="rname"></h2>
+    <button class="pill" id="scrollBtn">Pergamino</button>
+    <span class="hearts" id="hearts" aria-label="vidas"></span>
+  </div>
+  <div class="field">
+    <div class="arena" id="arena">
+      <div class="ename" id="ename"></div>
+      <div class="hp"><i id="hpbar"></i></div>
+      <div class="small" id="eleft"></div>
+      <div class="duel"><span id="wizB"></span><div class="esvg" id="esvg"></div><span style="width:48px"></span></div>
+      <div class="combo" id="combo"></div>
+    </div>
+    <div>
+      <div class="qcard" id="qcard"></div>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb" hidden></div>
+    </div>
+  </div>
+</section>
+
+<div class="ov" id="ov" hidden><div class="box" id="box"></div></div>
+
+<script>
+{
+//GEN-START
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+const M=s=>String(s).replace(/-/g,'−');
+const sup=n=>`<sup>${M(n)}</sup>`;
+function Q(q,ok,wr,exp){ok=M(ok);const o=[ok];for(const w of wr){const s=M(w);if(!o.includes(s)&&o.length<4)o.push(s)}
+  if(/^−?\d+$/.test(ok)){const v=+ok.replace('−','-');let d=1;while(o.length<4){for(const x of[v+d,v-d]){const s=M(x);if(o.length<4&&!o.includes(s))o.push(s)}d++}}
+  return{q,ok,opts:sh(o),exp}}
+const CQ=list=>()=>{const it=P(list);return Q(it.q,it.ok,it.wr,it.exp)};
+const nz=(a,b)=>{let v;do{v=R(a,b)}while(v===0);return v};
+const fr=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;return d===1?M(n):M(n)+'/'+d};
+const term=(k,v,first)=>{if(k===0)return'';const a=Math.abs(k),body=((a===1&&v)?'':a)+v;return first?(k<0?'−':'')+body:` ${k<0?'−':'+'} ${body}`};
+const poly=(cs,vs)=>{let o='';cs.forEach((k,i)=>{o+=term(k,vs[i],o==='')});return o||'0'};
+const xm=a=>a===0?'x':`x ${a<0?'+ '+(-a):'− '+a}`;
+const lim=(a)=>`lim<sub>${a}</sub>`;
+const TRIG=[[30,'1/2','√3/2'],[45,'√2/2','√2/2'],[60,'√3/2','1/2'],[90,'1','0'],[120,'√3/2','−1/2'],[135,'√2/2','−√2/2'],[150,'1/2','−√3/2'],[180,'0','−1'],[210,'−1/2','−√3/2'],[240,'−√3/2','−1/2'],[270,'−1','0'],[300,'−√3/2','1/2'],[315,'−√2/2','√2/2'],[330,'−1/2','√3/2']];
+const TPOOL=['0','1','−1','1/2','−1/2','√2/2','−√2/2','√3/2','−√3/2'];
+const radStr=d=>{let n=d,den=180;const g=gcd(n,den);n/=g;den/=g;const num=n===1?'π':`${n}π`;return den===1?num:`${num}/${den}`};
+const kx=k=>k===1?'x':k===-1?'−x':M(k)+'x';
+const LIMS=['0','+∞','−∞','No existe'];
+
+const G=[
+// 1 Números reales
+[()=>{const a=R(-6,6),b=R(1,7);return Q(`¿Qué conjunto de x cumple <b>|${xm(a)}| < ${b}</b>?`,`(${a-b}, ${a+b})`,[`[${a-b}, ${a+b}]`,`(−∞, ${a-b}) ∪ (${a+b}, +∞)`,`(${-a-b}, ${-a+b})`,`(${a}, ${a+b})`,`(${b-a}, ${a+b})`],`|x − ${M(a)}| < ${b} dice que x está a menos de ${b} de ${M(a)}: ${M(a-b)} < x < ${M(a+b)}.`)},
+ ()=>{let r,s;do{r=R(-6,6);s=R(-6,6)}while(r>=s);const lt=Math.random()<.5,O=[`(${r}, ${s})`,`(−∞, ${r}] ∪ [${s}, +∞)`,`[${r}, ${s}]`,`(−∞, ${r}) ∪ (${s}, +∞)`],k=lt?0:1;return Q(`Resolvé <b>${poly([1,-(r+s),r*s],['x²','x',''])} ${lt?'<':'≥'} 0</b>`,O[k],O.filter((x,j)=>j!==k),`Factorizás: (${xm(r)})(${xm(s)}). El producto es negativo entre las raíces y positivo afuera; ${lt?'como es estricto, los extremos no entran':'como pide ≥ 0, las raíces entran'}.`)},
+ ()=>{const k=R(2,6),a=R(-5,3),b=a+R(2,6),S=[[`{1 − 1/n : n ∈ ℕ}`,'1','0','el supremo 1 no se alcanza (no es máximo); el ínfimo 0 se alcanza en n = 1'],[`{1/n : n ∈ ℕ}`,'1','0','el supremo es 1 = máximo (n = 1); el ínfimo 0 no se alcanza'],[`(${a}, ${b}]`,`${b}`,`${a}`,`${M(b)} es máximo; ${M(a)} es ínfimo pero no mínimo`],[`{x ∈ ℝ : x² < ${k*k}}`,`${k}`,`${-k}`,`es el intervalo (${M(-k)}, ${k}): ninguno de los dos extremos se alcanza`],[`{(−1)ⁿ/n : n ∈ ℕ}`,'1/2','−1','los términos son −1, 1/2, −1/3, 1/4, …: el mayor es 1/2 y el menor −1'],[`{n/(n + 1) : n ∈ ℕ}`,'1','1/2','crece hacia 1 sin alcanzarlo, y su mínimo es 1/2 (n = 1)']],c=P(S),w=Math.random()<.5;
+  const ok=w?c[1]:c[2];return Q(`¿Cuál es el <b>${w?'supremo':'ínfimo'}</b> de A = ${c[0]}?`,ok,[w?c[2]:c[1],'No tiene','+∞','−∞','0','1','−1'].filter(x=>M(x)!==M(ok)),`${w?'Supremo':'Ínfimo'}: ${M(ok)}. En A, ${c[3]}.`)},
+ CQ([{q:'La propiedad arquimediana de ℝ dice que…',ok:'Para todo x real existe un natural n con n > x',wr:['Todo conjunto acotado tiene máximo','Entre dos reales hay un natural','ℕ tiene un elemento máximo'],exp:'ℕ no está acotado superiormente en ℝ. De ahí sale, por ejemplo, que 1/n → 0.'},{q:'El axioma de completitud (cota superior mínima) dice que…',ok:'Todo conjunto no vacío y acotado superiormente tiene supremo',wr:['Todo conjunto acotado tiene máximo','Todo conjunto no vacío tiene supremo','Todo conjunto de ℚ acotado tiene supremo en ℚ'],exp:'Es lo que distingue a ℝ de ℚ: por ejemplo {x ∈ ℚ : x² < 2} no tiene supremo en ℚ, pero sí en ℝ (√2).'},{q:'Si s = sup A, entonces para todo ε > 0…',ok:'existe a ∈ A con a > s − ε',wr:['s − ε es cota superior de A','existe a ∈ A con a > s + ε','s ∈ A'],exp:'s − ε ya no es cota superior (porque s es la menor), así que algún elemento de A la supera.'}])],
+// 2 Funciones
+[()=>{const a=nz(-4,4),b=R(-5,5),c=R(-4,4),k=R(-3,3),f=x=>a*x+b,g=x=>x*x+c;return Math.random()<.5?Q(`f(x) = ${poly([a,b],['x',''])} y g(x) = ${poly([1,c],['x²',''])}. ¿Cuánto vale <b>(f ∘ g)(${M(k)})</b>?`,f(g(k)),[g(f(k)),f(k)*g(k),f(k)+g(k)],`(f ∘ g)(${M(k)}) = f(g(${M(k)})) = f(${M(g(k))}) = ${M(f(g(k)))}. Primero se aplica g.`):Q(`f(x) = ${poly([a,b],['x',''])} y g(x) = ${poly([1,c],['x²',''])}. ¿Cuánto vale <b>(g ∘ f)(${M(k)})</b>?`,g(f(k)),[f(g(k)),f(k)*g(k),f(k)+g(k)],`(g ∘ f)(${M(k)}) = g(f(${M(k)})) = g(${M(f(k))}) = ${M(g(f(k)))}. Primero se aplica f.`)},
+ ()=>{const a=P([2,3,4,5,-2,-3]),b=nz(-6,6);return Q(`¿Cuál es la inversa de <b>f(x) = ${poly([a,b],['x',''])}</b>?`,`f⁻¹(x) = (${poly([1,-b],['x',''])})/${M(a)}`,[`f⁻¹(x) = (${poly([1,b],['x',''])})/${M(a)}`,`f⁻¹(x) = ${poly([a,-b],['x',''])}`,`f⁻¹(x) = 1/(${poly([a,b],['x',''])})`,`f⁻¹(x) = (${poly([1,-b],['x',''])})·${M(a)}`],`Despejás x de y = ${poly([a,b],['x',''])}: x = (y ${b<0?'+ '+(-b):'− '+b})/${M(a)}, y cambiás el nombre de la variable.`)},
+ ()=>{const k=R(1,5),F=[[`√(x² − ${k*k})`,`(−∞, ${-k}] ∪ [${k}, +∞)`,`x² ≥ ${k*k}`],[`1/(x² − ${k*k})`,`ℝ − {${-k}, ${k}}`,`el denominador se anula en ±${k}`],[`√(${k*k} − x²)`,`[${-k}, ${k}]`,`x² ≤ ${k*k}`],[`1/√(${k*k} − x²)`,`(${-k}, ${k})`,`x² < ${k*k} (estricto, porque la raíz está en el denominador)`]],i=R(0,3);return Q(`¿Cuál es el dominio de <b>f(x) = ${F[i][0]}</b>?`,F[i][1],F.filter((x,j)=>j!==i).map(x=>x[1]),`Hace falta ${F[i][2]}: el dominio es ${M(F[i][1])}.`)},
+ ()=>{const L=[['x³ − x',1],['x⁴ + cos x',0],['x² + x',2],['x·sen x',0],['x·cos x',1],['sen x + cos x',2],['|x| − x²',0],['x⁵ + 3x',1],['x + 1',2],['sen(x²)',0],['sen³x',1]],[f,k]=P(L),O=['Par','Impar','Ni par ni impar','Par e impar a la vez'],ex=['f(−x) = f(x)','f(−x) = −f(x)','f(−x) no da ni f(x) ni −f(x)'];return Q(`¿Cómo es <b>f(x) = ${f}</b>?`,O[k],O.filter((x,j)=>j!==k),`Reemplazá x por −x: ${ex[k]}. (La única función par e impar a la vez es la nula.)`)},
+ ()=>{const[d,s,c]=P(TRIG),fn=P(['sen','cos']),ok=fn==='sen'?s:c;return Q(`¿Cuánto vale <b>${fn}(${radStr(d)})</b>?`,ok,sh(TPOOL.filter(x=>x!==ok)),`${radStr(d)} = ${d}°; en la circunferencia unitaria el punto es (cos, sen) = (${c}, ${s}).`)}],
+// 3 Sucesiones
+[()=>{const t=R(0,2),a=nz(-5,5),c=P([1,2,3,4,5,-2,-3]),b=R(-5,5),d=R(-5,5);let q,ok,ex;
+  if(t===0){q=`(${poly([a,b],['n²',''])})/(${poly([c,d],['n²','n'])})`;ok=fr(a,c);ex=`Mismo grado: dividís por n² y queda ${M(a)}/${M(c)} = ${fr(a,c)}.`}
+  else if(t===1){q=`(${poly([a,b],['n',''])})/(${poly([c,d],['n²',''])})`;ok='0';ex=`El denominador tiene mayor grado: dividiendo por n² el numerador tiende a 0.`}
+  else{q=`(${poly([a,b],['n³',''])})/(${poly([c,d],['n²',''])})`;ok=a*c>0?'+∞':'−∞';ex=`El numerador tiene mayor grado, y el signo lo da ${M(a)}/${M(c)}: tiende a ${ok}.`}
+  return Q(`Calculá ${lim('n→∞')} <b>${q}</b>`,ok,[...LIMS,fr(a,c),fr(b,d||1),fr(c,a)].filter(x=>M(x)!==M(ok)),ex)},
+ ()=>{const L=[['(1/2)ⁿ','0','|r| < 1 ⇒ rⁿ → 0'],['(−1/3)ⁿ','0','|r| < 1 ⇒ rⁿ → 0, aunque alterne el signo'],['2ⁿ','+∞','r > 1 ⇒ rⁿ → +∞'],['(−1)ⁿ','No existe','oscila entre −1 y 1'],['(−2)ⁿ','No existe','oscila y crece en módulo: no tiene límite'],['1ⁿ','1','es constante']],[s,ok,e]=P(L);return Q(`¿Cuál es el límite de <b>aₙ = ${s}</b>?`,ok,['0','1','+∞','No existe','−∞'].filter(x=>x!==ok),`${e}.`)},
+ ()=>{const k=nz(-4,4),e=k===1?'e':`e${sup(k)}`;return Q(`Calculá ${lim('n→∞')} <b>(1 ${k<0?'−':'+'} ${Math.abs(k)}/n)ⁿ</b>`,e,['1','e','+∞','0',`e${sup(-k)}`,`${k}e`].filter(x=>M(x)!==M(e)),`Límite notable: (1 + x/n)ⁿ → eˣ. Con x = ${M(k)} da ${e}.`)},
+ ()=>{const m=R(2,6),c=m*(m-1);return Q(`a₁ = 1 y aₙ₊₁ = √(${c} + aₙ). La sucesión es creciente y acotada. ¿Cuál es su límite?`,m,[c,Math.round(Math.sqrt(c)),m-1,m+1],`Si aₙ → L, entonces L = √(${c} + L), o sea L² − L − ${c} = 0. La raíz positiva es L = ${m}.`)},
+ CQ([{q:'¿Qué dice el teorema de Bolzano-Weierstrass?',ok:'Toda sucesión acotada tiene una subsucesión convergente',wr:['Toda sucesión acotada converge','Toda sucesión monótona converge','Toda sucesión convergente es monótona'],exp:'(−1)ⁿ es acotada y no converge, pero sus subsucesiones de índices pares e impares sí.'},{q:'Una sucesión monótona creciente y acotada superiormente…',ok:'Converge a su supremo',wr:['Puede no converger','Diverge a +∞','Converge a su primer término'],exp:'Es consecuencia del axioma de completitud: el límite es sup{aₙ}.'},{q:'En ℝ, una sucesión es de Cauchy si y solo si…',ok:'Es convergente',wr:['Es monótona','Es acotada','Tiende a 0'],exp:'En ℝ (que es completo) Cauchy y convergente son equivalentes. En ℚ no: hay sucesiones de Cauchy de racionales que tienden a √2.'},{q:'Si aₙ → 0 y bₙ es acotada, entonces aₙ·bₙ…',ok:'Tiende a 0',wr:['Puede no tener límite','Tiende al límite de bₙ','Es acotada pero no converge'],exp:'|aₙbₙ| ≤ K|aₙ| → 0. Por ejemplo, sen(n)/n → 0.'}])],
+// 4 Límites
+[()=>{let a,b;do{a=R(-5,5);b=R(-5,5)}while(a===b);return Q(`Calculá ${lim('x→'+M(a))} <b>(${poly([1,-(a+b),a*b],['x²','x',''])})/(${xm(a)})</b>`,a-b,[0,a+b,2*a,b-a],`Es 0/0: factorizás el numerador como (${xm(a)})(${xm(b)}), simplificás y queda ${xm(b)} → ${M(a)} − ${M(b)} = ${M(a-b)}.`)},
+ ()=>{const k=nz(-6,6),m=nz(-6,6);return Math.random()<.5?Q(`Calculá ${lim('x→0')} <b>sen(${kx(k)})/x</b>`,k,[1,0,1/k===Math.round(1/k)?1/k:-k,'No existe'],`sen(${M(k)}x)/x = ${M(k)}·sen(${M(k)}x)/(${M(k)}x) → ${M(k)}·1, usando sen u/u → 1.`):Q(`Calculá ${lim('x→0')} <b>sen(${kx(k)})/sen(${kx(m)})</b>`,fr(k,m),[fr(m,k),'1','0',fr(k*m,1)],`Multiplicás y dividís: [sen(${M(k)}x)/(${M(k)}x)]·[(${M(m)}x)/sen(${M(m)}x)]·(${M(k)}/${M(m)}) → ${fr(k,m)}.`)},
+ ()=>{const k=R(1,6);return Q(`Calculá ${lim('x→0')} <b>(√(x + ${k*k}) − ${k})/x</b>`,fr(1,2*k),[fr(1,k),'0',fr(k,2),'+∞'],`Multiplicás por el conjugado: x/[x(√(x + ${k*k}) + ${k})] = 1/(√(x + ${k*k}) + ${k}) → 1/${2*k}.`)},
+ ()=>{const p=R(-5,5),a=P([1,2,3,-1,-2]);let q;do{q=R(-5,5)}while(a*q+p===0);const w=Math.random()<.5;return w?Q(`¿Cuál es la asíntota vertical de <b>f(x) = (${poly([a,p],['x',''])})/(${xm(q)})</b>?`,`x = ${q}`,[`x = ${-q}`,`x = ${-p}`,`y = ${a}`,`x = ${a}`,`x = ${q+1}`,`y = ${-q}`,`x = ${q-2}`],`El denominador se anula en x = ${M(q)} y el numerador no (vale ${M(a*q+p)}): ahí f → ±∞.`):Q(`¿Cuál es la asíntota horizontal de <b>f(x) = (${poly([a,p],['x',''])})/(${xm(q)})</b>?`,`y = ${a}`,[`y = ${q}`,`y = 0`,`x = ${q}`,`y = ${-a}`,`y = ${p}`],`Cuando x → ±∞, f(x) → ${M(a)}/1 = ${M(a)} (mismo grado arriba y abajo).`)},
+ ()=>{const a=R(-4,4),s=P(['⁺','⁻']);return Q(`Calculá ${lim('x→'+M(a)+s)} <b>1/(${xm(a)})</b>`,s==='⁺'?'+∞':'−∞',['0','No existe','1',s==='⁺'?'−∞':'+∞'],`Si x → ${M(a)} por ${s==='⁺'?'derecha, x − a es positivo':'izquierda, x − a es negativo'} y tiende a 0: el cociente tiende a ${s==='⁺'?'+∞':'−∞'}. Los laterales son distintos, así que el límite (sin lateral) no existe.`)},
+ CQ([{q:`¿Cuánto vale ${lim('x→0')} (1 − cos x)/x²?`,ok:'1/2',wr:['0','1','No existe'],exp:'Multiplicando por (1 + cos x): sen²x/[x²(1 + cos x)] → 1·1/2.'},{q:`¿Cuánto vale ${lim('x→+∞')} (1 + 1/x)ˣ?`,ok:'e',wr:['1','+∞','0'],exp:'Es el límite notable que define e ≈ 2,718. No es 1: el exponente crece mientras la base tiende a 1.'},{q:`¿Cuánto vale ${lim('x→+∞')} sen(x)/x?`,ok:'0',wr:['1','No existe','+∞'],exp:'|sen x/x| ≤ 1/x → 0. Ojo: el límite que da 1 es cuando x → 0.'}])],
+// 5 Continuidad
+[()=>{const a=nz(-4,4),b=R(-5,5),c=R(-3,3),k=a*c+b-c*c;return Q(`f(x) = ${poly([a,b],['x',''])} si x < ${M(c)}; f(x) = ${poly([1],['x²'])} + k si x ≥ ${M(c)}.<br>¿Qué valor de k hace a f continua?`,k,[a*c+b,-k,k+c],`Los dos tramos tienen que coincidir en x = ${M(c)}: ${M(a*c+b)} = ${M(c*c)} + k, así que k = ${M(k)}.`)},
+ ()=>{const r=nz(-5,5);return Q(`f(x) = (x² − ${r*r})/(${xm(r)}) si x ≠ ${M(r)}, y f(${M(r)}) = k. ¿Para qué k es continua?`,2*r,[0,r,r*r,-2*r],`Para x ≠ ${M(r)}, f(x) = x + ${M(r)} → ${M(2*r)}. Es una discontinuidad evitable: alcanza con definir k = ${M(2*r)}.`)},
+ ()=>{const m=R(3,60),p=x=>x**3+x-m;let n=-5;while(!(p(n)<=0&&p(n+1)>0))n++;const ex=p(n)===0;const I=x=>`[${x}, ${x+1}]`;return Q(`f(x) = x³ + x − ${m}. ¿En qué intervalo el teorema de Bolzano asegura una raíz?`,I(n),[I(n+1),I(n-1),I(n+2),I(n-2)],`f(${M(n)}) = ${M(p(n))} ${ex?'(es raíz)':'< 0'} y f(${n+1}) = ${p(n+1)} > 0. Como f es continua, se anula en [${M(n)}, ${n+1}]. Y como es creciente, la raíz es única.`)},
+ CQ([{q:'Si f es continua en [a, b], entonces…',ok:'f alcanza un máximo y un mínimo en [a, b]',wr:['f es derivable en (a, b)','f es monótona','f tiene una raíz en [a, b]'],exp:'Teorema de Weierstrass. Hace falta el intervalo cerrado: 1/x en (0, 1] no tiene máximo.'},{q:'Si f es continua en [a, b] y f(a) < c < f(b), entonces…',ok:'existe x en (a, b) con f(x) = c',wr:['f es creciente','c es el máximo de f','f(x) = c para un único x'],exp:'Teorema de los valores intermedios (generaliza a Bolzano, que es el caso c = 0). Puede haber más de un x.'},{q:'¿Cuál de estas funciones es continua en todo ℝ?',ok:'f(x) = |x|',wr:['f(x) = 1/x','f(x) = la parte entera de x','f(x) = tg x'],exp:'|x| tiene un pico en 0 pero no un salto. 1/x y tg x no están definidas en algunos puntos, y la parte entera salta en cada entero.'}])],
+// 6 Derivadas
+[()=>{const a=nz(-3,3),b=R(-4,4),c=R(-5,5),d=R(-5,5),t=R(-3,3),f=x=>a*x**3+b*x*x+c*x+d,df=x=>3*a*x*x+2*b*x+c;return Q(`f(x) = ${poly([a,b,c,d],['x³','x²','x',''])}. ¿Cuánto vale <b>f′(${M(t)})</b>?`,df(t),[f(t),3*a*t*t+b*t+c,a*t*t+b*t+c,df(t)+d],`f′(x) = ${poly([3*a,2*b,c],['x²','x',''])} (la constante desaparece). f′(${M(t)}) = ${M(df(t))}.`)},
+ ()=>{const a=nz(-3,3),b=nz(-4,4),n=R(2,5),t=R(-2,2),u=a*t+b;return Q(`f(x) = (${poly([a,b],['x',''])})${sup(n)}. ¿Cuánto vale <b>f′(${M(t)})</b>?`,n*a*u**(n-1),[n*u**(n-1),a*u**n,n*a*u**n,(n-1)*a*u**(n-1)],`Regla de la cadena: f′(x) = ${n}(${poly([a,b],['x',''])})${sup(n-1)}·${M(a)}. En x = ${M(t)}: ${n}·(${M(u)})${sup(n-1)}·${M(a)} = ${M(n*a*u**(n-1))}.`)},
+ ()=>{const p=R(-5,5);let q;do{q=R(-5,5)}while(q===p);let t;do{t=R(-3,3)}while(t+q===0);return Q(`f(x) = (${xm(-p)})/(${xm(-q)}). ¿Cuánto vale <b>f′(${M(t)})</b>?`,fr(q-p,(t+q)**2),[fr(p-q,(t+q)**2),fr(1,t+q),fr(q-p,t+q),'0'],`Regla del cociente: f′(x) = [(${xm(-q)}) − (${xm(-p)})]/(${xm(-q)})² = ${M(q-p)}/(${xm(-q)})². En x = ${M(t)} da ${fr(q-p,(t+q)**2)}.`)},
+ ()=>{const b=R(-4,4),c=R(-4,4),x0=R(-3,3),m=2*x0+b,y0=x0*x0+b*x0+c,n=y0-m*x0,L=(k,j)=>'y = '+poly([k,j],['x','']);return Q(`¿Cuál es la recta tangente a <b>f(x) = ${poly([1,b,c],['x²','x',''])}</b> en x = ${M(x0)}?`,L(m,n),[L(m,y0),L(y0,n),L(-m,n),L(m,n+1),L(m+1,n),L(m+2,n),L(m-1,n-1),L(2*m+1,n)],`f′(x) = ${poly([2,b],['x',''])}, así que la pendiente es f′(${M(x0)}) = ${M(m)}. Pasa por (${M(x0)}, ${M(y0)}): y = ${M(m)}(x − ${M(x0)}) + ${M(y0)}.`)},
+ CQ([{q:'¿Cuál es la derivada de sen x?',ok:'cos x',wr:['−cos x','sen x','−sen x'],exp:'Sale de la definición usando sen h/h → 1 y (cos h − 1)/h → 0.'},{q:'¿Cuál es la derivada de cos x?',ok:'−sen x',wr:['sen x','cos x','−cos x'],exp:'(cos x)′ = −sen x. El signo menos es el error más común.'},{q:'¿Cuál es la derivada de tg x?',ok:'1/cos²x',wr:['1/sen²x','−1/cos²x','sec x'],exp:'Por la regla del cociente: (cos²x + sen²x)/cos²x = 1/cos²x.'},{q:'¿Cuál es la derivada de arctg x?',ok:'1/(1 + x²)',wr:['1/(1 − x²)','−1/(1 + x²)','1/√(1 − x²)'],exp:'Derivada de la inversa: 1/(tg)′(arctg x) = cos²(arctg x) = 1/(1 + x²).'},{q:'¿Cuál es la derivada de √x?',ok:'1/(2√x)',wr:['1/√x','2√x','√x/2'],exp:'√x = x^(1/2), así que la derivada es (1/2)x^(−1/2).'},{q:'¿Cuál de estas es una antiderivada de 3x² + 2x?',ok:'x³ + x² + 5',wr:['6x + 2','x³ + x','3x³ + 2x²'],exp:'Derivando x³ + x² + 5 se recupera 3x² + 2x. Cualquier constante sirve: las primitivas difieren en una constante.'}])],
+// 7 Significado de la derivada
+[()=>{let r,s;do{r=R(-5,5);s=R(-5,5)}while(r===s);const lo=Math.min(r,s),hi=Math.max(r,s),v=R(0,2);
+  if(v===0)return Q(`Si f′(x) = (${xm(r)})(${xm(s)}), ¿dónde tiene f un máximo local?`,`x = ${lo}`,[`x = ${hi}`,`x = ${-lo}`,`x = ${-hi}`,`x = ${lo+hi}`,`x = ${lo-1}`,`x = ${hi+1}`],`f′ pasa de positiva a negativa en ${M(lo)} (máximo) y de negativa a positiva en ${M(hi)} (mínimo).`);
+  if(v===1)return Q(`Si f′(x) = (${xm(r)})(${xm(s)}), ¿en qué intervalo f es decreciente?`,`(${lo}, ${hi})`,[`(−∞, ${lo}) ∪ (${hi}, +∞)`,`(${lo}, +∞)`,`(−∞, ${hi})`],`f decrece donde f′ < 0: entre las raíces ${M(lo)} y ${M(hi)}.`);
+  return Q(`Si f′(x) = (${xm(r)})(${xm(s)}), ¿en qué intervalo f es creciente?`,`(−∞, ${lo}) ∪ (${hi}, +∞)`,[`(${lo}, ${hi})`,`(${lo}, +∞)`,`(−∞, ${hi})`],`f crece donde f′ > 0: afuera de las raíces ${M(lo)} y ${M(hi)}.`)},
+ ()=>{const k=P([2,3,4,5,-2,-3]);return P([Q(`Usando L'Hôpital, calculá ${lim('x→0')} <b>(1 − cos(${M(k)}x))/x²</b>`,fr(k*k,2),[fr(Math.abs(k),2),M(k*k),'0','1/2'],`0/0: derivando dos veces queda ${M(k)}²·cos(${M(k)}x)/2 → ${k*k}/2.`),Q(`Usando L'Hôpital, calculá ${lim('x→0')} <b>tg(${M(k)}x)/x</b>`,k,[1,0,-k,'No existe'],`0/0: derivando arriba y abajo, (${M(k)}/cos²(${M(k)}x))/1 → ${M(k)}.`)])},
+ ()=>{const a=R(-5,3),b=a+2*R(1,4);return Q(`f(x) = x² en [${M(a)}, ${M(b)}]. ¿Qué c da el teorema del valor medio?`,(a+b)/2,[a+b,(b-a)/2,b*b-a*a],`f′(c) = (f(b) − f(a))/(b − a) = (${b*b} − ${a*a})/${b-a} = ${M(a+b)}. Como f′(c) = 2c, c = ${M((a+b)/2)}: el punto medio.`)},
+ ()=>{const h=nz(-4,4),c=R(-5,5);return Q(`¿Dónde tiene un punto de inflexión <b>f(x) = ${poly([1,-3*h,c],['x³','x²','x'])}</b>?`,`x = ${h}`,[`x = ${-h}`,`x = ${3*h}`,`x = ${2*h}`,`x = 0`],`f″(x) = 6x − ${M(6*h)}, que cambia de signo en x = ${M(h)}: ahí cambia la concavidad.`)},
+ ()=>{const h=R(-3,3),a=h-R(1,4),b=h+R(1,4),f=x=>x*x-2*h*x,w=Math.random()<.5;return w?Q(`¿Cuál es el valor <b>máximo</b> de f(x) = ${poly([1,-2*h],['x²','x'])} en [${M(a)}, ${M(b)}]?`,Math.max(f(a),f(b)),[f(h),Math.min(f(a),f(b)),f(a)+f(b)],`f es continua en un cerrado: comparás los puntos críticos (x = ${M(h)}, f = ${M(f(h))}) con los extremos (f(${M(a)}) = ${M(f(a))}, f(${M(b)}) = ${M(f(b))}). El mayor es ${M(Math.max(f(a),f(b)))}.`):Q(`¿Cuál es el valor <b>mínimo</b> de f(x) = ${poly([1,-2*h],['x²','x'])} en [${M(a)}, ${M(b)}]?`,f(h),[Math.min(f(a),f(b)),Math.max(f(a),f(b)),0],`f′(x) = 2x − ${M(2*h)} = 0 en x = ${M(h)}, que está en el intervalo: f(${M(h)}) = ${M(f(h))}, menor que en los extremos.`)},
+ CQ([{q:'¿Qué dice el teorema de Rolle?',ok:'Si f es continua en [a, b], derivable en (a, b) y f(a) = f(b), hay c en (a, b) con f′(c) = 0',wr:['Si f(a) = f(b), f es constante','Si f′(c) = 0, f tiene un extremo en c','Toda función derivable tiene un punto con f′ = 0'],exp:'Es el caso particular del valor medio con f(a) = f(b): la tangente horizontal aparece en un máximo o mínimo interior.'},{q:'Si f′(c) = 0, entonces…',ok:'c es punto crítico, pero puede no ser extremo',wr:['c es un máximo local','c es un mínimo local','f es constante cerca de c'],exp:'x³ tiene f′(0) = 0 y no tiene extremo en 0. Hay que mirar el cambio de signo de f′ o el signo de f″.'},{q:'Si f″ > 0 en un intervalo, f es…',ok:'Convexa (cóncava hacia arriba)',wr:['Creciente','Cóncava hacia abajo','Positiva'],exp:'f″ > 0 quiere decir que f′ crece: la gráfica se curva hacia arriba, como x².'}])]
+];
+//GEN-END
+
+const REG=[
+ {n:'Números reales',t:'Desigualdades, valor absoluto, cotas, supremo e ínfimo, arquimedianidad',g:'sup',c:'#b9e769',s:'blob',e:['Cota Floja','Ínfimo Escurridizo','Slime del Supremo'],th:'|x − a| < b ⇔ a − b < x < a + b. s = sup A si es cota superior y ninguna cota menor lo es: para todo ε > 0 hay a ∈ A con a > s − ε. Si el supremo pertenece a A es el máximo. Completitud: todo conjunto no vacío y acotado superiormente tiene supremo. Arquimedianidad: para todo x hay n ∈ ℕ con n > x.'},
+ {n:'Funciones',t:'Dominio, composición, inversa, paridad y funciones trigonométricas',g:'f',c:'#d4ad82',s:'block',e:['Dominio Prohibido','Composición Torcida','Gólem de la Inversa'],th:'(f ∘ g)(x) = f(g(x)): primero g. La inversa de una función biyectiva se obtiene despejando x de y = f(x). Dominio: denominadores ≠ 0 y radicandos ≥ 0. Par: f(−x) = f(x); impar: f(−x) = −f(x). sen y cos tienen período 2π; tg tiene período π.'},
+ {n:'Sucesiones',t:'Convergencia, álgebra de límites, monótonas, Bolzano-Weierstrass, Cauchy',g:'aₙ',c:'#ff9f43',s:'blob',e:['Término Errante','Subsucesión Rebelde','Serpiente de Cauchy'],th:'aₙ → L si para todo ε > 0 hay N con |aₙ − L| < ε para n ≥ N. Cocientes de polinomios en n: manda el término de mayor grado. rⁿ → 0 si |r| < 1. (1 + x/n)ⁿ → eˣ. Monótona y acotada ⇒ converge. Bolzano-Weierstrass: acotada ⇒ tiene subsucesión convergente. En ℝ, Cauchy ⇔ convergente.'},
+ {n:'Límites de funciones',t:'Límites laterales, álgebra de límites, límites notables, asíntotas',g:'lim',c:'#ef5a6f',s:'ghost',e:['Cero sobre Cero','Lateral Desparejo','Hidra del Límite'],th:'Ante 0/0: factorizar y simplificar, o multiplicar por el conjugado. Notables: sen x/x → 1 y (1 − cos x)/x² → 1/2 cuando x → 0; (1 + 1/x)ˣ → e. El límite existe si y solo si los laterales existen y coinciden. Asíntota vertical donde f → ±∞; horizontal y = L si f → L cuando x → ±∞.'},
+ {n:'Funciones continuas',t:'Continuidad, Bolzano, Weierstrass y valores intermedios',g:'∿',c:'#6fd3ff',s:'ghost',e:['Salto Fantasma','Agujero Evitable','Espectro de Bolzano'],th:'f es continua en a si lim f(x) = f(a) cuando x → a. Sumas, productos, cocientes (con denominador ≠ 0) y composiciones de continuas son continuas. Bolzano: continua en [a, b] con f(a)·f(b) < 0 ⇒ tiene una raíz en (a, b). Weierstrass: continua en [a, b] ⇒ alcanza máximo y mínimo. Valores intermedios: toma todo valor entre f(a) y f(b).'},
+ {n:'Derivadas',t:'Definición, reglas, regla de la cadena, inversas, antiderivadas',g:'f′',c:'#ff7fbf',s:'blob',e:['Pendiente Rebelde','Cociente Enredado','Dragón de la Cadena'],th:'f′(a) = lim (f(a + h) − f(a))/h. (xⁿ)′ = nxⁿ⁻¹; (sen x)′ = cos x; (cos x)′ = −sen x. (fg)′ = f′g + fg′; (f/g)′ = (f′g − fg′)/g². Cadena: (f(g(x)))′ = f′(g(x))·g′(x). Inversa: (f⁻¹)′(y) = 1/f′(f⁻¹(y)). Tangente en x₀: y = f′(x₀)(x − x₀) + f(x₀).'},
+ {n:'Significado de la derivada',t:'Extremos, crecimiento, Rolle, valor medio, L’Hôpital, concavidad',g:'max',c:'#a99bff',s:'block',e:['Punto Crítico','Cúspide Convexa','Quimera del Valor Medio'],th:'f′ > 0 ⇒ f crece; f′ < 0 ⇒ decrece. Un extremo local interior es punto crítico (f′ = 0), pero no al revés. En [a, b], los extremos absolutos se buscan entre puntos críticos y extremos del intervalo. Valor medio: f′(c) = (f(b) − f(a))/(b − a). L’Hôpital: ante 0/0 o ∞/∞, lim f/g = lim f′/g′. f″ > 0: convexa; inflexión donde f″ cambia de signo.'}
+];
+const TITLES=['Aprendiz','Iniciado','Calculista','Hechicero','Mago','Gran Mago','Archimago'];
+const XPL=120,HEARTS=5;
+let uid=0;
+const SH={blob:'M20 92 C14 60 30 22 60 22 C90 22 106 60 100 92 Z',block:'M26 92 L26 40 Q26 28 38 28 L82 28 Q94 28 94 40 L94 92 Z',ghost:'M24 96 L24 54 C24 30 40 18 60 18 C80 18 96 30 96 54 L96 96 L86 88 L76 96 L66 88 L56 96 L46 88 L36 96 Z'};
+function spr(r,boss){const id='cl'+(++uid),body=SH[r.s];return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs><ellipse cx="60" cy="101" rx="42" ry="7" fill="#000" opacity=".3"/>${boss?'<path d="M36 36 L26 6 L50 26 Z M84 36 L94 6 L70 26 Z" fill="#ffe14d"/>':''}<path d="${body}" fill="${r.c}"/><g clip-path="url(#${id})"><ellipse cx="92" cy="76" rx="42" ry="48" fill="#000" opacity=".2"/><ellipse cx="42" cy="32" rx="22" ry="11" fill="#fff" opacity=".28"/></g><circle cx="47" cy="54" r="8.5" fill="#fff"/><circle cx="73" cy="54" r="8.5" fill="#fff"/><circle cx="49" cy="56" r="3.8" fill="#14201f"/><circle cx="75" cy="56" r="3.8" fill="#14201f"/>${boss?'<path d="M38 42 L54 47 M82 42 L66 47" stroke="#14201f" stroke-width="3.5" stroke-linecap="round"/>':''}<text x="60" y="86" text-anchor="middle" font-size="22" font-weight="800" fill="#14201f" opacity=".75" font-family="Nunito,sans-serif">${r.g}</text></svg>`}
+const WIZ='<svg viewBox="0 0 80 100" aria-hidden="true"><ellipse cx="40" cy="95" rx="24" ry="5" fill="#000" opacity=".3"/><path d="M18 92 L28 50 L52 50 L62 92 Z" fill="#ff7a59"/><path d="M40 50 L52 50 L62 92 L44 92 Z" fill="#000" opacity=".18"/><circle cx="40" cy="42" r="11" fill="#f2c9a0"/><path d="M33 49 Q40 62 47 49 Z" fill="#eee"/><path d="M21 36 L59 36 L44 3 Z" fill="#2f6fe0"/><path d="M44 3 L59 36 L47 36 Z" fill="#000" opacity=".2"/><circle cx="36" cy="43" r="1.8" fill="#14201f"/><circle cx="44" cy="43" r="1.8" fill="#14201f"/><path d="M64 30 L67 92" stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"/><circle cx="64" cy="27" r="5.5" fill="#ffe14d"/></svg>';
+
+const $=id=>document.getElementById(id);
+let st={xp:0,done:[],best:{}};
+const save=()=>{try{localStorage.setItem('an1q1',JSON.stringify(st))}catch(e){}};
+const stars=h=>h>=5?3:h>=3?2:1;
+function renderMap(){
+  const lv=Math.floor(st.xp/XPL)+1,ttl=TITLES[Math.min(lv-1,TITLES.length-1)];
+  $('hero').innerHTML=`${WIZ}<div><b>${ttl} · nivel ${lv}</b><div class="small">${st.xp} XP · ${st.done.length} de 7 regiones</div><div class="xp"><i style="width:${(st.xp%XPL)/XPL*100}%"></i></div></div>`;
+  $('road').innerHTML=REG.map((r,i)=>{const open=i===0||st.done.includes(i-1),done=st.done.includes(i);
+    return `<button class="node" data-i="${i}" ${open?'':'disabled'}><span class="badge" style="background:${r.c}">${r.g}</span><span><h3>${i+1} · ${r.n}</h3><div class="t">${r.t}</div></span><span class="st">${open?spr(r,true):''}${done?`<span class="stars">${'★'.repeat(stars(st.best[i]||1))}${'☆'.repeat(3-stars(st.best[i]||1))}</span>`:open?'Jugar':'Bloqueada'}</span></button>`}).join('');
+}
+let B=null;
+function openRegion(i){B={i,ei:0,hp:3,max:3,hearts:HEARTS,streak:0,last:-1,ok:0,tot:0,xp0:st.xp};$('map').hidden=true;$('battle').hidden=false;$('rname').textContent=`${i+1} · ${REG[i].n}`;$('wizB').innerHTML=WIZ;setEnemy();nextQ();window.scrollTo(0,0)}
+function setEnemy(){const r=REG[B.i],boss=B.ei===2;B.max=boss?5:3;B.hp=B.max;$('ename').textContent=r.e[B.ei]+(boss?' (jefe)':'');$('esvg').innerHTML=spr(r,boss);$('eleft').textContent=`Enemigo ${B.ei+1} de 3`;drawBars()}
+function drawBars(){$('hpbar').style.width=(B.hp/B.max*100)+'%';$('hearts').textContent='♥'.repeat(B.hearts)+'♡'.repeat(HEARTS-B.hearts);$('combo').textContent=B.streak>=2?`Racha de ${B.streak}${B.streak>=3?' · golpe crítico':''}`:''}
+function nextQ(){const gs=G[B.i];let k;do{k=Math.floor(Math.random()*gs.length)}while(gs.length>1&&k===B.last);B.last=k;B.q=gs[k]();B.done=false;
+  $('qcard').innerHTML=B.q.q;$('opts').innerHTML=B.q.opts.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('');$('fb').hidden=true}
+function answer(j){if(B.done)return;B.done=true;B.tot++;const pick=B.q.opts[j],good=pick===B.q.ok;
+  [...$('opts').children].forEach((b,x)=>{b.disabled=true;if(B.q.opts[x]===B.q.ok)b.classList.add('ok');else if(x===j)b.classList.add('no')});
+  let msg;
+  if(good){B.ok++;B.streak++;const dmg=B.streak>=3?2:1;B.hp=Math.max(0,B.hp-dmg);st.xp+=dmg===2?15:10;msg=`<p><b>${dmg===2?'¡Golpe crítico!':'¡Correcto!'}</b> ${dmg===2?'−2':'−1'} de vida al enemigo.</p>`;
+    const a=$('arena');a.classList.remove('hit');void a.offsetWidth;a.classList.add('hit');
+    if(B.hp===0)msg+=`<p><b>Derrotaste a ${REG[B.i].e[B.ei]}.</b></p>`}
+  else{B.streak=0;B.hearts--;msg=`<p><b>Fallaste.</b> La respuesta era <b>${B.q.ok}</b>. Perdés una vida.</p>`}
+  drawBars();save();
+  const fb=$('fb');fb.className='fb'+(good?'':' bad');fb.innerHTML=`${msg}<p>${B.q.exp}</p><button class="go" id="cont">Seguir</button>`;fb.hidden=false;$('cont').focus({preventScroll:true});
+}
+function cont(){if(B.hearts<=0)return result(false);if(B.hp===0){B.ei++;if(B.ei>2)return result(true);setEnemy()}nextQ()}
+function result(win){const i=B.i,r=REG[i];let h;
+  if(win){if(!st.done.includes(i))st.done.push(i);st.best[i]=Math.max(st.best[i]||0,B.hearts);st.xp+=50;save();const s=stars(B.hearts);
+    h=`<h2>¡Región superada!</h2><div class="esvg" style="margin:0 auto">${spr(r,true)}</div><p>Venciste a <b>${r.e[2]}</b> con ${B.hearts} vidas: <span class="stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span></p><p>${B.ok} de ${B.tot} respuestas correctas · +${st.xp-B.xp0} XP (incluye 50 de bonus).</p><div class="row">${i<6?'<button class="go" data-a="next">Siguiente región</button>':''}<button class="ghost" data-a="map">Volver al mapa</button></div>`}
+  else h=`<h2>Te quedaste sin vidas</h2><p>${r.e[B.ei]} sigue en pie. Llegaste con ${B.ok} de ${B.tot} correctas. Leé el pergamino y volvé a intentar.</p><div class="row"><button class="go" data-a="retry">Reintentar</button><button class="ghost" data-a="scroll">Pergamino</button><button class="ghost" data-a="map">Volver al mapa</button></div>`;
+  showOv(h)}
+function showOv(h){$('box').innerHTML=h;$('ov').hidden=false;const f=$('box').querySelector('button');if(f)f.focus()}
+function scroll(){const r=REG[B?B.i:0];showOv(`<h2>Pergamino</h2><h3 style="font-size:20px;margin-bottom:10px">${r.n}</h3><p>${r.th}</p><div class="row"><button class="go" data-a="close">Volver a la batalla</button></div>`)}
+function toMap(){$('ov').hidden=true;$('battle').hidden=true;$('map').hidden=false;B=null;renderMap();window.scrollTo(0,0)}
+
+$('road').addEventListener('click',e=>{const n=e.target.closest('.node');if(n&&!n.disabled)openRegion(+n.dataset.i)});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(+b.dataset.j)});
+$('fb').addEventListener('click',e=>{if(e.target.id==='cont')cont()});
+$('back').addEventListener('click',toMap);
+$('scrollBtn').addEventListener('click',scroll);
+$('box').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;
+  if(a==='map')toMap();else if(a==='next'){const n=B.i+1;$('ov').hidden=true;openRegion(n)}else if(a==='retry'){const n=B.i;$('ov').hidden=true;openRegion(n)}else if(a==='scroll')scroll();else if(a==='close'){$('ov').hidden=true;if(B&&(B.hearts<=0))result(false)}});
+$('reset').addEventListener('click',()=>showOv('<h2>¿Borrar progreso?</h2><p>Se pierden tu XP y las regiones superadas.</p><div class="row"><button class="go" id="yes">Sí, borrar</button><button class="ghost" data-a="map">Cancelar</button></div>'));
+document.addEventListener('click',e=>{if(e.target.id==='yes'){st={xp:0,done:[],best:{}};save();toMap()}});
+document.addEventListener('keydown',e=>{if(!B||$('battle').hidden||!$('ov').hidden)return;if(!B.done&&e.key>='1'&&e.key<='4')answer(+e.key-1);else if(B.done&&e.key==='Enter'&&document.activeElement.id!=='cont')cont()});
+
+const start=d=>{if(d&&typeof d.xp==='number')st=d;else{try{const s=JSON.parse(localStorage.getItem('an1q1'));if(s&&typeof s.xp==='number')st=s}catch(e){}}renderMap()};
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
