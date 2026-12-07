@@ -3,8 +3,9 @@
 // se dejó la más completa (sup con M, TRIG con 225°, TRI con todos los triángulos).
 // Son declaraciones globales a propósito: los archivos de js/materias los usan por nombre.
 
-// Registro de materias: cada archivo de js/materias llama a FQ.subject({...}).
-var FQ = globalThis.FQ || (globalThis.FQ = { subjects: [], subject(m) { this.subjects.push(m) } });
+// Registro de materias: cada archivo de js/materias llama a FQ.subject({...}),
+// y cada archivo de js/metodos llama a FQ.metodos(id, pasos) con los pasos para resolver cada generador.
+var FQ = globalThis.FQ || (globalThis.FQ = { subjects: [], how: {}, subject(m) { this.subjects.push(m) }, metodos(id, how) { this.how[id] = how } });
 
 // --- azar ---
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));

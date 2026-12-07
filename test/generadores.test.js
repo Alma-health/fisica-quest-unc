@@ -1,4 +1,5 @@
 // Test de generadores: llama N veces a cada generador de cada materia y comprueba que
+//  - cada generador tenga sus pasos para resolverlo en js/metodos (lista de textos no vacíos);
 //  - haya siempre 4 opciones distintas y `ok` esté entre ellas;
 //  - no aparezcan NaN, undefined, null, Infinity ni decimales con punto.
 // Cada materia corre en un worker con timeout, para detectar bucles do...while colgados.
@@ -16,7 +17,9 @@ function loadSubject(file) {
   const ctx = vm.createContext({ console });
   vm.runInContext(fs.readFileSync(path.join(APP, 'helpers.js'), 'utf8'), ctx, { filename: 'helpers.js' });
   vm.runInContext(fs.readFileSync(path.join(APP, 'materias', file), 'utf8'), ctx, { filename: file });
-  return ctx.FQ.subjects[0];
+  const met = path.join(APP, 'metodos', file);
+  if (fs.existsSync(met)) vm.runInContext(fs.readFileSync(met, 'utf8'), ctx, { filename: 'metodos/' + file });
+  const s = ctx.FQ.subjects[0]; s.HOW = ctx.FQ.how[s.id]; return s;
 }
 
 const BAD = /\b(NaN|undefined|null|Infinity)\b/;
@@ -43,6 +46,15 @@ if (!isMainThread) {
   const s = loadSubject(workerData.file);
   const fails = [];
   if (s.G.length !== s.REG.length) fails.push(`G tiene ${s.G.length} regiones y REG ${s.REG.length}`);
+  if (!s.HOW) fails.push('falta js/metodos/' + workerData.file);
+  else {
+    if (s.HOW.length !== s.G.length) fails.push(`metodos tiene ${s.HOW.length} regiones y G ${s.G.length}`);
+    s.G.forEach((gs, ri) => {
+      const h = s.HOW[ri] || [];
+      if (h.length !== gs.length) fails.push(`región ${ri + 1}: ${gs.length} generadores y ${h.length} métodos`);
+      h.forEach((p, gi) => { if (!Array.isArray(p) || !p.length || p.some(x => typeof x !== 'string' || !x.trim() || BAD.test(x))) fails.push(`región ${ri + 1}, método ${gi + 1}: pasos vacíos o inválidos`) });
+    });
+  }
   let calls = 0;
   s.G.forEach((gs, ri) => gs.forEach((gen, gi) => {
     parentPort.postMessage({ at: `región ${ri + 1}, generador ${gi + 1}` });

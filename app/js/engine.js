@@ -103,10 +103,18 @@ function drawBars() { $('hpbar').style.width = (B.hp / B.max * 100) + '%'; $('he
 function nextQ() {
   const gs = cur.G[B.i]; let k;
   do { k = Math.floor(Math.random() * gs.length) } while (gs.length > 1 && k === B.last);
-  B.last = k; B.q = gs[k](); B.done = false;
+  B.last = k; B.q = gs[k](); B.done = false; B.hint = false;
   $('qcard').innerHTML = B.q.q;
   $('opts').innerHTML = B.q.opts.map((o, j) => `<button class="opt" data-j="${j}"><span class="small">${j + 1}</span> ${o}</button>`).join('');
-  $('fb').hidden = true;
+  $('fb').hidden = true; $('how').hidden = true; $('hintBtn').hidden = !steps();
+}
+// Pasos para resolver el tipo de problema actual (js/metodos), o null si no hay.
+function steps() { return FQ.how[cur.id]?.[B.i]?.[B.last] || null }
+function stepsHTML() { const s = steps(); return s ? `<ol>${s.map(x => `<li>${x}</li>`).join('')}</ol>` : '' }
+function hint() {
+  if (!B || B.done || !steps()) return;
+  B.hint = true; $('hintBtn').hidden = true;
+  const h = $('how'); h.innerHTML = `<p class="howt">Cómo se resuelve</p>${stepsHTML()}<p class="small">Con pista el acierto no cuenta para la racha ni da golpe crítico.</p>`; h.hidden = false;
 }
 function answer(j) {
   if (B.done) return; B.done = true; B.tot++;
@@ -114,13 +122,15 @@ function answer(j) {
   [...$('opts').children].forEach((b, x) => { b.disabled = true; if (B.q.opts[x] === B.q.ok) b.classList.add('ok'); else if (x === j) b.classList.add('no') });
   let msg;
   if (good) {
-    B.ok++; B.streak++; const dmg = B.streak >= 3 ? 2 : 1; B.hp = Math.max(0, B.hp - dmg); st.xp += dmg === 2 ? 15 : 10;
+    B.ok++; if (!B.hint) B.streak++; const dmg = !B.hint && B.streak >= 3 ? 2 : 1; B.hp = Math.max(0, B.hp - dmg); st.xp += dmg === 2 ? 15 : 10;
     msg = `<p><b>${dmg === 2 ? '¡Golpe crítico!' : '¡Correcto!'}</b> ${dmg === 2 ? '−2' : '−1'} de vida al enemigo.</p>`;
     const a = $('arena'); a.classList.remove('hit'); void a.offsetWidth; a.classList.add('hit');
     if (B.hp === 0) msg += `<p><b>Derrotaste a ${cur.REG[B.i].e[B.ei]}.</b></p>`;
   } else { B.streak = 0; B.hearts--; msg = `<p><b>Fallaste.</b> La respuesta era <b>${B.q.ok}</b>. Perdés una vida.</p>` }
   drawBars(); save();
-  const fb = $('fb'); fb.className = 'fb' + (good ? '' : ' bad'); fb.innerHTML = `${msg}<p>${B.q.exp}</p><button class="go" id="cont">Seguir</button>`; fb.hidden = false; $('cont').focus({ preventScroll: true });
+  const fb = $('fb'); fb.className = 'fb' + (good ? '' : ' bad'); $('hintBtn').hidden = true; $('how').hidden = true;
+  const how = steps() ? `<details class="steps"${good ? '' : ' open'}><summary>Cómo resolverlo, paso a paso</summary>${stepsHTML()}</details>` : '';
+  fb.innerHTML = `${msg}<p>${B.q.exp}</p>${how}<button class="go" id="cont">Seguir</button>`; fb.hidden = false; $('cont').focus({ preventScroll: true });
 }
 function cont() { if (B.hearts <= 0) return result(false); if (B.hp === 0) { B.ei++; if (B.ei > 2) return result(true); setEnemy() } nextQ() }
 function result(win) {
@@ -151,6 +161,7 @@ $('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); i
 $('fb').addEventListener('click', e => { if (e.target.id === 'cont') cont() });
 $('back').addEventListener('click', toMap);
 $('scrollBtn').addEventListener('click', scroll);
+$('hintBtn').addEventListener('click', hint);
 $('reset').addEventListener('click', () => showOv('<h2>¿Borrar progreso?</h2><p>Se pierden tu XP y las regiones superadas de todas las materias.</p><div class="row"><button class="go" data-a="reset-yes">Sí, borrar</button><button class="ghost" data-a="cancel">Cancelar</button></div>'));
 $('box').addEventListener('click', e => {
   const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
@@ -168,6 +179,7 @@ document.addEventListener('keydown', e => {
   if (!B || $('battle').hidden) return;
   if (!B.done && e.key >= '1' && e.key <= '4') answer(+e.key - 1);
   else if (B.done && e.key === 'Enter' && document.activeElement.id !== 'cont') cont();
+  else if (!B.done && (e.key === 'p' || e.key === 'P')) hint();
 });
 
 // Solo para pruebas automáticas en el navegador: la respuesta correcta de la pregunta actual.
