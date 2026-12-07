@@ -10,7 +10,7 @@ app/
   css/app.css           único CSS
   js/helpers.js         helpers unificados (R, P, Q, fr, poly, mx, cx…) + registro FQ
   js/materias/*.js      una materia por archivo: solo REG (datos) y G (generadores)
-  js/metodos/*.js       pasos para resolver cada generador (misma forma que G): pista y "Cómo resolverlo"
+  js/metodos/*.js       explicaciones fáciles por generador (misma forma que G): [qué te piden, analogía, [pasos]]. Se generan desde juegos/ con tools/extraer-explicaciones.js
   js/engine.js          motor: mapas, batalla, sprites, progreso, migración
 juegos/                 los 7 HTML originales (solo referencia)
 test/generadores.test.js
@@ -18,7 +18,7 @@ tools/extraer-materias.js  migración única desde juegos/ (no volver a correrla
 tools/servir.js         servidor local para probar
 ```
 
-Para agregar o editar preguntas: tocá `app/js/materias/<materia>.js`. Cada generador devuelve `{q, ok, opts, exp}`. Si agregás un generador, agregá también sus pasos en `app/js/metodos/<materia>.js`, en la misma posición (el test lo verifica).
+Para agregar o editar preguntas: tocá `app/js/materias/<materia>.js`. Cada generador devuelve `{q, ok, opts, exp}`. Si agregás un generador, agregá también su explicación en la `const K` de `juegos/<materia>.html`, en la misma posición, y corré `node tools/extraer-explicaciones.js` (el test verifica que estén todas).
 
 ## Uso
 

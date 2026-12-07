@@ -1,5 +1,5 @@
 // Test de generadores: llama N veces a cada generador de cada materia y comprueba que
-//  - cada generador tenga sus pasos para resolverlo en js/metodos (lista de textos no vacíos);
+//  - cada generador tenga su explicación fácil en js/metodos: [qué te piden, analogía, [pasos]];
 //  - haya siempre 4 opciones distintas y `ok` esté entre ellas;
 //  - no aparezcan NaN, undefined, null, Infinity ni decimales con punto.
 // Cada materia corre en un worker con timeout, para detectar bucles do...while colgados.
@@ -52,7 +52,11 @@ if (!isMainThread) {
     s.G.forEach((gs, ri) => {
       const h = s.HOW[ri] || [];
       if (h.length !== gs.length) fails.push(`región ${ri + 1}: ${gs.length} generadores y ${h.length} métodos`);
-      h.forEach((p, gi) => { if (!Array.isArray(p) || !p.length || p.some(x => typeof x !== 'string' || !x.trim() || BAD.test(x))) fails.push(`región ${ri + 1}, método ${gi + 1}: pasos vacíos o inválidos`) });
+      h.forEach((e, gi) => {
+        const txt = x => typeof x === 'string' && x.trim() && !BAD.test(x);
+        const ok = Array.isArray(e) && e.length === 3 && txt(e[0]) && txt(e[1]) && Array.isArray(e[2]) && e[2].length && e[2].every(txt);
+        if (!ok) fails.push(`región ${ri + 1}, explicación ${gi + 1}: tiene que ser [qué te piden, analogía, [pasos]] sin textos vacíos ni inválidos`);
+      });
     });
   }
   let calls = 0;
