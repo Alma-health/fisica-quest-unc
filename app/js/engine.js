@@ -14,11 +14,7 @@ const KEY = 'fqunc1';
 const TITLES = ['Aprendiz', 'Iniciado', 'Calculista', 'Hechicero', 'Mago', 'Gran Mago', 'Archimago'];
 const XPL = 120, HEARTS = 5;
 
-// ---------- sprites ----------
-let uid = 0;
-const SH = { blob: 'M20 92 C14 60 30 22 60 22 C90 22 106 60 100 92 Z', block: 'M26 92 L26 40 Q26 28 38 28 L82 28 Q94 28 94 40 L94 92 Z', ghost: 'M24 96 L24 54 C24 30 40 18 60 18 C80 18 96 30 96 54 L96 96 L86 88 L76 96 L66 88 L56 96 L46 88 L36 96 Z' };
-function spr(r, boss) { const id = 'cl' + (++uid), body = SH[r.s]; return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs><ellipse cx="60" cy="101" rx="42" ry="7" fill="#000" opacity=".3"/>${boss ? '<path d="M36 36 L26 6 L50 26 Z M84 36 L94 6 L70 26 Z" fill="#ffe14d"/>' : ''}<path d="${body}" fill="${r.c}"/><g clip-path="url(#${id})"><ellipse cx="92" cy="76" rx="42" ry="48" fill="#000" opacity=".2"/><ellipse cx="42" cy="32" rx="22" ry="11" fill="#fff" opacity=".28"/></g><circle cx="47" cy="54" r="8.5" fill="#fff"/><circle cx="73" cy="54" r="8.5" fill="#fff"/><circle cx="49" cy="56" r="3.8" fill="#14201f"/><circle cx="75" cy="56" r="3.8" fill="#14201f"/>${boss ? '<path d="M38 42 L54 47 M82 42 L66 47" stroke="#14201f" stroke-width="3.5" stroke-linecap="round"/>' : ''}<text x="60" y="86" text-anchor="middle" font-size="22" font-weight="800" fill="#14201f" opacity=".75" font-family="Nunito,sans-serif">${r.g}</text></svg>` }
-const WIZ = '<svg viewBox="0 0 80 100" aria-hidden="true"><ellipse cx="40" cy="95" rx="24" ry="5" fill="#000" opacity=".3"/><path d="M18 92 L28 50 L52 50 L62 92 Z" fill="#ff7a59"/><path d="M40 50 L52 50 L62 92 L44 92 Z" fill="#000" opacity=".18"/><circle cx="40" cy="42" r="11" fill="#f2c9a0"/><path d="M33 49 Q40 62 47 49 Z" fill="#eee"/><path d="M21 36 L59 36 L44 3 Z" fill="#2f6fe0"/><path d="M44 3 L59 36 L47 36 Z" fill="#000" opacity=".2"/><circle cx="36" cy="43" r="1.8" fill="#14201f"/><circle cx="44" cy="43" r="1.8" fill="#14201f"/><path d="M64 30 L67 92" stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"/><circle cx="64" cy="27" r="5.5" fill="#ffe14d"/></svg>';
+// ---------- sprites: spr(r, boss) y WIZ están en js/sprites.js ----------
 
 // ---------- estado ----------
 // st = { v, xp (global), free (modo libre), subj: {id: {done:[], best:{}}}, imp: [claves viejas ya importadas] }
