@@ -1,59 +1,362 @@
-// Cómo resolver cada tipo de problema de Análisis Matemático I.
+// Explicaciones fáciles de 03-analisis-1: [qué te piden, "Imaginalo así", [pasos]] por generador.
+// Generado con tools/extraer-explicaciones.js a partir de juegos/03-analisis-1.html; no editar a mano.
 FQ.metodos('analisis1', [
-// 1 Números reales
-[
- ['Escribí |x − a| < r, con a el centro: |x + 6| = |x − (−6)|.', 'Eso quiere decir a − r < x < a + r.', 'Abierto si la desigualdad es estricta, cerrado si es ≤.'],
- ['Pasá todo a un lado y factorizá: (x − r₁)(x − r₂).', 'Si el coeficiente principal es positivo, el producto es negativo entre las raíces y positivo afuera.', '< 0 → (r₁, r₂). > 0 → (−∞, r₁) ∪ (r₂, +∞).', 'Con ≤ o ≥ las raíces entran (corchetes).'],
- ['Escribí varios elementos del conjunto o dibujalo en la recta.', 'Buscá la menor cota superior: el valor al que se acercan por arriba, aunque no se alcance.', 'Si ese valor pertenece al conjunto, además es el máximo.', 'Con el ínfimo, lo mismo por abajo.'],
- ['Completitud: todo conjunto no vacío y acotado superiormente tiene supremo en ℝ.', 'Arquimediana: ℕ no está acotado; para todo x existe n > x (de ahí 1/n → 0).', 'Caracterización del supremo: s − ε ya no es cota, así que hay un a ∈ A con a > s − ε.'],
-],
-// 2 Funciones
-[
- ['(f ∘ g)(a) = f(g(a)): primero se aplica g, la de la derecha.', 'Calculá g(a).', 'Usá ese resultado como entrada de f.'],
- ['Escribí y = f(x).', 'Despejá x en función de y.', 'Cambiá el nombre de las variables: f⁻¹(x).', 'Verificá: f(f⁻¹(x)) tiene que dar x.'],
- ['Raíz cuadrada: lo de adentro ≥ 0. Si la raíz está en un denominador, > 0.', 'Resolvé la inecuación: x² ≤ c² da [−c, c]; x² ≥ c² da (−∞, −c] ∪ [c, +∞).', 'Escribí el dominio como intervalo o unión de intervalos.'],
- ['Calculá f(−x) reemplazando cada x por −x.', 'Si da f(x), es par (simétrica respecto del eje y).', 'Si da −f(x), es impar (simétrica respecto del origen).', 'Si no da ninguna, no es ni par ni impar. Atajos: par·par = par, impar·impar = par, par·impar = impar.'],
- ['Pasá el ángulo a grados: π = 180°.', 'Ubicá el cuadrante y su ángulo de referencia (30°, 45°, 60°).', 'Usá los valores conocidos y el signo del cuadrante: el punto es (cos, sen).'],
-],
-// 3 Sucesiones
-[
- ['Compará el grado del numerador y del denominador.', 'Si el de abajo es mayor, tiende a 0. Si son iguales, al cociente de los coeficientes principales.', 'Si el de arriba es mayor, tiende a ±∞: el signo lo da el cociente de los coeficientes principales.', 'Para justificarlo, dividí todo por la mayor potencia de n del denominador.'],
- ['Sucesión geométrica rⁿ: mirá |r|.', '|r| < 1 → tiende a 0 (aunque alterne el signo).', 'r > 1 → +∞. r = 1 → 1.', 'r ≤ −1 → oscila y no tiene límite.'],
- ['Llevalo a la forma (1 + x/n)ⁿ.', 'Usá el límite notable (1 + x/n)ⁿ → eˣ.', 'Si es (1 − a/n)ⁿ, x = −a y da e⁻ᵃ.'],
- ['Si la sucesión converge a L, tomá límite a los dos lados de la recurrencia.', 'Te queda una ecuación en L (por ejemplo L = √(c + L), o sea L² − L − c = 0).', 'Resolvela y descartá las raíces imposibles (negativas, si los términos son positivos).'],
- ['(cero)·(acotada) → 0, porque |aₙbₙ| ≤ K|aₙ|.', 'Bolzano-Weierstrass: toda sucesión acotada tiene una subsucesión convergente.', 'Monótona y acotada ⇒ converge (al supremo si crece, al ínfimo si decrece).'],
-],
-// 4 Límites de funciones
-[
- ['Reemplazá: si da 0/0, hay un factor (x − a) escondido arriba y abajo.', 'Factorizá el numerador (Ruffini con a o buscando raíces).', 'Simplificá el factor (x − a).', 'Ahora reemplazá x = a en lo que quedó.'],
- ['Usá el límite notable sen u / u → 1 cuando u → 0.', 'Multiplicá y dividí para armar sen(kx)/(kx): sen(kx)/x = k·sen(kx)/(kx).', 'Si hay senos arriba y abajo, armá un cociente notable con cada uno.', 'El resultado es el cociente de las constantes.'],
- ['Si aparece √(algo) − número y da 0/0, multiplicá y dividí por el conjugado.', 'Arriba queda una diferencia de cuadrados: (√(x + c) − √c)(√(x + c) + √c) = x.', 'Simplificá la x y reemplazá.'],
- ['Asíntota vertical: valores donde el denominador es 0 y el numerador no.', 'Asíntota horizontal: límite cuando x → ±∞.', 'Con igual grado arriba y abajo, y = cociente de los coeficientes principales; si abajo es mayor, y = 0.'],
- ['Mirá el signo del denominador cuando x se acerca por ese lado: por izquierda x < a, así que x − a < 0.', 'Número positivo / (algo que tiende a 0 con signo) → ±∞ con ese signo.', 'Si los laterales no coinciden, el límite sin lateral no existe.'],
- ['(1 + 1/x)ˣ → e cuando x → ∞ (no es 1).', '(1 − cos x)/x² → 1/2: multiplicá por (1 + cos x) y usá sen²x.', 'sen x / x → 0 cuando x → ∞ (acotada / infinito). Solo da 1 cuando x → 0.'],
-],
-// 5 Funciones continuas
-[
- ['En el punto de corte, calculá el valor de cada tramo.', 'Para que sea continua, los dos tienen que coincidir.', 'Igualá y despejá k.'],
- ['Para x ≠ a, factorizá y simplificá la expresión.', 'Calculá el límite cuando x → a en lo simplificado.', 'f es continua si f(a) = ese límite: ese es k.'],
- ['Bolzano: si f es continua en [a, b] y f(a), f(b) tienen signos distintos, hay una raíz en (a, b).', 'Evaluá f en enteros consecutivos hasta que cambie el signo.', 'El intervalo es el de ese cambio de signo.'],
- ['Valores intermedios: continua en [a, b] ⇒ toma todos los valores entre f(a) y f(b).', 'Weierstrass: continua en un cerrado y acotado ⇒ alcanza máximo y mínimo.', 'Para ver si es continua en ℝ, buscá puntos donde no está definida o donde salta.'],
-],
-// 6 Derivadas
-[
- ['Derivá término a término: (xⁿ)′ = n·xⁿ⁻¹.', 'Las constantes multiplicativas quedan y los términos constantes desaparecen.', 'Reemplazá x por el valor pedido en f′.'],
- ['Regla de la cadena: [g(x)ⁿ]′ = n·g(x)ⁿ⁻¹·g′(x).', 'No te olvides de multiplicar por la derivada de lo de adentro (el coeficiente de x).', 'Reemplazá el valor de x y calculá.'],
- ['Regla del cociente: (u/v)′ = (u′·v − u·v′)/v².', 'Escribí u, v, u′ y v′ por separado.', 'Simplificá el numerador y reemplazá x.'],
- ['La pendiente de la tangente en x = a es m = f′(a).', 'El punto de tangencia es (a, f(a)).', 'Ecuación: y = m(x − a) + f(a). Distribuí y llevala a y = mx + b.'],
- ['(sen x)′ = cos x y (cos x)′ = −sen x (ojo con el signo).', '(tg x)′ = 1/cos²x = 1 + tg²x.', '(arctg x)′ = 1/(1 + x²), (eˣ)′ = eˣ y (ln x)′ = 1/x.'],
-],
-// 7 Significado de la derivada
-[
- ['f crece donde f′ > 0 y decrece donde f′ < 0.', 'Hallá las raíces de f′ y armá una tabla de signos.', 'Con f′ = (x − a)(x − b) y a < b: negativa entre a y b, positiva afuera.'],
- ['Comprobá que sea 0/0 (o ∞/∞).', 'Derivá numerador y denominador por separado (no es la regla del cociente).', 'Si sigue dando 0/0, volvé a derivar.', 'Reemplazá cuando ya no sea indeterminado.'],
- ['Calculá la pendiente media: (f(b) − f(a))/(b − a).', 'Igualala a f′(c).', 'Despejá c y verificá que esté en (a, b).'],
- ['Calculá f″.', 'Buscá dónde f″ = 0.', 'Hay inflexión si f″ cambia de signo ahí (cambia la concavidad).'],
- ['Calculá f′ y sus raíces (puntos críticos).', 'Quedate con los críticos que están dentro del intervalo.', 'Evaluá f en esos críticos y en los extremos a y b.', 'El mayor valor es el máximo absoluto; el menor, el mínimo.'],
- ['Rolle: continua en [a, b], derivable en (a, b) y f(a) = f(b) ⇒ hay c con f′(c) = 0.', 'f′(c) = 0 da un punto crítico, pero no siempre un extremo (x³ en 0).', 'f″ > 0: convexa (forma de ∪); f″ < 0: cóncava (forma de ∩).'],
-],
+ [
+  [
+   "Te piden los x que cumplen |x − a| < b.",
+   "El valor absoluto mide distancias. |x − a| < b es como un perro atado a un poste en a con una correa de largo b: solo puede andar cerca del poste.",
+   [
+    "Encontrá el poste a (cuidado con el signo: |x + 2| tiene el poste en −2).",
+    "El largo de la correa es b.",
+    "El perro puede estar entre a − b y a + b.",
+    "Con «<» los extremos no entran: usá paréntesis."
+   ]
+  ],
+  [
+   "Te piden resolver una desigualdad con x² (por ejemplo, ≥ 0 o < 0).",
+   "La parábola es una U. Toca el piso en dos puntos (las raíces). Entre las raíces está bajo el piso (negativa) y afuera está arriba (positiva).",
+   [
+    "Encontrá las raíces (dos números que sumen y multipliquen lo que corresponde).",
+    "Si te piden < 0: la respuesta es entre las raíces.",
+    "Si te piden > 0 o ≥ 0: la respuesta es afuera de las raíces.",
+    "Si hay «=», las raíces entran (corchetes [ ])."
+   ]
+  ],
+  [
+   "Te piden el supremo o el ínfimo de un conjunto.",
+   "El supremo es el techo más bajo que podés poner sin que nadie lo atraviese. El ínfimo es el piso más alto. A veces alguien toca el techo (máximo) y a veces nadie llega (solo supremo).",
+   [
+    "Escribí algunos elementos del conjunto para ver cómo se portan.",
+    "Fijate hacia dónde se acercan cuando n crece.",
+    "El supremo es el número más chico que queda arriba de todos.",
+    "El ínfimo es el más grande que queda abajo de todos."
+   ]
+  ],
+  [
+   "Preguntas de teoría sobre los números reales.",
+   "Los reales no tienen agujeros: es una recta completa, sin huecos.",
+   [
+    "Arquimediana: siempre hay un natural más grande que cualquier número que pienses.",
+    "Completitud: todo conjunto que tiene techo tiene un techo mínimo (supremo).",
+    "Si s es supremo, cualquier cosa un poquito más chica que s ya no es techo."
+   ]
+  ]
+ ],
+ [
+  [
+   "Te piden componer funciones: calcular f(g(x)) o g(f(x)) en un número.",
+   "Componer es como una fábrica con dos máquinas en fila: el número entra a la primera, sale transformado y entra a la segunda.",
+   [
+    "En (f ∘ g)(k), la primera máquina es g (la de la derecha).",
+    "Calculá g(k).",
+    "Ese resultado metelo en f.",
+    "En (g ∘ f) es al revés: primero f y después g."
+   ]
+  ],
+  [
+   "Te piden la función inversa de f.",
+   "La inversa es la máquina que deshace lo que hizo f, como un botón de deshacer.",
+   [
+    "Escribí y = f(x).",
+    "Despejá x: pasá todo lo que no es x al otro lado.",
+    "Te queda x = (algo con y).",
+    "Cambiá el nombre de la letra: esa es f⁻¹(x)."
+   ]
+  ],
+  [
+   "Te piden el dominio: qué números se pueden poner en la función.",
+   "Hay dos cosas prohibidas: dividir por cero y sacar raíz cuadrada de un número negativo.",
+   [
+    "Si hay una raíz, lo de adentro tiene que ser ≥ 0.",
+    "Si hay una fracción, el de abajo tiene que ser distinto de 0.",
+    "Si la raíz está abajo, lo de adentro tiene que ser > 0.",
+    "Resolvé esas condiciones."
+   ]
+  ],
+  [
+   "Te preguntan si una función es par, impar o ninguna.",
+   "Par es como una mariposa: igual de los dos lados del espejo, f(−x) = f(x). Impar es como una hélice: del otro lado queda al revés, f(−x) = −f(x).",
+   [
+    "Cambiá cada x por −x.",
+    "Simplificá: (−x)² = x², (−x)³ = −x³, cos(−x) = cos x, sen(−x) = −sen x.",
+    "Si da igual que f(x): par.",
+    "Si da −f(x): impar. Si no da ninguna de las dos: ni par ni impar."
+   ]
+  ],
+  [
+   "Te piden el seno o el coseno de un ángulo conocido.",
+   "Usá la ruedita de radio 1: el coseno es cuánto vas a la derecha y el seno, cuánto subís.",
+   [
+    "Pasá el ángulo a grados (π = 180°).",
+    "Recordá: sen 30° = 1/2, sen 45° = √2/2, sen 60° = √3/2.",
+    "Fijate en qué cuarto de la rueda está para saber el signo.",
+    "Puntos clave: 90° es (0, 1), 180° es (−1, 0) y 270° es (0, −1)."
+   ]
+  ]
+ ],
+ [
+  [
+   "Te piden a qué número se acerca una fracción con n cuando n se hace enorme.",
+   "Cuando n es gigante, solo importa el término más grande de arriba y de abajo. Los demás son como hormigas al lado de un elefante.",
+   [
+    "Mirá el exponente más grande arriba y abajo.",
+    "Si son iguales: el límite es el cociente de los números que los acompañan.",
+    "Si el de abajo es más grande: tiende a 0.",
+    "Si el de arriba es más grande: se va a +∞ o −∞ (según los signos)."
+   ]
+  ],
+  [
+   "Te piden el límite de rⁿ.",
+   "Multiplicar muchas veces por un número chico (entre −1 y 1) lo achica hasta casi nada. Por uno grande, explota.",
+   [
+    "Si |r| < 1: tiende a 0.",
+    "Si r > 1: tiende a +∞.",
+    "Si r = 1: siempre vale 1.",
+    "Si r ≤ −1: salta de signo y no tiene límite."
+   ]
+  ],
+  [
+   "Te piden el límite de (1 + k/n)ⁿ.",
+   "Es el límite más famoso: aparece el número e ≈ 2,718, como cuando un banco te da intereses todo el tiempo.",
+   [
+    "Recordá: (1 + x/n)ⁿ tiende a eˣ.",
+    "Mirá cuánto vale el número de arriba (k).",
+    "El resultado es eᵏ.",
+    "Si es (1 − k/n)ⁿ, da e⁻ᵏ."
+   ]
+  ],
+  [
+   "Una sucesión definida con una raíz que crece y te preguntan a qué número llega.",
+   "Si la sucesión se calma y llega a un número L, al final aₙ y aₙ₊₁ valen los dos L. Así sacás L de una ecuación.",
+   [
+    "Reemplazá aₙ y aₙ₊₁ por L.",
+    "Queda L = √(c + L).",
+    "Elevá al cuadrado: L² = c + L, o sea L² − L − c = 0.",
+    "Resolvé y quedate con la solución positiva."
+   ]
+  ],
+  [
+   "Preguntas de teoría sobre sucesiones.",
+   "Una sucesión es una fila infinita de números. Converger es que se acerquen cada vez más a un número fijo.",
+   [
+    "Si crece y tiene techo, converge al techo (supremo).",
+    "Bolzano-Weierstrass: si está acotada, alguna parte de la fila converge.",
+    "En ℝ, Cauchy (los términos se acercan entre sí) es lo mismo que converger.",
+    "Algo que va a 0 por algo acotado va a 0."
+   ]
+  ]
+ ],
+ [
+  [
+   "Te piden un límite que da 0/0, con una fracción de polinomios.",
+   "0/0 es un disfraz: el número existe pero está escondido. Hay que sacarle la máscara factorizando.",
+   [
+    "Factorizá el numerador: tiene a (x − a) como factor.",
+    "Tachá (x − a) arriba y abajo.",
+    "Reemplazá x por a en lo que queda.",
+    "Ese es el límite."
+   ]
+  ],
+  [
+   "Te piden límites con sen(kx) cuando x va a 0.",
+   "El truco estrella: sen(u)/u tiende a 1 cuando u va a 0. Hay que acomodar la fracción para que aparezca.",
+   [
+    "Para sen(kx)/x: multiplicá y dividí por k. Queda k·sen(kx)/(kx), y eso tiende a k.",
+    "Para sen(kx)/sen(mx): da k/m.",
+    "Recordá: sen(algo)/(ese mismo algo) → 1."
+   ]
+  ],
+  [
+   "Un límite con una raíz que da 0/0.",
+   "Multiplicá por el conjugado (la misma expresión con el signo del medio cambiado): eso hace desaparecer la raíz.",
+   [
+    "Multiplicá arriba y abajo por (√(x + k²) + k).",
+    "Arriba queda (x + k²) − k² = x.",
+    "Tachá x arriba y abajo.",
+    "Reemplazá x = 0: da 1/(2k)."
+   ]
+  ],
+  [
+   "Te piden una asíntota vertical u horizontal.",
+   "Una asíntota es una pared invisible a la que la función se acerca muchísimo sin tocarla nunca.",
+   [
+    "Vertical: donde el de abajo se hace 0 (y el de arriba no).",
+    "Horizontal: mirá a qué se acerca cuando x es gigante.",
+    "En (ax + p)/(x − q): vertical en x = q, horizontal en y = a."
+   ]
+  ],
+  [
+   "Te piden un límite lateral de 1/(x − a).",
+   "Si te acercás a a por la derecha, x − a es un número positivo chiquito. Dividir 1 por algo chiquito da algo enorme.",
+   [
+    "Por la derecha (+): x − a es positivo chiquito, así que da +∞.",
+    "Por la izquierda (−): x − a es negativo chiquito, así que da −∞.",
+    "Si los dos lados no coinciden, el límite común no existe."
+   ]
+  ],
+  [
+   "Preguntas sobre límites notables.",
+   "Son límites famosos que conviene saber de memoria, como las tablas de multiplicar.",
+   [
+    "sen x / x → 1 cuando x → 0.",
+    "(1 − cos x)/x² → 1/2 cuando x → 0.",
+    "(1 + 1/x)ˣ → e cuando x → ∞.",
+    "sen x / x → 0 cuando x → ∞ (el seno queda chico y x crece)."
+   ]
+  ]
+ ],
+ [
+  [
+   "Te piden el valor de k para que una función por partes no tenga saltos.",
+   "Continua es poder dibujarla sin levantar el lápiz. Las dos partes tienen que encontrarse en el punto de unión.",
+   [
+    "Calculá la primera fórmula en el punto de unión.",
+    "Calculá la segunda fórmula en ese punto (aparece k).",
+    "Igualá las dos.",
+    "Despejá k."
+   ]
+  ],
+  [
+   "Una función con un agujerito en un punto, y te piden con qué número taparlo.",
+   "La fracción da 0/0 en ese punto, pero cerca de ahí se porta bien. Hay que poner el número al que se acerca.",
+   [
+    "Factorizá: x² − r² = (x − r)(x + r).",
+    "Tachá (x − r).",
+    "Queda x + r; reemplazá x = r.",
+    "El número para tapar el agujero es 2r."
+   ]
+  ],
+  [
+   "Te piden en qué intervalo hay seguro una raíz (teorema de Bolzano).",
+   "Si caminás de un lugar bajo el piso (negativo) a uno arriba del piso (positivo) sin saltar, tenés que cruzar el piso en algún momento.",
+   [
+    "Probá la función en los extremos de cada intervalo.",
+    "Buscá el intervalo donde en un extremo da negativo y en el otro positivo.",
+    "Ahí hay una raíz.",
+    "Esta función siempre crece, así que la raíz es única."
+   ]
+  ],
+  [
+   "Preguntas de teoría sobre funciones continuas.",
+   "Las funciones continuas son caminos sin saltos, y tienen superpoderes en los intervalos cerrados.",
+   [
+    "Weierstrass: en [a, b] alcanza un máximo y un mínimo.",
+    "Valores intermedios: pasa por todos los valores entre f(a) y f(b).",
+    "|x| tiene un pico pero no un salto: es continua."
+   ]
+  ]
+ ],
+ [
+  [
+   "Te piden la derivada de un polinomio en un número.",
+   "La derivada es la velocidad con que crece la función. Para potencias hay una regla: el exponente baja adelante y se le resta 1.",
+   [
+    "Derivá cada término: axⁿ pasa a ser n·a·xⁿ⁻¹.",
+    "Los números solos desaparecen (su derivada es 0).",
+    "Reemplazá x por el número.",
+    "Calculá."
+   ]
+  ],
+  [
+   "Te piden derivar (ax + b)ⁿ con la regla de la cadena.",
+   "Es como una muñeca rusa: derivás la de afuera y después multiplicás por la derivada de la de adentro.",
+   [
+    "Derivada de afuera: n·(ax + b)ⁿ⁻¹.",
+    "Derivada de adentro: a.",
+    "Multiplicá las dos.",
+    "Reemplazá x."
+   ]
+  ],
+  [
+   "Te piden la derivada de una fracción.",
+   "Hay una regla para cocientes: (de abajo × derivada de arriba − de arriba × derivada de abajo) dividido por el de abajo al cuadrado.",
+   [
+    "Identificá arriba (u) y abajo (v).",
+    "Calculá u′ y v′.",
+    "Armá (u′v − uv′)/v².",
+    "Reemplazá el número y simplificá."
+   ]
+  ],
+  [
+   "Te piden la recta tangente a una curva en un punto.",
+   "La tangente es la recta que besa la curva en ese punto, yendo en la misma dirección.",
+   [
+    "Calculá f(x₀): la altura del punto.",
+    "Calculá f′(x₀): la pendiente.",
+    "Usá y = f′(x₀)(x − x₀) + f(x₀).",
+    "Ordená para que quede y = mx + b."
+   ]
+  ],
+  [
+   "Preguntas sobre derivadas que conviene saber de memoria y sobre primitivas.",
+   "Hay derivadas famosas, como las tablas de multiplicar del cálculo. La primitiva va al revés: buscás qué función, al derivarla, da la que tenés.",
+   [
+    "(sen x)′ = cos x y (cos x)′ = −sen x.",
+    "(tg x)′ = 1/cos²x y (arctg x)′ = 1/(1 + x²).",
+    "(√x)′ = 1/(2√x).",
+    "Primitiva: derivá cada opción y fijate cuál te devuelve la función original."
+   ]
+  ]
+ ],
+ [
+  [
+   "Te dan f′ factorizada y te preguntan dónde f sube, dónde baja o dónde tiene un máximo.",
+   "f′ es el velocímetro: si es positiva, la función sube; si es negativa, baja. Donde cambia de subir a bajar hay una cima (máximo).",
+   [
+    "Las raíces de f′ dividen la recta en pedazos.",
+    "Con (x − r)(x − s): es positiva afuera de las raíces y negativa entre ellas.",
+    "Sube afuera, baja entre las raíces.",
+    "Máximo en la raíz más chica (sube y después baja); mínimo en la más grande."
+   ]
+  ],
+  [
+   "Te piden un límite 0/0 usando L'Hôpital.",
+   "Cuando da 0/0, podés derivar arriba y abajo por separado y volver a intentar. Es como hacer zoom.",
+   [
+    "Fijate que dé 0/0.",
+    "Derivá el de arriba y derivá el de abajo (por separado, no como cociente).",
+    "Calculá el nuevo límite.",
+    "Si vuelve a dar 0/0, repetí."
+   ]
+  ],
+  [
+   "Te piden el punto c del teorema del valor medio para x².",
+   "En algún momento del viaje, tu velocidad exacta coincide con tu velocidad promedio.",
+   [
+    "Calculá la pendiente promedio: (f(b) − f(a))/(b − a).",
+    "Para x² eso da a + b.",
+    "La derivada es 2c; igualá 2c = a + b.",
+    "c = (a + b)/2: el punto del medio."
+   ]
+  ],
+  [
+   "Te piden el punto de inflexión: donde la curva cambia de curvatura.",
+   "Es donde la curva cambia de forma de sonrisa a forma de tristeza, o al revés.",
+   [
+    "Calculá f″ (derivá dos veces).",
+    "Igualá f″ = 0.",
+    "Despejá x.",
+    "Fijate que f″ cambie de signo ahí."
+   ]
+  ],
+  [
+   "Te piden el valor máximo o mínimo de f en un intervalo cerrado.",
+   "El más alto o el más bajo puede estar en una cima, en un valle o en los bordes del camino. Hay que revisar a todos los candidatos.",
+   [
+    "Buscá dónde f′ = 0 (dentro del intervalo).",
+    "Calculá f en esos puntos.",
+    "Calculá f en los dos extremos.",
+    "Compará: el mayor es el máximo y el menor es el mínimo."
+   ]
+  ],
+  [
+   "Preguntas de teoría sobre la derivada.",
+   "La derivada te dice mucho de la forma de la función.",
+   [
+    "Rolle: si arrancás y terminás a la misma altura, en algún momento la pendiente fue 0.",
+    "f′ = 0 no siempre es un extremo (x³ en 0 no lo es).",
+    "f″ > 0 es forma de sonrisa (convexa)."
+   ]
+  ]
+ ]
 ]);

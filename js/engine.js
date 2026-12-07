@@ -108,13 +108,17 @@ function nextQ() {
   $('opts').innerHTML = B.q.opts.map((o, j) => `<button class="opt" data-j="${j}"><span class="small">${j + 1}</span> ${o}</button>`).join('');
   $('fb').hidden = true; $('how').hidden = true; $('hintBtn').hidden = !steps();
 }
-// Pasos para resolver el tipo de problema actual (js/metodos), o null si no hay.
+// Explicación fácil del tipo de problema actual (js/metodos): [qué te piden, "Imaginalo así", [pasos]], o null si no hay.
 function steps() { return FQ.how[cur.id]?.[B.i]?.[B.last] || null }
-function stepsHTML() { const s = steps(); return s ? `<ol>${s.map(x => `<li>${x}</li>`).join('')}</ol>` : '' }
+function stepsHTML() {
+  const s = steps(); if (!s) return '';
+  const [que, imag, pasos] = s;
+  return `<p class="kq"><b>Qué te piden.</b> ${que}</p><p class="ki"><b>Imaginalo así.</b> ${imag}</p><p class="kp">Cómo se hace</p><ol>${pasos.map(x => `<li>${x}</li>`).join('')}</ol>`;
+}
 function hint() {
   if (!B || B.done || !steps()) return;
   B.hint = true; $('hintBtn').hidden = true;
-  const h = $('how'); h.innerHTML = `<p class="howt">Cómo se resuelve</p>${stepsHTML()}<p class="small">Con pista el acierto no cuenta para la racha ni da golpe crítico.</p>`; h.hidden = false;
+  const h = $('how'); h.innerHTML = `<p class="howt">Explicado fácil</p>${stepsHTML()}<p class="small">Con la ayuda el acierto no cuenta para la racha ni da golpe crítico.</p>`; h.hidden = false;
 }
 function answer(j) {
   if (B.done) return; B.done = true; B.tot++;
@@ -129,7 +133,7 @@ function answer(j) {
   } else { B.streak = 0; B.hearts--; msg = `<p><b>Fallaste.</b> La respuesta era <b>${B.q.ok}</b>. Perdés una vida.</p>` }
   drawBars(); save();
   const fb = $('fb'); fb.className = 'fb' + (good ? '' : ' bad'); $('hintBtn').hidden = true; $('how').hidden = true;
-  const how = steps() ? `<details class="steps"${good ? '' : ' open'}><summary>Cómo resolverlo, paso a paso</summary>${stepsHTML()}</details>` : '';
+  const how = steps() ? `<details class="steps"${good ? '' : ' open'}><summary>Explicámelo fácil</summary>${stepsHTML()}</details>` : '';
   fb.innerHTML = `${msg}<p>${B.q.exp}</p>${how}<button class="go" id="cont">Seguir</button>`; fb.hidden = false; $('cont').focus({ preventScroll: true });
 }
 function cont() { if (B.hearts <= 0) return result(false); if (B.hp === 0) { B.ei++; if (B.ei > 2) return result(true); setEnemy() } nextQ() }
