@@ -1,9 +1,17 @@
 // Service worker de Física Quest UNC: la app funciona sin conexión.
 // Al cambiar cualquier archivo de la app, subí VERSION para que los usuarios reciban la actualización.
-const VERSION = 'fq-v4';
+const VERSION = 'fq-v6';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
-  './js/helpers.js', './js/engine.js', './js/pwa.js',
+  './js/helpers.js', './js/sprites.js', './assets/sprites/mago.webp',
+  './assets/sprites/troll.webp',
+  './assets/sprites/gargola.webp',
+  './assets/sprites/diablillo.webp',
+  './assets/sprites/demonio.webp',
+  './assets/sprites/troll-jefe.webp',
+  './assets/sprites/gargola-jefe.webp',
+  './assets/sprites/diablillo-jefe.webp',
+  './assets/sprites/demonio-jefe.webp', './js/engine.js', './js/pwa.js',
   './js/materias/01-nivelacion.js', './js/materias/02-algebra-1.js', './js/materias/03-analisis-1.js',
   './js/materias/04-intro-fisica.js', './js/materias/05-algebra-2.js', './js/materias/06-analisis-2.js',
   './js/materias/07-fisica-general-1.js',
