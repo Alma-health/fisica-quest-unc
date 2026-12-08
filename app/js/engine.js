@@ -100,9 +100,24 @@ function nextQ() {
   const gs = cur.G[B.i]; let k;
   do { k = Math.floor(Math.random() * gs.length) } while (gs.length > 1 && k === B.last);
   B.last = k; B.q = gs[k](); B.done = false; B.hint = false;
-  $('qcard').innerHTML = B.q.q;
+  $('qcard').innerHTML = B.q.q; $('qcard').classList.remove('anat');
   $('opts').innerHTML = B.q.opts.map((o, j) => `<button class="opt" data-j="${j}"><span class="small">${j + 1}</span> ${o}</button>`).join('');
-  $('fb').hidden = true; $('how').hidden = true; $('hintBtn').hidden = !steps();
+  $('fb').hidden = true; $('how').hidden = true; $('anat').hidden = true; $('hintBtn').hidden = !steps(); $('anatBtn').hidden = !B.q.an;
+}
+// Anatomía del problema (js/materias, 5.º argumento de Q): datos, qué te piden, tipo, trampa y pasos con los números de esta pregunta.
+// Antes de responder, la resolución queda plegada: abrirla cuenta como ayuda. Después de responder se muestra entera.
+function anatHTML(an, after) {
+  const row = (cls, t, body) => `<div class="an-row ${cls}"><b>${t}</b><div>${body}</div></div>`;
+  const pasos = `<ol>${an.p.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  return (an.d.length ? row('an-d', 'Datos', an.d.length > 1 ? `<ul>${an.d.map(x => `<li>${x}</li>`).join('')}</ul>` : an.d[0]) : '')
+    + row('an-u', 'Te piden', an.u) + row('an-o', 'Tipo', an.o) + row('an-t', 'Ojo con', an.t)
+    + (after ? `<p class="kp">Resolución paso a paso</p>${pasos}`
+      : `<details class="steps an-p"><summary>Ver la resolución paso a paso</summary>${pasos}</details><p class="small">Si abrís la resolución, el acierto no cuenta para la racha ni da golpe crítico.</p>`);
+}
+function anatomy() {
+  if (!B || B.done || !B.q.an) return;
+  $('anatBtn').hidden = true; $('qcard').classList.add('anat');
+  const a = $('anat'); a.innerHTML = `<p class="howt">Anatomía del problema</p>${anatHTML(B.q.an, false)}`; a.hidden = false;
 }
 // Explicación fácil del tipo de problema actual (js/metodos): [qué te piden, "Imaginalo así", [pasos]], o null si no hay.
 function steps() { return FQ.how[cur.id]?.[B.i]?.[B.last] || null }
@@ -128,9 +143,11 @@ function answer(j) {
     if (B.hp === 0) msg += `<p><b>Derrotaste a ${cur.REG[B.i].e[B.ei]}.</b></p>`;
   } else { B.streak = 0; B.hearts--; msg = `<p><b>Fallaste.</b> La respuesta era <b>${B.q.ok}</b>. Perdés una vida.</p>` }
   drawBars(); save();
-  const fb = $('fb'); fb.className = 'fb' + (good ? '' : ' bad'); $('hintBtn').hidden = true; $('how').hidden = true;
-  const how = steps() ? `<details class="steps"${good ? '' : ' open'}><summary>Explicámelo fácil</summary>${stepsHTML()}</details>` : '';
-  fb.innerHTML = `${msg}<p>${B.q.exp}</p>${how}<button class="go" id="cont">Seguir</button>`; fb.hidden = false; $('cont').focus({ preventScroll: true });
+  const fb = $('fb'); fb.className = 'fb' + (good ? '' : ' bad'); $('hintBtn').hidden = true; $('how').hidden = true; $('anatBtn').hidden = true; $('anat').hidden = true;
+  const an = B.q.an; if (an) $('qcard').classList.add('anat');
+  const anat = an ? `<details class="steps anat"${good ? '' : ' open'}><summary>Anatomía del problema</summary>${anatHTML(an, true)}</details>` : '';
+  const how = steps() ? `<details class="steps"${good || an ? '' : ' open'}><summary>Explicámelo fácil</summary>${stepsHTML()}</details>` : '';
+  fb.innerHTML = `${msg}<p>${B.q.exp}</p>${anat}${how}<button class="go" id="cont">Seguir</button>`; fb.hidden = false; $('cont').focus({ preventScroll: true });
 }
 function cont() { if (B.hearts <= 0) return result(false); if (B.hp === 0) { B.ei++; if (B.ei > 2) return result(true); setEnemy() } nextQ() }
 function result(win) {
@@ -162,6 +179,9 @@ $('fb').addEventListener('click', e => { if (e.target.id === 'cont') cont() });
 $('back').addEventListener('click', toMap);
 $('scrollBtn').addEventListener('click', scroll);
 $('hintBtn').addEventListener('click', hint);
+$('anatBtn').addEventListener('click', anatomy);
+// "toggle" no burbujea: se escucha en captura. Abrir la resolución antes de responder cuenta como ayuda.
+$('anat').addEventListener('toggle', e => { if (e.target.open && B && !B.done) B.hint = true }, true);
 $('reset').addEventListener('click', () => showOv('<h2>¿Borrar progreso?</h2><p>Se pierden tu XP y las regiones superadas de todas las materias.</p><div class="row"><button class="go" data-a="reset-yes">Sí, borrar</button><button class="ghost" data-a="cancel">Cancelar</button></div>'));
 $('box').addEventListener('click', e => {
   const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
@@ -180,6 +200,7 @@ document.addEventListener('keydown', e => {
   if (!B.done && e.key >= '1' && e.key <= '4') answer(+e.key - 1);
   else if (B.done && e.key === 'Enter' && document.activeElement.id !== 'cont') cont();
   else if (!B.done && (e.key === 'p' || e.key === 'P')) hint();
+  else if (!B.done && (e.key === 'a' || e.key === 'A')) anatomy();
 });
 
 // Solo para pruebas automáticas en el navegador: la respuesta correcta de la pregunta actual.

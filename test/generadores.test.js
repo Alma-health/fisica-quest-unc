@@ -25,9 +25,25 @@ function loadSubject(file) {
 const BAD = /\b(NaN|undefined|null|Infinity)\b/;
 const DOT_DECIMAL = /\d\.\d/;
 
-function check(r) {
+// Anatomía del problema (obligatoria en las materias con anatomia: true):
+// {d: [datos], u: qué te piden, o: tipo, t: trampa, p: [pasos]}, sin textos vacíos.
+function checkAnat(an) {
+  if (!an || typeof an !== 'object') return ['falta la anatomía (5.º argumento de Q)'];
+  const errs = [], txt = x => typeof x === 'string' && x.trim();
+  if (!Array.isArray(an.d) || !an.d.every(txt)) errs.push('anatomía: d tiene que ser una lista de textos');
+  for (const k of ['u', 'o', 't']) if (!txt(an[k])) errs.push(`anatomía: ${k} vacío`);
+  if (!Array.isArray(an.p) || !an.p.length || !an.p.every(txt)) errs.push('anatomía: p tiene que tener al menos un paso');
+  for (const s of [...(an.d || []), an.u, an.o, an.t, ...(an.p || [])].map(String)) {
+    if (BAD.test(s)) errs.push('anatomía: valor inválido en: ' + s.slice(0, 120));
+    if (DOT_DECIMAL.test(s)) errs.push('anatomía: decimal con punto en: ' + s.slice(0, 120));
+  }
+  return errs;
+}
+
+function check(r, anat) {
   const errs = [];
   if (!r || typeof r !== 'object') return ['no devolvió un objeto'];
+  if (anat || r.an) errs.push(...checkAnat(r.an));
   for (const k of ['q', 'ok', 'exp']) if (typeof r[k] !== 'string' || !r[k]) errs.push(`${k} vacío o no es texto`);
   if (!Array.isArray(r.opts) || r.opts.length !== 4) errs.push(`opts tiene ${r.opts && r.opts.length} elementos`);
   else {
@@ -65,7 +81,7 @@ if (!isMainThread) {
     const seen = new Set();
     for (let k = 0; k < workerData.n; k++) {
       let errs;
-      try { errs = check(gen()); } catch (e) { errs = ['excepción: ' + e.message]; }
+      try { errs = check(gen(), s.anatomia); } catch (e) { errs = ['excepción: ' + e.message]; }
       calls++;
       for (const e of errs) {
         const key = `región ${ri + 1}, generador ${gi + 1}: ${e}`;
