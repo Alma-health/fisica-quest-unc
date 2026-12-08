@@ -59,10 +59,18 @@ const dot=(u,v)=>u.reduce((s,x,i)=>s+x*v[i],0);
 const cross2=(u,v)=>u[0]*v[1]-u[1]*v[0];
 const uni=(nzc)=>{const b=nz(-3,3);let c;do{c=R(-3,3)}while(nzc&&(c===0||c===b));return [[1,b],[c,1+b*c]]}; // matriz 2×2 de det 1
 
+// --- anatomía del problema ---
+// dato(x) y pide(x) marcan partes del enunciado: se ven normales y se pintan al abrir la anatomía.
+const dato=s=>`<span class="ad">${s}</span>`;
+const pide=s=>`<span class="au">${s}</span>`;
+const par=x=>x<0?`(${M(x)})`:M(x);                 // negativo entre paréntesis: 3·(−2)
+const suma=a=>a.map((x,i)=>i?(x<0?' − '+(-x):' + '+x):M(x)).join(''); // [5,−3,2] → "5 − 3 + 2"
+
 // --- armado de preguntas ---
-// Q(pregunta, correcta, incorrectas, explicación) → {q, ok, opts (4, mezcladas), exp}
-function Q(q,ok,wr,exp){ok=M(ok);const o=[ok];for(const w of wr){const s=M(w);if(!o.includes(s)&&o.length<4)o.push(s)}
+// Q(pregunta, correcta, incorrectas, explicación, anatomía) → {q, ok, opts (4, mezcladas), exp, an}
+// anatomía (opcional): {d: [datos], u: qué te piden, o: tipo de problema, t: la trampa, p: [pasos con los números]}
+function Q(q,ok,wr,exp,an){ok=M(ok);const o=[ok];for(const w of wr){const s=M(w);if(!o.includes(s)&&o.length<4)o.push(s)}
   if(/^−?\d+$/.test(ok)){const v=+ok.replace('−','-');let d=1;while(o.length<4){for(const x of[v+d,v-d]){const s=M(x);if(o.length<4&&!o.includes(s))o.push(s)}d++}}
-  return{q,ok,opts:sh(o),exp}}
+  return{q,ok,opts:sh(o),exp,an}}
 // CQ(lista) → generador que elige una pregunta conceptual fija al azar
-const CQ=list=>()=>{const it=P(list);return Q(it.q,it.ok,it.wr,it.exp)};
+const CQ=list=>()=>{const it=P(list);return Q(it.q,it.ok,it.wr,it.exp,it.an)};

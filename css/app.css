@@ -141,6 +141,23 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .steps summary::-webkit-details-marker{display:none}
 .steps summary:after{content:"+";margin-left:auto;font:400 20px var(--sans);color:var(--accent);transition:transform .3s var(--ease)}
 .steps[open] summary:after{transform:rotate(45deg)}
+/* anatomía del problema: datos en celeste, lo que te piden en naranja */
+.hints{display:flex;flex-direction:column;align-items:flex-start}
+.hints .hint{text-align:left}
+.hints .hint+.hint{margin-top:0}
+.qcard .ad,.qcard .au{border-radius:5px;padding:0 2px;transition:background-color .35s var(--ease),box-shadow .35s var(--ease)}
+.qcard.anat .ad{background:rgba(111,211,255,.13);box-shadow:inset 0 -2px 0 rgba(111,211,255,.8)}
+.qcard.anat .au{background:rgba(217,120,58,.15);box-shadow:inset 0 -2px 0 var(--accent)}
+.an-row{display:grid;grid-template-columns:104px minmax(0,1fr);gap:2px 14px;padding:10px 0;border-top:1px solid var(--line);line-height:1.55}
+.an-row:first-of-type{border-top:0}
+.an-row>b{font:500 11px/2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.an-row ul{margin:0;padding-left:18px}
+.an-d>b{color:#6fd3ff}
+.an-u>b{color:var(--accent)}
+.an-t>b{color:var(--bad)}
+.how.anat .an-p{margin:6px 0 0}
+.fb .anat .an-row:first-of-type{margin-top:6px}
+@media (max-width:600px){.an-row{grid-template-columns:1fr}.hint .small{display:none}}
 .fb{margin-top:14px;background:rgba(159,203,168,.07);border:1px solid rgba(159,203,168,.25);border-radius:22px;padding:18px 20px;color:var(--c2);animation:in .5s var(--ease) both}
 .fb.bad{background:rgba(217,90,58,.08);border-color:rgba(217,90,58,.28)}
 .fb p{margin:0 0 10px}
