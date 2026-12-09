@@ -152,11 +152,18 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .an-row:first-of-type{border-top:0}
 .an-row>b{font:500 11px/2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .an-row ul{margin:0;padding-left:18px}
+.how .an-row ul li,.steps .an-row ul li{padding:0 0 6px;counter-increment:none}
+.how .an-row ul li:before,.steps .an-row ul li:before{content:none}
 .an-d>b{color:#6fd3ff}
 .an-u>b{color:var(--accent)}
 .an-t>b{color:var(--bad)}
 .how.anat .an-p{margin:6px 0 0}
 .fb .anat .an-row:first-of-type{margin-top:6px}
+.ruf{border-collapse:collapse;margin:10px 0;font:400 17px var(--serif);color:var(--ink)}
+.ruf td{min-width:2.6em;padding:4px 8px;text-align:right}
+.ruf td:first-child{border-right:1px solid var(--line2);color:var(--accent)}
+.ruf tr:nth-child(2) td{border-bottom:1px solid var(--line2)}
+.ruf .ruf-r td:last-child{color:var(--accent);font-weight:500}
 @media (max-width:600px){.an-row{grid-template-columns:1fr}.hint .small{display:none}}
 .fb{margin-top:14px;background:rgba(159,203,168,.07);border:1px solid rgba(159,203,168,.25);border-radius:22px;padding:18px 20px;color:var(--c2);animation:in .5s var(--ease) both}
 .fb.bad{background:rgba(217,90,58,.08);border-color:rgba(217,90,58,.28)}
