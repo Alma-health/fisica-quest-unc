@@ -47,11 +47,22 @@
   <div class="foot"><span class="small">Las preguntas se generan al azar: cada partida es distinta.</span></div></div>
 </section>
 
+<!-- Lección de una región: se muestra antes de la batalla -->
+<section id="lesson" hidden>
+  <div class="bar">
+    <button class="pill" id="lback">← Mapa</button>
+    <h2 id="lname"></h2>
+    <button class="go" id="lgo1">A los ejercicios</button>
+  </div>
+  <div class="lesson" id="lbody"></div>
+  <div class="lesson lfoot"><button class="go" id="lgo">¡Entendido! A los ejercicios</button></div>
+</section>
+
 <section id="battle" hidden>
   <div class="bar">
     <button class="pill" id="back">← Mapa</button>
     <h2 id="rname"></h2>
-    <button class="pill" id="scrollBtn">Pergamino</button>
+    <button class="pill" id="scrollBtn">Lección</button>
     <span class="hearts" id="hearts" aria-label="vidas"></span>
   </div>
   <div class="field">
@@ -95,6 +106,13 @@
 <script src="js/metodos/05-algebra-2.js"></script>
 <script src="js/metodos/06-analisis-2.js"></script>
 <script src="js/metodos/07-fisica-general-1.js"></script>
+<script src="js/lecciones/01-nivelacion.js"></script>
+<script src="js/lecciones/02-algebra-1.js"></script>
+<script src="js/lecciones/03-analisis-1.js"></script>
+<script src="js/lecciones/04-intro-fisica.js"></script>
+<script src="js/lecciones/05-algebra-2.js"></script>
+<script src="js/lecciones/06-analisis-2.js"></script>
+<script src="js/lecciones/07-fisica-general-1.js"></script>
 <script src="js/sprites.js"></script>
   <script src="js/engine.js"></script>
 <script src="js/pwa.js"></script>

@@ -208,3 +208,21 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .how .kq b,.how .ki b,.steps .kq b,.steps .ki b{color:var(--ink);font-weight:500}
 .how .ki,.steps .ki{font-style:italic;font-family:var(--serif);font-size:17px}
 .how .kp,.steps .kp{margin:14px 0 0;font:500 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+
+/* Lección antes de cada región */
+.lesson{max-width:780px;margin:0 auto;padding:18px max(22px,4vw) 0}
+.lfoot{display:flex;justify-content:center;padding:8px max(22px,4vw) 48px}
+.leye{margin:6px 0 4px;font:500 11px var(--sans);color:var(--accent);letter-spacing:.16em;text-transform:uppercase}
+.lsec{margin:18px 0 0;background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:18px 22px;color:var(--c2);line-height:1.6;animation:in .5s var(--ease) both}
+.lsec h3{font-size:22px;color:var(--ink);margin:0 0 8px}
+.lsec p{margin:6px 0 0}
+.lsec .ki{font-style:italic;font-family:var(--serif);font-size:17px;margin-top:10px}
+.lsec .ki b{color:var(--ink);font-weight:500}
+.lkeys{margin:4px 0 0;padding-left:20px}
+.lkeys li{padding:4px 0}
+.lkeys b{color:var(--ink);font-weight:500}
+.lex{margin:12px 0 0}
+.lex summary{font:400 17px/1.4 var(--sans);font-style:normal;gap:12px}
+.lnum{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(217,120,58,.15);color:var(--accent);display:grid;place-items:center;font:500 12px var(--sans)}
+#lesson .bar h2{flex:1}
+@media (max-width:600px){#lgo1{display:none}.lsec{padding:16px}}

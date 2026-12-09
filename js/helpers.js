@@ -4,8 +4,9 @@
 // Son declaraciones globales a propósito: los archivos de js/materias los usan por nombre.
 
 // Registro de materias: cada archivo de js/materias llama a FQ.subject({...}),
-// y cada archivo de js/metodos llama a FQ.metodos(id, pasos) con los pasos para resolver cada generador.
-var FQ = globalThis.FQ || (globalThis.FQ = { subjects: [], how: {}, subject(m) { this.subjects.push(m) }, metodos(id, how) { this.how[id] = how } });
+// cada archivo de js/metodos llama a FQ.metodos(id, pasos) con los pasos para resolver cada generador,
+// y cada archivo de js/lecciones llama a FQ.lecciones(id, lec) con la lección de cada región: [qué estamos viendo, analogía, [lo que tenés que saber]].
+var FQ = globalThis.FQ || (globalThis.FQ = { subjects: [], how: {}, lec: {}, subject(m) { this.subjects.push(m) }, metodos(id, how) { this.how[id] = how }, lecciones(id, l) { this.lec[id] = l } });
 
 // --- azar ---
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
