@@ -50,7 +50,7 @@ function migrate() {
 const $ = id => document.getElementById(id);
 let cur = null, B = null;
 
-function show(view) { for (const v of ['home', 'map', 'battle']) $(v).hidden = v !== view; $('ov').hidden = true; window.scrollTo(0, 0) }
+function show(view) { for (const v of ['home', 'map', 'lesson', 'battle']) $(v).hidden = v !== view; $('ov').hidden = true; window.scrollTo(0, 0) }
 
 function heroHTML(extra) {
   const lv = Math.floor(st.xp / XPL) + 1, ttl = TITLES[Math.min(lv - 1, TITLES.length - 1)];
@@ -86,6 +86,28 @@ function renderMap() {
     return `<button class="node" data-i="${i}" ${open ? '' : 'disabled'}><span class="badge" style="--c:${r.c}">${r.g}</span><span><h3>${i + 1} · ${r.n}</h3><div class="t">${r.t}</div></span><span class="st">${open ? spr(r, true) : ''}${done ? `<span class="stars">${starStr(stars(p.best[i] || 1))}</span>` : open ? 'Jugar' : 'Bloqueada'}</span></button>`;
   }).join('');
 }
+
+// ---------- lección (antes de cada región) ----------
+// L = FQ.lec[materia][región] = [qué estamos viendo, analogía, [lo que tenés que saber]]; los ejercicios salen de FQ.how.
+let LI = 0, LB = false; // región de la lección y si se abrió desde una batalla en curso
+function lessonHTML(s, i) {
+  const r = s.REG[i], L = FQ.lec[s.id]?.[i], H = FQ.how[s.id]?.[i] || [];
+  const sec = (t, h) => `<section class="lsec"><h3>${t}</h3>${h}</section>`;
+  return `<p class="leye">Antes de pelear, leé esto</p>`
+    + (L ? sec('¿Qué estamos viendo?', `<p>${L[0]}</p><p class="ki"><b>Imaginalo así:</b> ${L[1]}</p>`)
+      + sec('Lo que tenés que saber', `<ul class="lkeys">${L[2].map(x => `<li>${x}</li>`).join('')}</ul>`) : '')
+    + (H.length ? sec('Cómo se resuelve cada ejercicio', `<p class="small">En esta región te van a tocar ${H.length} tipos de ejercicio. Tocá cada uno para abrirlo o cerrarlo.</p>`
+      + H.map((h, k) => `<details class="steps lex" open><summary><span class="lnum">${k + 1}</span><span>${h[0]}</span></summary><p class="ki"><b>Imaginalo así:</b> ${h[1]}</p><ol>${h[2].map(p => `<li>${p}</li>`).join('')}</ol></details>`).join('')) : '')
+    + sec('Resumen para llevarte', `<p>${r.th}</p>`);
+}
+function openLesson(i, fromBattle) {
+  LI = i; LB = !!fromBattle; show('lesson');
+  $('lname').innerHTML = `<small>Lección · ${cur.short}</small>${i + 1} · ${cur.REG[i].n}`;
+  $('lbody').innerHTML = lessonHTML(cur, i);
+  $('lback').textContent = LB ? '← Volver a la batalla' : '← Mapa';
+  for (const b of [$('lgo'), $('lgo1')]) b.textContent = LB ? 'Volver a la batalla' : b.id === 'lgo' ? '¡Entendido! A los ejercicios' : 'A los ejercicios';
+}
+function lessonGo() { if (LB) show('battle'); else openRegion(LI) }
 
 // ---------- batalla ----------
 function openRegion(i) {
@@ -161,11 +183,10 @@ function result(win) {
     h = `<h2>¡Región superada!</h2><div class="esvg" style="margin:0 auto">${spr(r, true)}</div><p>Venciste a <b>${r.e[2]}</b> con ${B.hearts} vidas: <span class="stars">${starStr(n)}</span></p><p>${B.ok} de ${B.tot} respuestas correctas · +${st.xp - B.xp0} XP (incluye 50 de bonus).</p>`
       + (now && !wasDone ? `<p class="unlock"><b>¡Completaste ${s.name}!</b>${news.length ? ` Se desbloquea${news.length > 1 ? 'n' : ''} ${news.map(x => `<b>${x.name}</b>`).join(' y ')}.` : ''}</p>` : '')
       + `<div class="row">${i < s.REG.length - 1 ? '<button class="go" data-a="next">Siguiente región</button>' : '<button class="go" data-a="home">Mapa del año</button>'}<button class="ghost" data-a="map">Volver a ${s.short}</button></div>`;
-  } else h = `<h2>Te quedaste sin vidas</h2><p>${r.e[B.ei]} sigue en pie. Llegaste con ${B.ok} de ${B.tot} correctas. Leé el pergamino y volvé a intentar.</p><div class="row"><button class="go" data-a="retry">Reintentar</button><button class="ghost" data-a="scroll">Pergamino</button><button class="ghost" data-a="map">Volver al mapa</button></div>`;
+  } else h = `<h2>Te quedaste sin vidas</h2><p>${r.e[B.ei]} sigue en pie. Llegaste con ${B.ok} de ${B.tot} correctas. Leé la lección y volvé a intentar.</p><div class="row"><button class="go" data-a="retry">Reintentar</button><button class="ghost" data-a="scroll">Ver la lección</button><button class="ghost" data-a="map">Volver al mapa</button></div>`;
   showOv(h);
 }
 function showOv(h) { $('box').innerHTML = h; $('ov').hidden = false; const f = $('box').querySelector('button'); if (f) f.focus() }
-function scroll() { const r = cur.REG[B ? B.i : 0]; showOv(`<h2>Pergamino</h2><h3 style="font-size:20px;margin-bottom:10px">${r.n}</h3><p>${r.th}</p><div class="row"><button class="go" data-a="close">Volver a la batalla</button></div>`) }
 function toMap() { B = null; renderMap(); show('map') }
 function toHome() { B = null; cur = null; renderHome(); show('home') }
 
@@ -173,11 +194,14 @@ function toHome() { B = null; cur = null; renderHome(); show('home') }
 $('terms').addEventListener('click', e => { const w = e.target.closest('.world'); if (w && !w.disabled) openSubject(w.dataset.s) });
 $('freeBtn').addEventListener('click', () => { st.free = !st.free; save(); renderHome() });
 $('toHome').addEventListener('click', toHome);
-$('road').addEventListener('click', e => { const n = e.target.closest('.node'); if (n && !n.disabled) openRegion(+n.dataset.i) });
+$('road').addEventListener('click', e => { const n = e.target.closest('.node'); if (n && !n.disabled) openLesson(+n.dataset.i) });
 $('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) answer(+b.dataset.j) });
 $('fb').addEventListener('click', e => { if (e.target.id === 'cont') cont() });
 $('back').addEventListener('click', toMap);
-$('scrollBtn').addEventListener('click', scroll);
+$('scrollBtn').addEventListener('click', () => openLesson(B.i, true));
+$('lback').addEventListener('click', () => LB ? show('battle') : toMap());
+$('lgo').addEventListener('click', lessonGo);
+$('lgo1').addEventListener('click', lessonGo);
 $('hintBtn').addEventListener('click', hint);
 $('anatBtn').addEventListener('click', anatomy);
 // "toggle" no burbujea: se escucha en captura. Abrir la resolución antes de responder cuenta como ayuda.
@@ -187,9 +211,9 @@ $('box').addEventListener('click', e => {
   const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
   if (a === 'map') toMap();
   else if (a === 'home') toHome();
-  else if (a === 'next') openRegion(B.i + 1);
+  else if (a === 'next') openLesson(B.i + 1);
   else if (a === 'retry') openRegion(B.i);
-  else if (a === 'scroll') scroll();
+  else if (a === 'scroll') openLesson(B.i);
   else if (a === 'close') { $('ov').hidden = true; if (B && B.hearts <= 0) result(false) }
   else if (a === 'cancel') $('ov').hidden = true;
   else if (a === 'reset-yes') { const imp = st.imp; st = fresh(); st.imp = imp; save(); toHome() }

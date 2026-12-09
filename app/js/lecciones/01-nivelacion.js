@@ -1,0 +1,61 @@
+// Lecciones de Nivelación: una por región, se muestran antes de los ejercicios.
+// [qué estamos viendo, "Imaginalo así", [lo que tenés que saber]]
+FQ.lecciones('nivelacion', [
+ // 1 Números y operaciones
+ ['Vamos a repasar cómo se hacen las cuentas con los números de siempre: fracciones, potencias y raíces. Son las herramientas que vas a usar en todo el resto del juego, así que conviene tenerlas bien firmes.',
+  'Los números son como piezas de Lego: hay piezas enteras (1, 2, 3), pedazos (fracciones como ½) y piezas especiales (como √2). Las reglas te dicen cómo encastrarlas sin que se rompa nada.',
+  ['<b>Fracción:</b> arriba va cuántos pedazos tenés, abajo en cuántos pedazos se cortó el entero. ¾ es "3 pedazos de una pizza cortada en 4".',
+   '<b>Sumar fracciones:</b> primero las llevás al mismo denominador (el número de abajo). ½ + ⅓ = 3/6 + 2/6 = 5/6.',
+   '<b>Potencias:</b> 2³ quiere decir 2·2·2 = 8. Si multiplicás potencias con la misma base, sumás los exponentes: 2² · 2³ = 2⁵. Si dividís, los restás.',
+   '<b>Raíces:</b> √9 = 3 porque 3·3 = 9. Para achicar una raíz, buscás un cuadrado adentro: √12 = √(4·3) = 2√3.',
+   '<b>Orden de las cuentas:</b> primero paréntesis, después potencias y raíces, después multiplicar y dividir, y al final sumar y restar.']],
+ // 2 Polinomios
+ ['Un polinomio es una "cuenta con x": una suma de pedacitos donde x aparece elevada a distintos números, como 3x² + 2x − 5. Acá vas a aprender a sumarlos, restarlos, multiplicarlos, dividirlos y a desarmarlos en paréntesis.',
+  'Pensá que x es una caja cerrada con un número adentro que todavía no sabés. 3x² es "3 cajas al cuadrado". Solo podés juntar cosas del mismo tipo: 2 manzanas + 3 manzanas son 5 manzanas, pero 2 manzanas + 3 peras no se juntan.',
+  ['<b>Las partes:</b> en 3x² + 2x − 5, el 3 acompaña a x², el 2 acompaña a x y el −5 es el número solo. Esos números se llaman coeficientes.',
+   '<b>Grado:</b> es el exponente más alto de x. 3x² + 2x − 5 tiene grado 2.',
+   '<b>Sumar y restar:</b> juntás los términos del mismo tipo. (3x² + 2x) + (x² − 5x) = 4x² − 3x. Al restar, cambiá el signo de todo lo que está en el segundo paréntesis.',
+   '<b>Multiplicar:</b> multiplicás cada término del primero por cada término del segundo, y al multiplicar x por x los exponentes se suman: x·x² = x³. Por eso los grados se suman.',
+   '<b>Dividir por (x − a):</b> se hace rápido con la regla de Ruffini. Y el teorema del resto dice que el resto es lo que da el polinomio cuando ponés x = a.',
+   '<b>Factorizar x² + bx + c:</b> buscás dos números que sumen b y multipliquen c. x² + 5x + 6 = (x + 2)(x + 3), porque 2 + 3 = 5 y 2·3 = 6.']],
+ // 3 Ecuaciones y sistemas
+ ['Una ecuación es una pregunta: "¿qué número hace que esto sea verdad?". Vamos a resolver ecuaciones con una incógnita (x) y sistemas con dos (x e y), que son dos ecuaciones que se tienen que cumplir a la vez.',
+  'Una ecuación es una balanza en equilibrio. Lo que le hagas a un platillo se lo tenés que hacer al otro: si sacás 3 de un lado, sacás 3 del otro, y la balanza sigue derecha.',
+  ['<b>Despejar:</b> dejás la x sola de un lado haciendo la operación contraria. Si suma, pasa restando; si multiplica, pasa dividiendo. 2x + 3 = 11 → 2x = 8 → x = 4.',
+   '<b>Verificar:</b> siempre podés reemplazar tu respuesta en la ecuación y ver si da. 2·4 + 3 = 11. ✓',
+   '<b>Sistemas 2×2:</b> despejás una letra de una ecuación y la reemplazás en la otra (sustitución), o sumás las ecuaciones para que una letra desaparezca (eliminación).',
+   '<b>Cuántas soluciones:</b> cada ecuación es una recta. Si se cruzan, hay una solución; si son la misma recta, infinitas; si son paralelas, ninguna.',
+   '<b>Problemas con palabras:</b> primero traducís el texto a ecuaciones ("cada gallina tiene 2 patas" → 2g) y después resolvés.']],
+ // 4 Cuadráticas y fraccionarias
+ ['Ahora la x aparece al cuadrado: ax² + bx + c = 0. Estas ecuaciones pueden tener dos, una o ninguna solución, y hay una fórmula que las resuelve siempre. También vemos ecuaciones con x abajo de una fracción.',
+  'El gráfico de una cuadrática es una parábola, como el camino de una pelota que tirás para arriba. Las soluciones son los lugares donde la pelota toca el piso: puede tocarlo en dos puntos, rozarlo en uno o no tocarlo nunca.',
+  ['<b>Fórmula resolvente:</b> x = (−b ± √(b² − 4ac)) / (2a). El ± te da las dos soluciones.',
+   '<b>Discriminante:</b> Δ = b² − 4ac. Si Δ > 0 hay dos soluciones, si Δ = 0 hay una, si Δ < 0 no hay soluciones reales.',
+   '<b>Atajo de suma y producto:</b> las dos soluciones suman −b/a y multiplican c/a. No hace falta calcularlas.',
+   '<b>Fraccionarias:</b> multiplicás todo por lo de abajo para sacar la fracción, pero ojo: x no puede ser un valor que haga 0 el denominador.',
+   '<b>Bicuadradas (x⁴ y x²):</b> llamás u = x², resolvés la cuadrática en u y después sacás raíz.']],
+ // 5 Lógica y conjuntos
+ ['La lógica estudia frases que son verdaderas (V) o falsas (F) y cómo se combinan con "y", "o", "no" y "si… entonces". Los conjuntos son colecciones de cosas, y vamos a unirlas, cruzarlas y restarlas.',
+  'Un conjunto es una bolsa de figuritas. La unión es juntar dos bolsas en una; la intersección son las figuritas repetidas que están en las dos bolsas; la diferencia es lo que tenés en una bolsa y no en la otra.',
+  ['<b>"y" (∧):</b> es verdadera solo si las dos partes son verdaderas.',
+   '<b>"o" (∨):</b> es verdadera si al menos una de las partes es verdadera.',
+   '<b>"no" (¬):</b> da vuelta el valor: lo verdadero pasa a falso y al revés.',
+   '<b>"si p entonces q" (→):</b> solo es falsa cuando p es verdadera y q es falsa. Es como una promesa: solo se rompe si se cumple la condición y no cumplís.',
+   '<b>Conjuntos:</b> A ∪ B (unión), A ∩ B (intersección), A − B (diferencia) y el complemento, que es todo lo que no está en A.']],
+ // 6 Funciones, rectas y parábolas
+ ['Una función es una máquina: le das un número x y te devuelve otro, f(x). Vamos a trabajar con las funciones más importantes: rectas, parábolas y funciones partidas, y a leer sus gráficos.',
+  'Pensá en una máquina de jugos: metés una fruta (x) y sale un jugo (f(x)). Cada fruta da un solo jugo. El dominio son las frutas que la máquina acepta sin trabarse.',
+  ['<b>Recta:</b> y = mx + b. La pendiente m dice cuánto sube y por cada paso a la derecha; b es donde corta al eje y.',
+   '<b>Pendiente entre dos puntos:</b> m = (y₂ − y₁)/(x₂ − x₁). Rectas paralelas tienen la misma pendiente; perpendiculares, pendientes que multiplicadas dan −1.',
+   '<b>Parábola:</b> y = ax² + bx + c. Su vértice está en x = −b/(2a). Si a > 0 abre para arriba; si a < 0, para abajo.',
+   '<b>Dominio:</b> los x permitidos. No se puede dividir por 0 ni sacar raíz cuadrada de un negativo.',
+   '<b>Mover gráficos:</b> f(x) + k sube el gráfico k lugares; f(x − h) lo corre h lugares a la derecha.']],
+ // 7 Trigonometría y circunferencia
+ ['La trigonometría relaciona los ángulos de un triángulo con el largo de sus lados. Con seno, coseno y tangente podés calcular alturas y distancias sin medirlas. También vemos la circunferencia y la distancia entre puntos.',
+  'Imaginá una escalera apoyada en la pared. El ángulo con el piso decide qué tan alto llega: si la parás más, llega más alto. El seno y el coseno son justamente esa relación entre el ángulo y "cuánto sube" o "cuánto avanza".',
+  ['<b>En un triángulo rectángulo:</b> sen = opuesto/hipotenusa, cos = adyacente/hipotenusa, tg = opuesto/adyacente.',
+   '<b>Radianes:</b> otra forma de medir ángulos. 180° = π radianes, así que 90° = π/2.',
+   '<b>Valores para saber:</b> sen 30° = ½, cos 60° = ½, sen 90° = 1, cos 0° = 1, sen 45° = cos 45° = √2/2.',
+   '<b>Distancia entre dos puntos:</b> d = √((x₂ − x₁)² + (y₂ − y₁)²). Es Pitágoras.',
+   '<b>Circunferencia:</b> (x − h)² + (y − k)² = r². El centro es (h, k) y el radio es r.']],
+]);

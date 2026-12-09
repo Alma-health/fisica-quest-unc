@@ -19,7 +19,9 @@ function loadSubject(file) {
   vm.runInContext(fs.readFileSync(path.join(APP, 'materias', file), 'utf8'), ctx, { filename: file });
   const met = path.join(APP, 'metodos', file);
   if (fs.existsSync(met)) vm.runInContext(fs.readFileSync(met, 'utf8'), ctx, { filename: 'metodos/' + file });
-  const s = ctx.FQ.subjects[0]; s.HOW = ctx.FQ.how[s.id]; return s;
+  const lec = path.join(APP, 'lecciones', file);
+  if (fs.existsSync(lec)) vm.runInContext(fs.readFileSync(lec, 'utf8'), ctx, { filename: 'lecciones/' + file });
+  const s = ctx.FQ.subjects[0]; s.HOW = ctx.FQ.how[s.id]; s.LEC = ctx.FQ.lec[s.id]; return s;
 }
 
 const BAD = /\b(NaN|undefined|null|Infinity)\b/;
@@ -62,6 +64,12 @@ if (!isMainThread) {
   const s = loadSubject(workerData.file);
   const fails = [];
   if (s.G.length !== s.REG.length) fails.push(`G tiene ${s.G.length} regiones y REG ${s.REG.length}`);
+  if (!s.LEC) fails.push('falta js/lecciones/' + workerData.file);
+  else {
+    if (s.LEC.length !== s.REG.length) fails.push(`lecciones tiene ${s.LEC.length} regiones y REG ${s.REG.length}`);
+    const txt = x => typeof x === 'string' && x.trim() && !BAD.test(x);
+    s.LEC.forEach((l, ri) => { if (!(Array.isArray(l) && l.length === 3 && txt(l[0]) && txt(l[1]) && Array.isArray(l[2]) && l[2].length >= 2 && l[2].every(txt))) fails.push(`región ${ri + 1}: la lección tiene que ser [qué estamos viendo, analogía, [lo que tenés que saber]]`) });
+  }
   if (!s.HOW) fails.push('falta js/metodos/' + workerData.file);
   else {
     if (s.HOW.length !== s.G.length) fails.push(`metodos tiene ${s.HOW.length} regiones y G ${s.G.length}`);

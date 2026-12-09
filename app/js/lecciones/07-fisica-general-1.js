@@ -1,0 +1,78 @@
+// Lecciones de Física General I: una por región, se muestran antes de los ejercicios.
+// [qué estamos viendo, "Imaginalo así", [lo que tenés que saber]]
+FQ.lecciones('fisica1', [
+ // 1 Leyes de Newton
+ ['Las leyes de Newton explican por qué se mueven las cosas: una fuerza cambia el movimiento, y cuanto más masa tiene un cuerpo, más cuesta cambiárselo.',
+  'Empujá un carrito de supermercado vacío y uno lleno con la misma fuerza: el vacío sale disparado y el lleno apenas se mueve. Eso es F = m·a.',
+  ['<b>Primera ley:</b> si no hay fuerza neta, el cuerpo sigue como estaba: quieto o moviéndose derecho y parejo.',
+   '<b>Segunda ley:</b> F = m·a. La fuerza total es la masa por la aceleración.',
+   '<b>Tercera ley:</b> si empujás algo, ese algo te empuja a vos con la misma fuerza en sentido contrario.',
+   '<b>Peso:</b> P = m·g, con g ≈ 9,8 m/s².',
+   '<b>Fuerzas perpendiculares:</b> se combinan con Pitágoras: F = √(F₁² + F₂²).']],
+ // 2 Aplicaciones de Newton
+ ['Ahora aplicamos F = m·a a situaciones reales: bloques en rampas, poleas, rozamiento y cuerpos que giran. El truco es siempre el mismo: dibujar las fuerzas.',
+  'Hacer un diagrama de cuerpo libre es como sacarle una foto al bloque solo, sin el resto del mundo, y dibujarle flechas con cada cosa que lo empuja o lo tira.',
+  ['<b>Paso 1:</b> dibujá todas las fuerzas: peso, normal, rozamiento, tensión.',
+   '<b>Rampa con ángulo θ:</b> el peso se parte en m·g·sen θ (a lo largo de la rampa) y m·g·cos θ (contra la rampa). La normal es m·g·cos θ.',
+   '<b>Rozamiento:</b> f = μ·N, y va siempre contra el movimiento.',
+   '<b>Poleas:</b> los cuerpos atados tienen la misma aceleración. Sumás las fuerzas que mueven y dividís por la masa total.',
+   '<b>Movimiento circular:</b> la fuerza neta hacia el centro es m·v²/r.']],
+ // 3 Gravitación
+ ['La gravedad es la fuerza con que se atraen todas las masas. Es la misma que te tira al piso y la que mantiene a la Luna girando alrededor de la Tierra.',
+  'Todo con masa es como un imán para todo lo demás con masa. Cuanto más pesados y más cerca, más fuerte se atraen. Si te alejás el doble, la atracción baja a la cuarta parte.',
+  ['<b>Ley de gravitación:</b> F = G·m₁·m₂/d².',
+   '<b>Proporciones:</b> si duplicás una masa, la fuerza se duplica; si duplicás la distancia, la fuerza se divide por 4.',
+   '<b>Gravedad a una altura:</b> g baja como 1/d², con d medido desde el centro de la Tierra.',
+   '<b>Tercera ley de Kepler:</b> T² es proporcional a r³. Órbita más grande, vuelta mucho más larga.',
+   '<b>Velocidad de escape:</b> la mínima para irse para siempre, √(2GM/R).']],
+ // 4 Oscilaciones
+ ['Una oscilación es un movimiento de ida y vuelta que se repite: un resorte, un péndulo, una hamaca. Vamos a ver cuánto tarda cada vuelta y cuánta energía tiene.',
+  'Una hamaca va y viene siempre al mismo ritmo, la empujes poco o mucho (si no te pasás). Ese ritmo depende del largo de las cadenas, no de cuánto pesa el que se hamaca.',
+  ['<b>Resorte:</b> período T = 2π·√(m/k). Más masa, más lento; resorte más duro (k grande), más rápido.',
+   '<b>Péndulo:</b> T = 2π·√(L/g). No depende de la masa.',
+   '<b>Máximos:</b> velocidad máxima = A·ω; aceleración máxima = A·ω², con ω = 2π/T.',
+   '<b>Energía:</b> E = ½·k·A². Se va pasando de resorte estirado a velocidad y vuelve.']],
+ // 5 Momento lineal
+ ['El momento lineal es p = m·v, la "cantidad de movimiento". Si nada de afuera empuja, el momento total se conserva: lo que gana uno, lo pierde el otro.',
+  'Si estás en patines y tirás una pelota pesada hacia adelante, vos salís para atrás. El empujón que le diste a la pelota es el mismo que te devuelve a vos.',
+  ['<b>Momento:</b> p = m·v. Es un vector: tiene dirección.',
+   '<b>Conservación:</b> momento total antes = momento total después.',
+   '<b>Impulso:</b> J = F·Δt = cambio de momento. Si una pelota rebota, el cambio es el doble de m·v.',
+   '<b>Centro de masa:</b> el promedio de las posiciones pesado por las masas: (m₁x₁ + m₂x₂)/(m₁ + m₂).']],
+ // 6 Momento angular
+ ['El momento angular es la versión "de giro" del momento. El torque es la versión de giro de la fuerza: lo que hace que algo empiece a girar.',
+  'Para abrir una puerta empujás lejos de las bisagras, no al lado. Mismo empujón, más distancia, más torque. Y una patinadora que cierra los brazos gira más rápido.',
+  ['<b>Producto vectorial:</b> da un vector perpendicular a los dos. Tamaño |a|·|b|·sen θ.',
+   '<b>Torque:</b> τ = r × F. Su tamaño es r·F·sen θ.',
+   '<b>Momento angular:</b> L = I·ω. Si no hay torque externo, se conserva.',
+   '<b>Patinadora:</b> I₁·ω₁ = I₂·ω₂. Si achica I, aumenta ω.']],
+ // 7 Trabajo y energía
+ ['La energía es la capacidad de hacer cosas. El trabajo es cómo se pasa energía de un lado a otro. Si no hay rozamiento, la energía total se conserva: solo cambia de forma.',
+  'Una montaña rusa sube despacito (guarda energía por la altura) y después baja a toda velocidad (esa energía se convierte en movimiento). La energía no desaparece, se transforma.',
+  ['<b>Trabajo:</b> W = F·d·cos θ. <b>Potencia:</b> P = W/t.',
+   '<b>Energía cinética:</b> ½·m·v². El trabajo neto es igual a su cambio.',
+   '<b>Energía potencial:</b> gravitatoria m·g·h; elástica ½·k·x².',
+   '<b>Conservación:</b> cinética + potencial al principio = cinética + potencial al final (sin rozamiento).',
+   '<b>Conservativa:</b> una fuerza cuyo trabajo no depende del camino, solo de dónde empezás y dónde terminás.']],
+ // 8 Colisiones
+ ['En un choque, el momento total siempre se conserva. Lo que cambia según el tipo de choque es si la energía cinética se conserva o se pierde.',
+  'Dos bolas de pool rebotan casi sin perder energía (choque elástico). Dos bolas de plastilina quedan pegadas y parte de la energía se va en deformarlas (choque plástico).',
+  ['<b>Siempre:</b> m₁v₁ + m₂v₂ antes = después.',
+   '<b>Plástico (quedan pegados):</b> v final = (m₁v₁ + m₂v₂)/(m₁ + m₂).',
+   '<b>Elástico:</b> además se conserva la energía cinética. Si las masas son iguales y una estaba quieta, intercambian velocidades.',
+   '<b>Explosión:</b> arranca quieto (momento 0), así que los pedazos salen con momentos opuestos.']],
+ // 9 Cinemática del rígido
+ ['Un cuerpo rígido es uno que no se deforma, como una rueda. Puede girar y trasladarse a la vez. Vamos a ver cómo se mueven sus distintos puntos.',
+  'En una bici, el punto de la rueda que toca el piso está quieto en ese instante, el centro va a la velocidad de la bici y el punto de arriba va al doble.',
+  ['<b>Velocidad de un punto que gira:</b> v = ω·r. Más lejos del eje, más rápido.',
+   '<b>Rodar sin patinar:</b> v_centro = ω·R.',
+   '<b>Punto más alto de la rueda:</b> 2·v_centro. Punto de contacto: 0.',
+   '<b>Aceleración angular:</b> α = cambio de ω / tiempo.']],
+ // 10 Dinámica del rígido
+ ['Para hacer girar algo hace falta torque, y cuánto cuesta depende del momento de inercia: cómo está repartida la masa alrededor del eje.',
+  'Girar un palo agarrándolo del medio es fácil; agarrándolo de una punta cuesta más. La masa es la misma, pero está más lejos del eje: más momento de inercia.',
+  ['<b>Momento de inercia:</b> I = Σ m·r². Anillo: M·R²; disco: ½·M·R²; esfera maciza: ⅖·M·R².',
+   '<b>Steiner:</b> I respecto de otro eje paralelo = I del centro de masa + M·d².',
+   '<b>Newton para giros:</b> τ = I·α.',
+   '<b>Energía de rotación:</b> ½·I·ω². Algo que rueda tiene las dos: ½·m·v² + ½·I·ω².']],
+]);
