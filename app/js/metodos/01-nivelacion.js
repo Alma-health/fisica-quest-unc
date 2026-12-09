@@ -58,8 +58,8 @@ FQ.metodos('nivelacion', [
    "Te piden el resto de dividir un polinomio por algo como (x − a), sin hacer la división entera.",
    "Hay un atajo mágico: el teorema del resto. En vez de dividir todo, alcanza con reemplazar x por un número y hacer la cuenta.",
    [
-    "Mirá el divisor (x − a) y encontrá a. Cuidado con el signo: (x + 3) es (x − (−3)), así que a = −3.",
-    "Reemplazá cada x del polinomio por ese número.",
+    "Buscá el número que hace 0 al divisor. Con (x − 2) es 2; con (x + 3) es −3: el signo aparece al revés.",
+    "Reemplazá cada x del polinomio por ese número (si es negativo, ponelo entre paréntesis).",
     "Hacé las cuentas: potencias, multiplicaciones y sumas.",
     "El número que te da es el resto."
    ]
@@ -68,18 +68,19 @@ FQ.metodos('nivelacion', [
    "Te piden dividir un polinomio por (x − a) y decir el cociente y el resto.",
    "Es como repartir caramelos: el cociente es cuánto le toca a cada uno y el resto es lo que sobra. La regla de Ruffini es una forma rápida de hacer el reparto.",
    [
-    "Escribí los coeficientes del polinomio en fila (los números que acompañan a x², a x y el que está solo).",
-    "Bajá el primero tal cual.",
-    "Multiplicalo por a y sumáselo al siguiente; repetí con cada número.",
-    "Los números de la fila son el cociente; el último es el resto."
+    "Arriba escribí los coeficientes en fila: lo que acompaña a x², lo que acompaña a x y el número solo. Si falta alguno, poné 0.",
+    "A la izquierda poné el número que hace 0 al divisor: con (x − 2) es 2, con (x + 3) es −3.",
+    "Bajá el primer coeficiente tal cual.",
+    "Multiplicá ese número de la izquierda por lo que bajaste, escribilo debajo del coeficiente siguiente y sumá. Repetí hasta el final.",
+    "En la fila de abajo: los primeros números son el cociente (el primero acompaña a x) y el último es el resto."
    ]
   ],
   [
    "Te piden encontrar k para que el polinomio se divida exacto, sin que sobre nada.",
    "Que (x − a) divida al polinomio quiere decir que el resto es cero. Y el resto es lo que da el polinomio cuando reemplazás x por a.",
    [
-    "Encontrá a mirando el divisor (x − a).",
-    "Reemplazá x por a en el polinomio; te queda una cuenta donde aparece k.",
+    "Buscá el número que hace 0 al divisor: con (x − 2) es 2, con (x + 3) es −3.",
+    "Reemplazá x por ese número en el polinomio; te queda una cuenta donde aparece k.",
     "Igualá esa cuenta a 0.",
     "Despejá k: pasá los números al otro lado y dividí."
    ]
@@ -91,7 +92,7 @@ FQ.metodos('nivelacion', [
     "Mirá el polinomio x² + bx + c.",
     "Buscá dos números que multiplicados den c y sumados den b.",
     "Probá con los divisores de c hasta que encuentres el par.",
-    "Escribí (x + primer número)(x + segundo número) y verificá multiplicando."
+    "Escribí (x + primer número)(x + segundo número), cada uno con su signo. Ejemplo: x² − 5x + 6 da −2 y −3, así que queda (x − 2)(x − 3)."
    ]
   ],
   [
