@@ -90,14 +90,24 @@ function renderMap() {
 // ---------- lección (antes de cada región) ----------
 // L = FQ.lec[materia][región] = [qué estamos viendo, analogía, [lo que tenés que saber]]; los ejercicios salen de FQ.how.
 let LI = 0, LB = false; // región de la lección y si se abrió desde una batalla en curso
+// Videos de Gerson Profe (js/videos.js): miniaturas con link, y búsqueda del tema cuando no hay.
+const YT = id => 'https://www.youtube.com/watch?v=' + id;
+const vidCards = ids => ids.map(id => `<a class="vid" href="${YT(id)}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy"><span>${FQ.VT[id] || 'Video'}<small>Gerson Profe · YouTube ↗</small></span></a>`).join('');
+const vidSearch = q => `<p class="small vq">Buscar más sobre «${q}»: <a href="https://www.youtube.com/@Gerson26.02/search?query=${encodeURIComponent(q)}" target="_blank" rel="noopener">en el canal de Gerson Profe ↗</a> · <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q + ' explicación')}" target="_blank" rel="noopener">en todo YouTube ↗</a></p>`;
+function vidBlock(v, ids) {
+  return ids.length ? `<div class="vids">${vidCards(ids)}</div>${vidSearch(v.q)}`
+    : `<p>Gerson Profe no tiene un video justo de esto. Podés buscar el tema:</p>${vidSearch(v.q)}`;
+}
 function lessonHTML(s, i) {
-  const r = s.REG[i], L = FQ.lec[s.id]?.[i], H = FQ.how[s.id]?.[i] || [];
+  const r = s.REG[i], L = FQ.lec[s.id]?.[i], H = FQ.how[s.id]?.[i] || [], V = FQ.vid?.[s.id]?.[i];
+  const all = V ? [...new Set(V.g.flat())] : [];
   const sec = (t, h) => `<section class="lsec"><h3>${t}</h3>${h}</section>`;
   return `<p class="leye">Antes de pelear, leé esto</p>`
     + (L ? sec('¿Qué estamos viendo?', `<p>${L[0]}</p><p class="ki"><b>Imaginalo así:</b> ${L[1]}</p>`)
       + sec('Lo que tenés que saber', `<ul class="lkeys">${L[2].map(x => `<li>${x}</li>`).join('')}</ul>`) : '')
+    + (V ? sec('Videos para entenderlo', (all.length ? '<p class="small">Videos cortos de Gerson Profe sobre los temas de esta región. Se abren en YouTube.</p>' : '') + vidBlock(V, all)) : '')
     + (H.length ? sec('Cómo se resuelve cada ejercicio', `<p class="small">En esta región te van a tocar ${H.length} tipos de ejercicio. Tocá cada uno para abrirlo o cerrarlo.</p>`
-      + H.map((h, k) => `<details class="steps lex" open><summary><span class="lnum">${k + 1}</span><span>${h[0]}</span></summary><p class="ki"><b>Imaginalo así:</b> ${h[1]}</p><ol>${h[2].map(p => `<li>${p}</li>`).join('')}</ol></details>`).join('')) : '')
+      + H.map((h, k) => `<details class="steps lex" open><summary><span class="lnum">${k + 1}</span><span>${h[0]}</span></summary><p class="ki"><b>Imaginalo así:</b> ${h[1]}</p><ol>${h[2].map(p => `<li>${p}</li>`).join('')}</ol>${V?.g[k]?.length ? `<p class="lvid">▶ Video: ${V.g[k].map(id => `<a href="${YT(id)}" target="_blank" rel="noopener">${FQ.VT[id]}</a>`).join(' · ')}</p>` : ''}</details>`).join('')) : '')
     + sec('Resumen para llevarte', `<p>${r.th}</p>`);
 }
 function openLesson(i, fromBattle) {
@@ -124,7 +134,7 @@ function nextQ() {
   B.last = k; B.q = gs[k](); B.done = false; B.hint = false;
   $('qcard').innerHTML = B.q.q; $('qcard').classList.remove('anat');
   $('opts').innerHTML = B.q.opts.map((o, j) => `<button class="opt" data-j="${j}"><span class="small">${j + 1}</span> ${o}</button>`).join('');
-  $('fb').hidden = true; $('how').hidden = true; $('anat').hidden = true; $('hintBtn').hidden = !steps(); $('anatBtn').hidden = !B.q.an;
+  $('fb').hidden = true; $('how').hidden = true; $('anat').hidden = true; $('vids').hidden = true; $('vidBtn').hidden = !FQ.vid?.[cur.id]?.[B.i]; $('hintBtn').hidden = !steps(); $('anatBtn').hidden = !B.q.an;
 }
 // Anatomía del problema (js/materias, 5.º argumento de Q): datos, qué te piden, tipo, trampa y pasos con los números de esta pregunta.
 // Antes de responder, la resolución queda plegada: abrirla cuenta como ayuda. Después de responder se muestra entera.
@@ -142,6 +152,15 @@ function anatomy() {
   const a = $('anat'); a.innerHTML = `<p class="howt">Anatomía del problema</p>${anatHTML(B.q.an, false)}`; a.hidden = false;
 }
 // Explicación fácil del tipo de problema actual (js/metodos): [qué te piden, "Imaginalo así", [pasos]], o null si no hay.
+// Video del tipo de ejercicio actual. Mirar un video no cuenta como ayuda: no se pierde la racha.
+function videos() {
+  const v = FQ.vid?.[cur.id]?.[B.i]; if (!v) return;
+  const el = $('vids'); if (!el.hidden) { el.hidden = true; return }
+  const ids = v.g[B.last] || [];
+  el.innerHTML = `<p class="howt">${ids.length ? 'Videos de Gerson Profe para este ejercicio' : 'Buscá un video de este tema'}</p>` + vidBlock(v, ids);
+  el.hidden = false; el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+FQ.ctx = () => ({ s: cur, i: B && !$('battle').hidden ? B.i : LI, view: ['lesson', 'battle'].find(v => !$(v).hidden) || '' });
 function steps() { return FQ.how[cur.id]?.[B.i]?.[B.last] || null }
 function stepsHTML() {
   const s = steps(); if (!s) return '';
@@ -204,6 +223,7 @@ $('lgo').addEventListener('click', lessonGo);
 $('lgo1').addEventListener('click', lessonGo);
 $('hintBtn').addEventListener('click', hint);
 $('anatBtn').addEventListener('click', anatomy);
+$('vidBtn').addEventListener('click', videos);
 // "toggle" no burbujea: se escucha en captura. Abrir la resolución antes de responder cuenta como ayuda.
 $('anat').addEventListener('toggle', e => { if (e.target.open && B && !B.done) B.hint = true }, true);
 $('reset').addEventListener('click', () => showOv('<h2>¿Borrar progreso?</h2><p>Se pierden tu XP y las regiones superadas de todas las materias.</p><div class="row"><button class="go" data-a="reset-yes">Sí, borrar</button><button class="ghost" data-a="cancel">Cancelar</button></div>'));
@@ -221,6 +241,7 @@ $('box').addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (!$('ov').hidden) { if (e.key === 'Escape') $('box').querySelector('[data-a=close],[data-a=cancel]')?.click(); return }
   if (!B || $('battle').hidden) return;
+  if (e.target.closest?.('input, textarea, [contenteditable]')) return; // escribiendo en el borrador
   if (!B.done && e.key >= '1' && e.key <= '4') answer(+e.key - 1);
   else if (B.done && e.key === 'Enter' && document.activeElement.id !== 'cont') cont();
   else if (!B.done && (e.key === 'p' || e.key === 'P')) hint();

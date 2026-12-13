@@ -21,7 +21,8 @@ function loadSubject(file) {
   if (fs.existsSync(met)) vm.runInContext(fs.readFileSync(met, 'utf8'), ctx, { filename: 'metodos/' + file });
   const lec = path.join(APP, 'lecciones', file);
   if (fs.existsSync(lec)) vm.runInContext(fs.readFileSync(lec, 'utf8'), ctx, { filename: 'lecciones/' + file });
-  const s = ctx.FQ.subjects[0]; s.HOW = ctx.FQ.how[s.id]; s.LEC = ctx.FQ.lec[s.id]; return s;
+  vm.runInContext(fs.readFileSync(path.join(APP, 'videos.js'), 'utf8'), ctx, { filename: 'videos.js' });
+  const s = ctx.FQ.subjects[0]; s.HOW = ctx.FQ.how[s.id]; s.LEC = ctx.FQ.lec[s.id]; s.VID = ctx.FQ.vid[s.id]; s.VT = ctx.FQ.VT; return s;
 }
 
 const BAD = /\b(NaN|undefined|null|Infinity)\b/;
@@ -64,6 +65,8 @@ if (!isMainThread) {
   const s = loadSubject(workerData.file);
   const fails = [];
   if (s.G.length !== s.REG.length) fails.push(`G tiene ${s.G.length} regiones y REG ${s.REG.length}`);
+  if (!s.VID || s.VID.length !== s.REG.length) fails.push('js/videos.js no tiene una entrada por región');
+  else s.VID.forEach((v, ri) => { if (!v.q || v.g.length !== s.G[ri].length) fails.push(`región ${ri + 1}: videos.js tiene ${v.g.length} ejercicios y G ${s.G[ri].length}`); v.g.flat().forEach(id => { if (!s.VT[id]) fails.push(`video ${id} sin título en FQ.VT`) }) });
   if (!s.LEC) fails.push('falta js/lecciones/' + workerData.file);
   else {
     if (s.LEC.length !== s.REG.length) fails.push(`lecciones tiene ${s.LEC.length} regiones y REG ${s.REG.length}`);
