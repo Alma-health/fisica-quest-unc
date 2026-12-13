@@ -1,0 +1,126 @@
+// Física Quest UNC · Borrador: una hoja para hacer cuentas (una por región, se guarda sola),
+// teclas con símbolos que el celular no tiene a mano y una calculadora que acepta x para probar valores.
+// Se muestra en la lección y en la batalla. Usa FQ.ctx() del motor para saber la materia y la región.
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const pad = $('pad'), btn = $('padBtn'), txt = $('padText');
+const KEY = 'fq-borrador';
+let notes = {}; try { notes = JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) {}
+let where = '';
+
+// ---------- calculadora ----------
+// Acepta + − · × * / ÷ ^ ² ³ √ ( ) π e, coma o punto decimal, multiplicación implícita (2x, 3(x+1), 2√5)
+// y funciones sen/sin, cos, tg/tan, ln, log, raiz/sqrt, abs. Los ángulos de sen, cos y tg van en grados.
+function calc(src, xv) {
+  const s = src.replace(/−|–/g, '-').replace(/[·×*]/g, '*').replace(/÷/g, '/').replace(/,/g, '.').replace(/\s+/g, '');
+  let i = 0;
+  const peek = () => s[i], eat = c => s[i] === c && (i++, true);
+  const err = m => { throw new Error(m) };
+  const FN = { sen: d => Math.sin(d * Math.PI / 180), sin: d => Math.sin(d * Math.PI / 180), cos: d => Math.cos(d * Math.PI / 180),
+    tg: d => Math.tan(d * Math.PI / 180), tan: d => Math.tan(d * Math.PI / 180), ln: Math.log, log: Math.log10, raiz: Math.sqrt, sqrt: Math.sqrt, abs: Math.abs };
+  function expr() { let v = term(); for (;;) { if (eat('+')) v += term(); else if (eat('-')) v -= term(); else return v } }
+  function term() {
+    let v = unary();
+    for (;;) {
+      if (eat('*')) v *= unary(); else if (eat('/')) { const d = unary(); if (d === 0) err('No se puede dividir por 0'); v /= d }
+      else if (i < s.length && /[0-9.(a-zπ√]/i.test(peek())) v *= unary(); // multiplicación implícita
+      else return v;
+    }
+  }
+  function unary() { if (eat('-')) return -unary(); if (eat('+')) return unary(); return power() }
+  function power() {
+    let b = atom();
+    for (;;) {
+      if (eat('²')) b = b ** 2; else if (eat('³')) b = b ** 3;
+      else if (eat('^')) { const e = unary(); b = b ** e } else return b;
+    }
+  }
+  function atom() {
+    const c = peek();
+    if (c === undefined) err('Falta algo al final');
+    if (eat('(')) { const v = expr(); if (!eat(')')) err('Falta cerrar un paréntesis'); return v }
+    if (eat('√')) return Math.sqrt(power());
+    if (eat('π')) return Math.PI;
+    if (/[0-9.]/.test(c)) { const m = s.slice(i).match(/^\d*\.?\d+(e[+-]?\d+)?|^\d+\.?/); i += m[0].length; return parseFloat(m[0]) }
+    const w = s.slice(i).match(/^[a-zá]+/i);
+    if (w) {
+      const name = w[0].toLowerCase().replace('á', 'a');
+      const f = Object.keys(FN).sort((a, b) => b.length - a.length).find(k => name.startsWith(k));
+      if (f) { i += f.length; return FN[f](power()) }
+      if (name[0] === 'x') { i++; if (xv === null) err('Usás x: poné un valor en "Probar con x ="'); return xv }
+      if (name[0] === 'e') { i++; return Math.E }
+      if (name.startsWith('pi')) { i += 2; return Math.PI }
+      err(`No conozco "${w[0]}"`);
+    }
+    err(`No entiendo "${c}"`);
+  }
+  if (!s) err('Escribí una cuenta');
+  const v = expr();
+  if (i < s.length) err(s[i] === ')' ? 'Sobra un paréntesis' : `No entiendo "${s[i]}"`);
+  if (!isFinite(v)) err('El resultado no es un número (¿raíz de un negativo?)');
+  return v;
+}
+FQ.calc = calc;
+const fmt = v => { const r = Math.round(v * 1e9) / 1e9; let t = String(r).replace('.', ','); if (r < 0) t = '−' + t.slice(1); return t };
+
+function run() {
+  const e = $('padExpr').value.trim(), xs = $('padX').value.trim().replace(',', '.').replace('−', '-');
+  const xv = xs === '' ? null : Number(xs);
+  const out = document.createElement('button'); out.className = 'padline';
+  try {
+    if (xs !== '' && !isFinite(xv)) throw new Error('El valor de x no es un número');
+    const v = calc(e, xv), withX = /x/i.test(e.replace(/max|exp/gi, ''));
+    out.textContent = `${e}${withX ? `  (con x = ${fmt(xv)})` : ''}  =  ${fmt(v)}`;
+    out.dataset.v = out.textContent;
+  } catch (err) { out.textContent = `${e || '…'} → ${err.message}`; out.classList.add('bad') }
+  $('padRes').prepend(out);
+  while ($('padRes').children.length > 12) $('padRes').lastChild.remove();
+}
+
+// ---------- hoja ----------
+function insert(t) {
+  const el = document.activeElement === $('padExpr') ? $('padExpr') : txt;
+  const a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? a;
+  el.value = el.value.slice(0, a) + t + el.value.slice(b);
+  el.selectionStart = el.selectionEnd = a + t.length; el.focus();
+  if (el === txt) store();
+}
+function store() { notes[where] = txt.value; if (!txt.value) delete notes[where]; try { localStorage.setItem(KEY, JSON.stringify(notes)) } catch (e) {} }
+
+const KEYS = ['²', '³', '^', '√', '·', '÷', '−', '+', '=', '(', ')', 'x', 'y', 'π', '±', '≤', '≥', '≠', '½', '→'];
+$('padKeys').innerHTML = KEYS.map(k => `<button type="button" data-k="${k}">${k}</button>`).join('');
+// mousedown + preventDefault: el foco se queda en el campo donde estabas escribiendo
+$('padKeys').addEventListener('mousedown', e => { if (e.target.dataset.k) e.preventDefault() });
+$('padKeys').addEventListener('click', e => { const k = e.target.dataset.k; if (k) insert(k === '^' ? '^' : k) });
+txt.addEventListener('input', store);
+$('padEq').addEventListener('click', run);
+$('padExpr').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); run() } });
+$('padX').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); run() } });
+$('padRes').addEventListener('click', e => { const l = e.target.closest('.padline'); if (l?.dataset.v) { txt.value += (txt.value && !txt.value.endsWith('\n') ? '\n' : '') + l.dataset.v + '\n'; store() } });
+$('padClear').addEventListener('click', () => { if (!txt.value || confirm('¿Borrar todo lo que escribiste en esta hoja?')) { txt.value = ''; store() } });
+
+// ---------- abrir y cerrar ----------
+function open(on) {
+  pad.hidden = !on; btn.setAttribute('aria-expanded', on); document.body.classList.toggle('padon', on);
+  if (on) { sync(); txt.focus({ preventScroll: true }) }
+}
+function sync() {
+  const c = FQ.ctx?.(); if (!c?.s) return;
+  const k = c.s.id + ':' + c.i;
+  if (k !== where) { where = k; txt.value = notes[k] || ''; $('padRes').innerHTML = '' }
+  $('padWhere').textContent = `${c.s.short} · ${c.i + 1}. ${c.s.REG[c.i].n}`;
+}
+btn.addEventListener('click', () => open(pad.hidden));
+$('padClose').addEventListener('click', () => open(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pad.hidden && $('ov').hidden) open(false) });
+
+// El botón aparece solo en la lección y en la batalla; al cambiar de región, la hoja cambia.
+function onView() {
+  const c = FQ.ctx?.(), show = !!c?.view;
+  btn.hidden = !show; if (!show) open(false); else if (!pad.hidden) sync();
+}
+const mo = new MutationObserver(onView);
+for (const id of ['lesson', 'battle', 'home', 'map']) mo.observe($(id), { attributes: true, attributeFilter: ['hidden'] });
+onView();
+})();
