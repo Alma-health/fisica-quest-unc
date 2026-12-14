@@ -80,20 +80,52 @@ function run() {
 }
 
 // ---------- hoja ----------
+// ---------- teclado del borrador ----------
+// Teclado propio con números, x, y y símbolos: los campos usan inputmode="none", así el celular no abre
+// el teclado de letras. El botón ABC lo abre cuando querés escribir palabras; 123 vuelve a este teclado.
+function store() { notes[where] = txt.value; if (!txt.value) delete notes[where]; try { localStorage.setItem(KEY, JSON.stringify(notes)) } catch (e) {} }
+const FIELDS = [txt, $('padExpr'), $('padX')];
+let field = txt; // último campo donde estabas escribiendo
 function insert(t) {
-  const el = document.activeElement === $('padExpr') ? $('padExpr') : txt;
-  const a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? a;
+  const el = field, a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? a;
   el.value = el.value.slice(0, a) + t + el.value.slice(b);
   el.selectionStart = el.selectionEnd = a + t.length; el.focus();
   if (el === txt) store();
 }
-function store() { notes[where] = txt.value; if (!txt.value) delete notes[where]; try { localStorage.setItem(KEY, JSON.stringify(notes)) } catch (e) {} }
-
-const KEYS = ['x', '²', '^', '√', '(', ')', '·', '÷', '−', '+', '=', 'π', '±', '≤', '≥', '≠', '→'];
-$('padKeys').innerHTML = KEYS.map(k => `<button type="button" data-k="${k}">${k}</button>`).join('');
-// mousedown + preventDefault: el foco se queda en el campo donde estabas escribiendo
-$('padKeys').addEventListener('mousedown', e => { if (e.target.dataset.k) e.preventDefault() });
-$('padKeys').addEventListener('click', e => { const k = e.target.dataset.k; if (k) insert(k) });
+function backspace() {
+  const el = field; let a = el.selectionStart ?? el.value.length; const b = el.selectionEnd ?? a;
+  if (a === b) { if (!a) return; a-- }
+  el.value = el.value.slice(0, a) + el.value.slice(b);
+  el.selectionStart = el.selectionEnd = a; el.focus();
+  if (el === txt) store();
+}
+function abc(on) {
+  pad.classList.toggle('abc', on);
+  for (const f of FIELDS) f.inputMode = on ? (f === $('padX') ? 'decimal' : 'text') : 'none';
+  const el = field; el.blur(); el.focus(); // el celular muestra u oculta su teclado al volver a enfocar
+  $('padKeys').querySelector('[data-a=abc]').textContent = on ? '123' : 'ABC';
+}
+const ROWS = [
+  ['a:abc:ABC', 'x', 'y', '²', '³', '√', 'a:del:⌫'],
+  ['7', '8', '9', '(', ')', '^', '÷'],
+  ['4', '5', '6', '·', '−', '+', '≤'],
+  ['1', '2', '3', '=', 'π', '±', '≥'],
+  ['0', ',', 'a:sp:espacio:3', 'a:nl:↵ Enter:2'],
+];
+$('padKeys').innerHTML = ROWS.map((r, i) => `<div class="krow k${i}">${r.map(k => {
+  if (!k.startsWith('a:')) return `<button type="button" data-k="${k}"${/\d/.test(k) ? ' class="num"' : ''}>${k}</button>`;
+  const [, act, label, span] = k.split(':');
+  return `<button type="button" data-a="${act}" class="kact"${span ? ` style="grid-column:span ${span}"` : ''}>${label}</button>`;
+}).join('')}</div>`).join('');
+// pointerdown + preventDefault: el foco se queda en el campo donde estabas escribiendo
+$('padKeys').addEventListener('pointerdown', e => { if (e.target.closest('button')) e.preventDefault() });
+$('padKeys').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault() });
+$('padKeys').addEventListener('click', e => {
+  const bt = e.target.closest('button'); if (!bt) return;
+  if (bt.dataset.k) return insert(bt.dataset.k);
+  ({ del: backspace, sp: () => insert(' '), nl: () => field === txt ? insert('\n') : run(), abc: () => abc(!pad.classList.contains('abc')) })[bt.dataset.a]();
+});
+for (const f of FIELDS) { f.inputMode = 'none'; f.addEventListener('focus', () => { field = f }) }
 txt.addEventListener('input', store);
 $('padEq').addEventListener('click', run);
 $('padExpr').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); run() } });
@@ -132,7 +164,8 @@ $('padQ').addEventListener('click', e => {
 const small = () => matchMedia('(max-width: 900px)').matches;
 function open(on) {
   pad.hidden = !on; btn.setAttribute('aria-expanded', on); document.body.classList.toggle('padon', on);
-  if (on) { sync(); fit(); if (!small()) txt.focus({ preventScroll: true }) } // en el celular no abre el teclado solo
+  if (on) { sync(); fit(); field = txt; txt.focus({ preventScroll: true }) } // con inputmode none no se abre el teclado de letras
+  else if (pad.classList.contains('abc')) abc(false);
 }
 // Con el teclado del celular abierto, la hoja se achica al espacio visible en vez de quedar tapada.
 const vv = window.visualViewport;
