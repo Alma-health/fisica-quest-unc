@@ -98,6 +98,36 @@ function vidBlock(v, ids) {
   return ids.length ? `<div class="vids">${vidCards(ids)}</div>${vidSearch(v.q)}`
     : `<p>Gerson Profe no tiene un video justo de esto. Podés buscar el tema:</p>${vidSearch(v.q)}`;
 }
+// Ejemplo resuelto: una pregunta nueva del mismo tipo, con sus números, resuelta paso a paso.
+// Los pasos salen de la anatomía (si la tiene) o de la explicación: cada oración es un paso,
+// lo que va antes de ":" es lo que hacés y lo que va después es la cuenta, y las cadenas de "=" van una por renglón.
+function expSteps(e) {
+  const out = [];
+  for (const sent of e.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿])/)) {
+    const c = sent.indexOf(': ');
+    const parts = c > 0 && c < sent.length - 3 ? [sent.slice(0, c + 1), sent.slice(c + 2)] : [sent];
+    for (let p of parts.flatMap(x => x.split(/,\s+(?=(?:y|así que|entonces|luego|o sea)\s)/))) {
+      p = p.replace(/^(y|así que|entonces|luego|o sea)\s/, m => m[0].toUpperCase() + m.slice(1)); // no toca variables como x³
+      const eq = p.split(' = ');
+      out.push(eq.length >= 3 && !/, | y /.test(p) ? `<span class="chain">${eq[0]}${eq.slice(1).map(x => `<br>= ${x}`).join('')}</span>` : p);
+    }
+  }
+  return out;
+}
+function example(s, i, k, avoid) {
+  const gen = s.G[i]?.[k]; if (!gen) return null;
+  let q; for (let n = 0; n < 12; n++) { q = gen(); if (q.q !== avoid) break }
+  return q.q === avoid ? null : q;
+}
+function exampleHTML(s, i, k, avoid) {
+  const q = example(s, i, k, avoid);
+  if (!q) return '<p class="small">Este tipo de pregunta no tiene otro ejemplo distinto: mirá los pasos de «Explicámelo fácil».</p>';
+  const steps = q.an?.p || expSteps(q.exp);
+  return `<div class="ej"><p class="ejt">Ejemplo resuelto</p><div class="ejq">${q.q}</div>`
+    + `<ol class="ejp">${steps.map(p => `<li>${p}</li>`).join('')}</ol>`
+    + `<p class="ejr">Respuesta: <b>${q.ok}</b></p>${q.an?.p ? `<p class="small">${q.exp}</p>` : ''}`
+    + `<button type="button" class="pill ejo" data-ej="${i}:${k}">Ver otro ejemplo</button></div>`;
+}
 function lessonHTML(s, i) {
   const r = s.REG[i], L = FQ.lec[s.id]?.[i], H = FQ.how[s.id]?.[i] || [], V = FQ.vid?.[s.id]?.[i];
   const all = V ? [...new Set(V.g.flat())] : [];
@@ -107,7 +137,7 @@ function lessonHTML(s, i) {
       + sec('Lo que tenés que saber', `<ul class="lkeys">${L[2].map(x => `<li>${x}</li>`).join('')}</ul>`) : '')
     + (V ? sec('Videos para entenderlo', (all.length ? '<p class="small">Videos cortos de Gerson Profe sobre los temas de esta región. Se abren en YouTube.</p>' : '') + vidBlock(V, all)) : '')
     + (H.length ? sec('Cómo se resuelve cada ejercicio', `<p class="small">En esta región te van a tocar ${H.length} tipos de ejercicio. Tocá cada uno para abrirlo o cerrarlo.</p>`
-      + H.map((h, k) => `<details class="steps lex" open><summary><span class="lnum">${k + 1}</span><span>${h[0]}</span></summary><p class="ki"><b>Imaginalo así:</b> ${h[1]}</p><ol>${h[2].map(p => `<li>${p}</li>`).join('')}</ol>${V?.g[k]?.length ? `<p class="lvid">▶ Video: ${V.g[k].map(id => `<a href="${YT(id)}" target="_blank" rel="noopener">${FQ.VT[id]}</a>`).join(' · ')}</p>` : ''}</details>`).join('')) : '')
+      + H.map((h, k) => `<details class="steps lex" open><summary><span class="lnum">${k + 1}</span><span>${h[0]}</span></summary><p class="ki"><b>Imaginalo así:</b> ${h[1]}</p><ol>${h[2].map(p => `<li>${p}</li>`).join('')}</ol><div class="ejbox">${exampleHTML(s, i, k)}</div>${V?.g[k]?.length ? `<p class="lvid">▶ Video: ${V.g[k].map(id => `<a href="${YT(id)}" target="_blank" rel="noopener">${FQ.VT[id]}</a>`).join(' · ')}</p>` : ''}</details>`).join('')) : '')
     + sec('Resumen para llevarte', `<p>${r.th}</p>`);
 }
 function openLesson(i, fromBattle) {
@@ -134,7 +164,7 @@ function nextQ() {
   B.last = k; B.q = gs[k](); B.done = false; B.hint = false;
   $('qcard').innerHTML = B.q.q; $('qcard').classList.remove('anat');
   $('opts').innerHTML = B.q.opts.map((o, j) => `<button class="opt" data-j="${j}"><span class="small">${j + 1}</span> ${o}</button>`).join('');
-  $('fb').hidden = true; $('how').hidden = true; $('anat').hidden = true; $('vids').hidden = true; $('vidBtn').hidden = !FQ.vid?.[cur.id]?.[B.i]; $('hintBtn').hidden = !steps(); $('anatBtn').hidden = !B.q.an;
+  $('fb').hidden = true; $('how').hidden = true; $('anat').hidden = true; $('vids').hidden = true; $('ej').hidden = true; $('ejBtn').hidden = false; $('vidBtn').hidden = !FQ.vid?.[cur.id]?.[B.i]; $('hintBtn').hidden = !steps(); $('anatBtn').hidden = !B.q.an;
 }
 // Anatomía del problema (js/materias, 5.º argumento de Q): datos, qué te piden, tipo, trampa y pasos con los números de esta pregunta.
 // Antes de responder, la resolución queda plegada: abrirla cuenta como ayuda. Después de responder se muestra entera.
@@ -153,6 +183,18 @@ function anatomy() {
 }
 // Explicación fácil del tipo de problema actual (js/metodos): [qué te piden, "Imaginalo así", [pasos]], o null si no hay.
 // Video del tipo de ejercicio actual. Mirar un video no cuenta como ayuda: no se pierde la racha.
+// Ejemplo del mismo tipo con otros números. No cuenta como ayuda: no corta la racha.
+function showExample() {
+  const el = $('ej'); if (!el.hidden) { el.hidden = true; return }
+  el.innerHTML = exampleHTML(cur, B.i, B.last, B.q.q); el.hidden = false;
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+// "Ver otro ejemplo", en la lección y en la batalla
+document.addEventListener('click', e => {
+  const b = e.target.closest('.ejo'); if (!b) return;
+  const [i, k] = b.dataset.ej.split(':').map(Number);
+  b.closest('.ej').outerHTML = exampleHTML(cur, i, k, B && !$('battle').hidden ? B.q.q : null);
+});
 function videos() {
   const v = FQ.vid?.[cur.id]?.[B.i]; if (!v) return;
   const el = $('vids'); if (!el.hidden) { el.hidden = true; return }
@@ -224,6 +266,7 @@ $('lgo1').addEventListener('click', lessonGo);
 $('hintBtn').addEventListener('click', hint);
 $('anatBtn').addEventListener('click', anatomy);
 $('vidBtn').addEventListener('click', videos);
+$('ejBtn').addEventListener('click', showExample);
 // "toggle" no burbujea: se escucha en captura. Abrir la resolución antes de responder cuenta como ayuda.
 $('anat').addEventListener('toggle', e => { if (e.target.open && B && !B.done) B.hint = true }, true);
 $('reset').addEventListener('click', () => showOv('<h2>¿Borrar progreso?</h2><p>Se pierden tu XP y las regiones superadas de todas las materias.</p><div class="row"><button class="go" data-a="reset-yes">Sí, borrar</button><button class="ghost" data-a="cancel">Cancelar</button></div>'));
@@ -246,6 +289,7 @@ document.addEventListener('keydown', e => {
   else if (B.done && e.key === 'Enter' && document.activeElement.id !== 'cont') cont();
   else if (!B.done && (e.key === 'p' || e.key === 'P')) hint();
   else if (!B.done && (e.key === 'a' || e.key === 'A')) anatomy();
+  else if (!B.done && (e.key === 'e' || e.key === 'E')) showExample();
 });
 
 // Solo para pruebas automáticas en el navegador: la respuesta correcta de la pregunta actual.

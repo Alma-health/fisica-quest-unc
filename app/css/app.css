@@ -250,10 +250,15 @@ body.padon{padding-right:400px}
 #padText{flex:1;min-height:120px;resize:none;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);padding:12px 14px;font:400 18px/1.6 var(--serif);
   background-image:repeating-linear-gradient(transparent 0 27.8px,rgba(255,255,255,.05) 27.8px 28.8px);background-position:0 11px;background-attachment:local}
 #padText:focus,.padcalc input:focus{outline:2px solid rgba(217,120,58,.5);outline-offset:1px}
-.padkeys{display:flex;gap:6px;overflow-x:auto;flex:none;padding-bottom:2px;scrollbar-width:none}
-.padkeys::-webkit-scrollbar{display:none}
-.padkeys button{flex:none;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:400 19px var(--serif);cursor:pointer;padding:0 6px}
+.padkeys{display:flex;flex-direction:column;gap:5px;flex:none}
+.krow{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.padkeys button{min-height:42px;border-radius:11px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:400 19px var(--serif);cursor:pointer;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .padkeys button:hover{background:var(--glass2)}
+.padkeys button:active{background:rgba(217,120,58,.3)}
+.padkeys .num{background:rgba(255,255,255,.1);font:500 20px var(--sans)}
+.padkeys .kact{font:500 14px var(--sans);color:var(--c2)}
+.padkeys [data-a=nl]{background:rgba(217,120,58,.22);color:var(--ink)}
+.pad.abc .krow:not(.k0){display:none}
 .padcalc{flex:none;border:1px solid var(--line);border-radius:14px;padding:0 12px}
 .padcalc summary{cursor:pointer;padding:11px 0;font:500 15px var(--sans);color:var(--c2)}
 .padcalc[open]{padding-bottom:10px}
@@ -284,6 +289,19 @@ body.padon{padding-right:400px}
   .padhint2{margin:6px 0 0;font-size:12px}
   #padText{min-height:80px;font-size:17px}
   .padhint{display:none}
-  .pad.typing .padcalc,.pad.typing .padfoot,.pad.typing .padopts,.pad.typing .padhint2{display:none}
-  .pad.typing .padq:not([hidden]){max-height:84px}
+  .padkeys button{min-height:46px}
+  .pad.abc.typing .padcalc,.pad.abc.typing .padfoot,.pad.abc.typing .padopts,.pad.abc.typing .padhint2{display:none}
+  .pad.abc.typing .padq:not([hidden]){max-height:84px}
 }
+
+/* Ejemplo resuelto */
+.ej{margin:12px 0 4px;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-left:3px solid var(--accent)}
+.ejt{margin:0 0 6px;font:600 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.ejq{font:400 17px/1.5 var(--serif);color:var(--ink);margin-bottom:8px}
+.ejq .small{display:block;margin-top:4px}
+.ejp{margin:6px 0;padding-left:22px;line-height:1.55}
+.ejp li{margin:6px 0}
+.chain{display:inline-block;font:400 16px/1.7 var(--serif);vertical-align:top}
+.ejr{margin:8px 0;padding:8px 12px;border-radius:10px;background:rgba(159,203,168,.12);color:var(--ink)}
+.ejr b{color:var(--ok)}
+.ejo{margin-top:4px}
