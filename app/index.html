@@ -94,16 +94,18 @@
 <!-- Borrador: hoja para hacer cuentas y una calculadora, disponible en la lección y en la batalla -->
 <button class="padfab" id="padBtn" hidden aria-expanded="false" aria-controls="pad">✎ Borrador</button>
 <aside class="pad" id="pad" hidden aria-label="Borrador">
-  <div class="padhead"><b>Borrador</b><span class="small" id="padWhere"></span><button class="pill" id="padClose" aria-label="Cerrar el borrador">Cerrar</button></div>
+  <div class="padhead"><b>Borrador</b><span class="small" id="padWhere"></span><button class="pill" id="padClose" aria-label="Cerrar el borrador">Volver</button></div>
+  <div class="padq" id="padQ" hidden></div>
+  <textarea id="padText" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="Hacé tus cuentas acá. Cada ejercicio tiene su hoja nueva."></textarea>
   <div class="padkeys" id="padKeys"></div>
-  <textarea id="padText" spellcheck="false" placeholder="Escribí acá tus cuentas, como en una hoja. Se guarda solo, una hoja por región."></textarea>
-  <div class="padcalc">
-    <label class="small" for="padExpr">Calculadora</label>
-    <div class="padrow"><input id="padExpr" autocomplete="off" placeholder="Ej: (−3)^3 + 2·(−3)^2 − 5 o x^2 − 5x + 6"><button class="go" id="padEq">=</button></div>
+  <details class="padcalc">
+    <summary>Calculadora</summary>
+    <div class="padrow"><input id="padExpr" autocomplete="off" autocapitalize="off" placeholder="Ej: (−3)^3 + 2·(−3)^2 o x^2 − 5x + 6"><button class="go" id="padEq">=</button></div>
     <div class="padrow padx"><label class="small" for="padX">Probar con x =</label><input id="padX" inputmode="decimal" value="2"><span class="small padhint">Cambiá x y apretá = para probar valores.</span></div>
     <div class="padres" id="padRes" aria-live="polite"></div>
-  </div>
-  <div class="padfoot"><button class="ghost" id="padClear">Borrar la hoja</button><span class="small">Tocá un resultado para pegarlo en la hoja.</span></div>
+    <p class="small">Tocá un resultado para pegarlo en la hoja.</p>
+  </details>
+  <div class="padfoot"><button class="ghost" id="padClear">Borrar la hoja</button></div>
 </aside>
 
 <div class="ov" id="ov" hidden><div class="box" id="box" role="dialog" aria-modal="true"></div></div>

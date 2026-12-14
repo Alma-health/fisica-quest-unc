@@ -7,6 +7,7 @@ const $ = id => document.getElementById(id);
 const pad = $('pad'), btn = $('padBtn'), txt = $('padText');
 const KEY = 'fq-borrador';
 let notes = {}; try { notes = JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) {}
+for (const k of Object.keys(notes)) if (!/^[ql]:/.test(k)) delete notes[k]; // hojas de la versión anterior
 let where = '';
 
 // ---------- calculadora ----------
@@ -88,11 +89,11 @@ function insert(t) {
 }
 function store() { notes[where] = txt.value; if (!txt.value) delete notes[where]; try { localStorage.setItem(KEY, JSON.stringify(notes)) } catch (e) {} }
 
-const KEYS = ['²', '³', '^', '√', '·', '÷', '−', '+', '=', '(', ')', 'x', 'y', 'π', '±', '≤', '≥', '≠', '½', '→'];
+const KEYS = ['x', '²', '^', '√', '(', ')', '·', '÷', '−', '+', '=', 'π', '±', '≤', '≥', '≠', '→'];
 $('padKeys').innerHTML = KEYS.map(k => `<button type="button" data-k="${k}">${k}</button>`).join('');
 // mousedown + preventDefault: el foco se queda en el campo donde estabas escribiendo
 $('padKeys').addEventListener('mousedown', e => { if (e.target.dataset.k) e.preventDefault() });
-$('padKeys').addEventListener('click', e => { const k = e.target.dataset.k; if (k) insert(k === '^' ? '^' : k) });
+$('padKeys').addEventListener('click', e => { const k = e.target.dataset.k; if (k) insert(k) });
 txt.addEventListener('input', store);
 $('padEq').addEventListener('click', run);
 $('padExpr').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); run() } });
@@ -100,27 +101,61 @@ $('padX').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventD
 $('padRes').addEventListener('click', e => { const l = e.target.closest('.padline'); if (l?.dataset.v) { txt.value += (txt.value && !txt.value.endsWith('\n') ? '\n' : '') + l.dataset.v + '\n'; store() } });
 $('padClear').addEventListener('click', () => { if (!txt.value || confirm('¿Borrar todo lo que escribiste en esta hoja?')) { txt.value = ''; store() } });
 
-// ---------- abrir y cerrar ----------
-function open(on) {
-  pad.hidden = !on; btn.setAttribute('aria-expanded', on); document.body.classList.toggle('padon', on);
-  if (on) { sync(); txt.focus({ preventScroll: true }) }
-}
+// ---------- qué hoja va ----------
+// En la batalla, una hoja por ejercicio: cuando aparece una pregunta nueva, la hoja empieza vacía.
+// Solo se guarda la del ejercicio actual (si cerrás y volvés al mismo ejercicio, sigue ahí).
+// En la lección, una hoja por región.
+const hash = t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) };
+function keyOf(c) { return c.b ? 'q:' + hash(c.b.q.q) : 'l:' + c.s.id + ':' + c.i }
 function sync() {
   const c = FQ.ctx?.(); if (!c?.s) return;
-  const k = c.s.id + ':' + c.i;
-  if (k !== where) { where = k; txt.value = notes[k] || ''; $('padRes').innerHTML = '' }
-  $('padWhere').textContent = `${c.s.short} · ${c.i + 1}. ${c.s.REG[c.i].n}`;
+  const k = keyOf(c);
+  if (k !== where) {
+    if (k.startsWith('q:')) for (const o of Object.keys(notes)) if (o.startsWith('q:') && o !== k) delete notes[o];
+    where = k; txt.value = notes[k] || ''; $('padRes').innerHTML = ''; store();
+  }
+  $('padWhere').textContent = c.b ? 'Ejercicio actual' : `Lección · ${c.i + 1}. ${c.s.REG[c.i].n}`;
+  // El enunciado queda arriba de la hoja (en el celular la pregunta de atrás queda tapada).
+  const q = $('padQ');
+  if (c.b) {
+    q.innerHTML = `<div class="padqt">${c.b.q.q}</div>` + (c.b.done ? '<p class="small">Ya respondiste. Cerrá el borrador para ver la corrección.</p>'
+      : `<div class="padopts">${c.b.q.opts.map((o, j) => `<button type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="small padhint2">Tocá una opción para responder.</p>`);
+    q.hidden = false;
+  } else q.hidden = true;
 }
+$('padQ').addEventListener('click', e => {
+  const b = e.target.closest('[data-j]'); if (!b) return;
+  open(false); document.querySelector(`#opts .opt[data-j="${b.dataset.j}"]`)?.click();
+});
+
+// ---------- abrir y cerrar ----------
+const small = () => matchMedia('(max-width: 900px)').matches;
+function open(on) {
+  pad.hidden = !on; btn.setAttribute('aria-expanded', on); document.body.classList.toggle('padon', on);
+  if (on) { sync(); fit(); if (!small()) txt.focus({ preventScroll: true }) } // en el celular no abre el teclado solo
+}
+// Con el teclado del celular abierto, la hoja se achica al espacio visible en vez de quedar tapada.
+const vv = window.visualViewport;
+function fit() {
+  if (pad.hidden || !vv || !small()) { pad.style.height = ''; pad.style.top = ''; return }
+  pad.style.height = vv.height + 'px'; pad.style.top = vv.offsetTop + 'px';
+}
+vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit);
+// Mientras escribís, se esconden la calculadora y el pie para que la hoja tenga más lugar.
+pad.addEventListener('focusin', e => pad.classList.toggle('typing', e.target === txt));
+pad.addEventListener('focusout', () => setTimeout(() => { if (document.activeElement !== txt) pad.classList.remove('typing') }, 50));
+
 btn.addEventListener('click', () => open(pad.hidden));
 $('padClose').addEventListener('click', () => open(false));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pad.hidden && $('ov').hidden) open(false) });
 
-// El botón aparece solo en la lección y en la batalla; al cambiar de región, la hoja cambia.
+// El botón aparece solo en la lección y en la batalla. Si cambia la pregunta con el borrador abierto, cambia la hoja.
 function onView() {
   const c = FQ.ctx?.(), show = !!c?.view;
   btn.hidden = !show; if (!show) open(false); else if (!pad.hidden) sync();
 }
 const mo = new MutationObserver(onView);
 for (const id of ['lesson', 'battle', 'home', 'map']) mo.observe($(id), { attributes: true, attributeFilter: ['hidden'] });
+new MutationObserver(() => { if (!pad.hidden) sync() }).observe($('qcard'), { childList: true });
 onView();
 })();
