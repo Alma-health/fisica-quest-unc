@@ -160,7 +160,7 @@ function videos() {
   el.innerHTML = `<p class="howt">${ids.length ? 'Videos de Gerson Profe para este ejercicio' : 'Buscá un video de este tema'}</p>` + vidBlock(v, ids);
   el.hidden = false; el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
-FQ.ctx = () => ({ s: cur, i: B && !$('battle').hidden ? B.i : LI, view: ['lesson', 'battle'].find(v => !$(v).hidden) || '' });
+FQ.ctx = () => ({ s: cur, i: B && !$('battle').hidden ? B.i : LI, b: B && !$('battle').hidden ? B : null, view: ['lesson', 'battle'].find(v => !$(v).hidden) || '' });
 function steps() { return FQ.how[cur.id]?.[B.i]?.[B.last] || null }
 function stepsHTML() {
   const s = steps(); if (!s) return '';
