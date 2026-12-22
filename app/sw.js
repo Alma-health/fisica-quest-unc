@@ -1,6 +1,6 @@
 // Service worker de Física Quest UNC: la app funciona sin conexión.
 // Al cambiar cualquier archivo de la app, subí VERSION para que los usuarios reciban la actualización.
-const VERSION = 'fq-v13';
+const VERSION = 'fq-v14';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/helpers.js', './js/sprites.js', './assets/sprites/mago.webp',
@@ -20,7 +20,7 @@ const SHELL = [
   './js/metodos/07-fisica-general-1.js',
   './js/lecciones/01-nivelacion.js', './js/lecciones/02-algebra-1.js', './js/lecciones/03-analisis-1.js',
   './js/lecciones/04-intro-fisica.js', './js/lecciones/05-algebra-2.js', './js/lecciones/06-analisis-2.js',
-  './js/lecciones/07-fisica-general-1.js', './js/videos.js', './js/borrador.js',
+  './js/lecciones/07-fisica-general-1.js', './js/videos.js', './js/borrador.js', './js/despiece.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png',
 ];
