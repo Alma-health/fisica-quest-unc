@@ -305,3 +305,39 @@ body.padon{padding-right:400px}
 .ejr{margin:8px 0;padding:8px 12px;border-radius:10px;background:rgba(159,203,168,.12);color:var(--ink)}
 .ejr b{color:var(--ok)}
 .ejo{margin-top:4px}
+
+/* ---------- despiece (vista explotada) de las ecuaciones de Nivelación: js/despiece.js ---------- */
+.dsp{margin:12px 0 6px;padding:14px 16px 12px;border-radius:18px;background:rgba(0,0,0,.26);border:1px solid var(--line)}
+.xpbox{padding:0;background:none;border:0}.xpbox .dsp{margin:0}
+.xp-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.xpt{margin:0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.xps{display:flex;align-items:center;gap:10px;margin:6px 0 2px}
+.xps input{flex:1;accent-color:var(--accent);min-height:32px}
+.xstage{perspective:1100px;perspective-origin:50% 0;margin-top:8px}
+.xstack{position:relative;transform-style:preserve-3d;transform-origin:50% 0}
+.xlay{position:absolute;left:0;right:0;top:0;z-index:calc(20 - var(--i));padding:10px 12px 12px;border-radius:14px;
+  background:#251b17;border:1px solid var(--line2);box-shadow:0 14px 28px -16px #000}
+.xlay:first-child{background:#2b201b}
+.xlt{margin:0 0 8px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.xrow,.xgrp{display:flex;flex-wrap:wrap;gap:10px 6px;justify-content:center;align-items:flex-start}
+.xsep{flex-basis:100%;height:0;border-top:1px dashed var(--line2);margin:0}
+.xgap{width:8px}
+.xc{--c:var(--c2);display:inline-flex;flex-direction:column;align-items:center;gap:4px;max-width:160px;text-align:center;outline:none}
+.xh{font:400 19px/1.25 var(--serif);padding:3px 10px 4px;border-radius:10px;background:var(--glass2);border:1px solid var(--line2);
+  box-shadow:inset 0 -2px 0 var(--c);color:var(--ink);white-space:nowrap;transition:background-color .25s var(--ease)}
+.xl2{font-size:11.5px;line-height:1.3;color:var(--c)}
+.xc:hover .xh,.xc:focus .xh{background:color-mix(in srgb,var(--c) 24%,transparent)}
+.x-all{--c:var(--ink)}.x-all .xh{font-size:21px}
+.x-mem{--c:#8FD3FF}.x-rel,.x-op{--c:var(--mute)}.x-rel .xh,.x-op .xh,.x-sg .xh{min-width:34px;text-align:center}
+.x-l2,.x-ex{--c:#C9A6FF}.x-l1,.x-va{--c:var(--ok)}.x-in,.x-nu{--c:var(--accent)}.x-cf,.x-k{--c:#E8C872}
+.x-fr,.x-nm,.x-rt{--c:#7FD4C8}.x-dn{--c:#F2A65A}.x-pa,.x-pr{--c:#F2A0C0}.x-sg{--c:var(--bad)}.x-fn{--c:#8FD3FF}
+.x-ex .xh{font-size:15px}
+.xnote{margin:8px 0 0;font-size:12px;color:var(--mute);text-align:center}
+.xfi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0 4px}
+.xfi div{background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:7px 10px}
+.xfi dt{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.xfi dd{margin:2px 0 0;font-size:14px;line-height:1.35;color:var(--ink)}
+.xhelp{margin:6px 0 0}
+.dsp.open .xhelp{display:none}
+@media (max-width:600px){.xc{max-width:118px}.xh{font-size:17px;padding:3px 8px}.x-all .xh{font-size:18px;white-space:normal}.xlay{padding:9px 8px 10px}}
+.xbox{display:inline-flex;flex-wrap:wrap;gap:8px 4px;justify-content:center;align-items:flex-start;padding:6px 6px 5px;border-radius:12px;border:1px dashed var(--line2);background:rgba(243,233,220,.025)}

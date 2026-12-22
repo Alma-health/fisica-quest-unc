@@ -123,7 +123,8 @@ function exampleHTML(s, i, k, avoid) {
   const q = example(s, i, k, avoid);
   if (!q) return '<p class="small">Este tipo de pregunta no tiene otro ejemplo distinto: mirá los pasos de «Explicámelo fácil».</p>';
   const steps = q.an?.p || expSteps(q.exp);
-  return `<div class="ej"><p class="ejt">Ejemplo resuelto</p><div class="ejq">${q.q}</div>`
+  const xp = s.id === 'nivelacion' ? FQ.xp?.html(q) || '' : '';
+  return `<div class="ej"><p class="ejt">Ejemplo resuelto</p><div class="ejq">${q.q}</div>${xp}`
     + `<ol class="ejp">${steps.map(p => `<li>${p}</li>`).join('')}</ol>`
     + `<p class="ejr">Respuesta: <b>${q.ok}</b></p>${q.an?.p ? `<p class="small">${q.exp}</p>` : ''}`
     + `<button type="button" class="pill ejo" data-ej="${i}:${k}">Ver otro ejemplo</button></div>`;
@@ -164,7 +165,7 @@ function nextQ() {
   B.last = k; B.q = gs[k](); B.done = false; B.hint = false;
   $('qcard').innerHTML = B.q.q; $('qcard').classList.remove('anat');
   $('opts').innerHTML = B.q.opts.map((o, j) => `<button class="opt" data-j="${j}"><span class="small">${j + 1}</span> ${o}</button>`).join('');
-  $('fb').hidden = true; $('how').hidden = true; $('anat').hidden = true; $('vids').hidden = true; $('ej').hidden = true; $('ejBtn').hidden = false; $('vidBtn').hidden = !FQ.vid?.[cur.id]?.[B.i]; $('hintBtn').hidden = !steps(); $('anatBtn').hidden = !B.q.an;
+  $('fb').hidden = true; $('how').hidden = true; $('anat').hidden = true; $('vids').hidden = true; $('ej').hidden = true; $('xp').hidden = true; $('xpBtn').hidden = !(cur.id === 'nivelacion' && FQ.xp?.ok(B.q)); $('ejBtn').hidden = false; $('vidBtn').hidden = !FQ.vid?.[cur.id]?.[B.i]; $('hintBtn').hidden = !steps(); $('anatBtn').hidden = !B.q.an;
 }
 // Anatomía del problema (js/materias, 5.º argumento de Q): datos, qué te piden, tipo, trampa y pasos con los números de esta pregunta.
 // Antes de responder, la resolución queda plegada: abrirla cuenta como ayuda. Después de responder se muestra entera.
@@ -184,6 +185,14 @@ function anatomy() {
 // Explicación fácil del tipo de problema actual (js/metodos): [qué te piden, "Imaginalo así", [pasos]], o null si no hay.
 // Video del tipo de ejercicio actual. Mirar un video no cuenta como ayuda: no se pierde la racha.
 // Ejemplo del mismo tipo con otros números. No cuenta como ayuda: no corta la racha.
+// Despiece (js/despiece.js): la ecuación de esta pregunta separada en capas, con un cartel por pieza.
+// Solo dice qué es cada parte, no la resuelve: no cuenta como ayuda.
+function exploded() {
+  const el = $('xp'); if (!el.hidden) { el.hidden = true; return }
+  const h = cur.id === 'nivelacion' && FQ.xp?.html(B.q); if (!h) return;
+  el.innerHTML = h; el.hidden = false;
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
 function showExample() {
   const el = $('ej'); if (!el.hidden) { el.hidden = true; return }
   el.innerHTML = exampleHTML(cur, B.i, B.last, B.q.q); el.hidden = false;
@@ -267,6 +276,7 @@ $('hintBtn').addEventListener('click', hint);
 $('anatBtn').addEventListener('click', anatomy);
 $('vidBtn').addEventListener('click', videos);
 $('ejBtn').addEventListener('click', showExample);
+$('xpBtn').addEventListener('click', exploded);
 // "toggle" no burbujea: se escucha en captura. Abrir la resolución antes de responder cuenta como ayuda.
 $('anat').addEventListener('toggle', e => { if (e.target.open && B && !B.done) B.hint = true }, true);
 $('reset').addEventListener('click', () => showOv('<h2>¿Borrar progreso?</h2><p>Se pierden tu XP y las regiones superadas de todas las materias.</p><div class="row"><button class="go" data-a="reset-yes">Sí, borrar</button><button class="ghost" data-a="cancel">Cancelar</button></div>'));
@@ -290,6 +300,7 @@ document.addEventListener('keydown', e => {
   else if (!B.done && (e.key === 'p' || e.key === 'P')) hint();
   else if (!B.done && (e.key === 'a' || e.key === 'A')) anatomy();
   else if (!B.done && (e.key === 'e' || e.key === 'E')) showExample();
+  else if (!B.done && (e.key === 'd' || e.key === 'D')) exploded();
 });
 
 // Solo para pruebas automáticas en el navegador: la respuesta correcta de la pregunta actual.
