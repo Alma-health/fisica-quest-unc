@@ -11,14 +11,15 @@ const TERMS = [
   { cuat: 2, name: '2° cuatrimestre', note: 'Se desbloquean con sus correlativas del plan 2010.' },
 ];
 const KEY = 'fqunc1';
-const TITLES = ['Aprendiz', 'Iniciado', 'Calculista', 'Hechicero', 'Mago', 'Gran Mago', 'Archimago'];
+const TITLES = ['Aprendiz', 'Iniciado', 'Calculista', 'Cazador', 'Espadachín', 'Maestro', 'Leyenda'];
 const XPL = 120, HEARTS = 5;
 
-// ---------- sprites: spr(r, boss) y WIZ están en js/sprites.js ----------
+// ---------- sprites: enemigo(), spr(), HEROE, RETRATO y SELLO están en js/sprites.js ----------
 
 // ---------- estado ----------
+// last: última región abierta {s, i}. miss: tipos de ejercicio fallados, miss[materia][región][tipo] = 1 a 3.
 // st = { v, xp (global), free (modo libre), subj: {id: {done:[], best:{}}}, imp: [claves viejas ya importadas] }
-const fresh = () => ({ v: 1, xp: 0, free: false, subj: {}, imp: [] });
+const fresh = () => ({ v: 1, xp: 0, free: false, subj: {}, imp: [], last: null, miss: {} });
 let st = fresh();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)) } catch (e) {} };
 const prog = s => st.subj[s.id] || (st.subj[s.id] = { done: [], best: {} });
@@ -46,6 +47,14 @@ function migrate() {
   }
 }
 
+// ---------- repaso: lo que se falla vuelve a aparecer más seguido hasta que sale bien ----------
+const missOf = (s, i) => st.miss?.[s.id]?.[i] || {};
+const missCount = (s, i) => Object.values(missOf(s, i)).filter(n => n > 0).length;
+function anotar(s, i, k, bien) {
+  const m = ((st.miss ||= {})[s.id] ||= {})[i] ||= {}, n = Math.max(0, Math.min(3, (m[k] || 0) + (bien ? -1 : 1)));
+  if (n) m[k] = n; else delete m[k];
+}
+
 // ---------- vistas ----------
 const $ = id => document.getElementById(id);
 let cur = null, B = null;
@@ -54,10 +63,20 @@ function show(view) { for (const v of ['home', 'map', 'lesson', 'battle']) $(v).
 
 function heroHTML(extra) {
   const lv = Math.floor(st.xp / XPL) + 1, ttl = TITLES[Math.min(lv - 1, TITLES.length - 1)];
-  return `${WIZ}<div><b>${ttl} · nivel ${lv}</b><div class="small">${st.xp} XP · ${extra}</div><div class="xp"><i style="width:${(st.xp % XPL) / XPL * 100}%"></i></div></div>`;
+  return `${RETRATO}<div><b>${ttl} · nivel ${lv}</b><div class="small">${st.xp} XP · ${extra}</div><div class="xp"><i style="width:${(st.xp % XPL) / XPL * 100}%"></i></div></div>`;
+}
+
+// la próxima región para jugar: sigue en la última materia si todavía le falta algo
+function proxima() {
+  const falta = s => s.REG.findIndex((r, i) => regionOpen(s, i) && !prog(s).done.includes(i));
+  const ult = st.last && byId[st.last.s];
+  for (const s of [ult, ...SUBJ]) if (s && unlocked(s) && falta(s) >= 0) return { s, i: falta(s) };
+  return null;
 }
 
 function renderHome() {
+  const p = proxima(), c = $('contBtn'); c.hidden = !p;
+  if (p) { c.dataset.s = p.s.id; c.dataset.i = p.i; c.innerHTML = `<span>${st.xp ? 'Continuar' : 'Empezar'}</span><small>${p.s.short} · ${p.i + 1}. ${p.s.REG[p.i].n}</small>` }
   const tot = SUBJ.reduce((a, s) => a + s.REG.length, 0), dn = SUBJ.reduce((a, s) => a + doneCount(s), 0);
   $('heroHome').innerHTML = heroHTML(`${dn} de ${tot} regiones`);
   $('freeBtn').setAttribute('aria-pressed', st.free);
@@ -68,7 +87,7 @@ function renderHome() {
 function worldHTML(s) {
   const open = unlocked(s), n = doneCount(s), T = s.REG.length, done = n === T;
   const status = done ? '<span class="tag ok">Completa</span>' : open ? `<span class="tag">${n ? 'En curso' : 'Jugar'}</span>` : `<span class="tag lock">🔒 Necesita ${names(s.req)}</span>`;
-  return `<button class="world" data-s="${s.id}" style="--c:${s.color}" ${open ? '' : 'disabled'} aria-label="${s.name}: ${n} de ${T} regiones${open ? '' : ', bloqueada'}">
+  return `<button class="world" data-s="${s.id}" ${open ? '' : 'disabled'} aria-label="${s.name}: ${n} de ${T} regiones${open ? '' : ', bloqueada'}">
     <span class="wbadge">${s.glyph}</span><h3>${s.name}</h3><span class="small wsub">${T} regiones</span>
     <span class="wfoot"><span class="meter"><i style="width:${n / T * 100}%"></i></span>
     <span class="wstat"><span>${n}/${T} · <span class="stars">★</span> ${starsOf(s)}/${3 * T}</span>${status}</span></span></button>`;
@@ -81,9 +100,10 @@ function renderMap() {
   $('mapTitle').textContent = s.name;
   $('mapDesc').textContent = s.desc;
   $('heroMap').innerHTML = heroHTML(`${doneCount(s)} de ${s.REG.length} regiones`);
+  const sig = s.REG.findIndex((r, i) => regionOpen(s, i) && !p.done.includes(i));
   $('road').innerHTML = s.REG.map((r, i) => {
-    const open = regionOpen(s, i), done = p.done.includes(i);
-    return `<button class="node" data-i="${i}" ${open ? '' : 'disabled'}><span class="badge" style="--c:${r.c}">${r.g}</span><span><h3>${i + 1} · ${r.n}</h3><div class="t">${r.t}</div></span><span class="st">${open ? spr(r, true) : ''}${done ? `<span class="stars">${starStr(stars(p.best[i] || 1))}</span>` : open ? 'Jugar' : 'Bloqueada'}</span></button>`;
+    const open = regionOpen(s, i), done = p.done.includes(i), rep = missCount(s, i);
+    return `<button class="node${done ? ' hecha' : ''}${i === sig ? ' sig' : ''}" data-i="${i}" ${open ? '' : 'disabled'}><span class="badge">${r.g}</span><span><h3>${i + 1} · ${r.n}</h3><div class="t">${r.t}</div>${rep ? `<div class="rep">↻ ${rep} ${rep > 1 ? 'tipos' : 'tipo'} de ejercicio para repasar</div>` : ''}</span><span class="st">${done ? `<span class="stars">${starStr(stars(p.best[i] || 1))}</span>` : open ? '<span class="jugar">Jugar</span>' : '🔒<span class="oculto">Bloqueada</span>'}</span></button>`;
   }).join('');
 }
 
@@ -152,19 +172,30 @@ function lessonGo() { if (LB) show('battle'); else openRegion(LI) }
 
 // ---------- batalla ----------
 function openRegion(i) {
-  B = { i, ei: 0, hp: 3, max: 3, hearts: HEARTS, streak: 0, last: -1, ok: 0, tot: 0, xp0: st.xp };
+  st.last = { s: cur.id, i }; save();
+  B = { i, ei: 0, mal: new Set(), hp: 3, max: 3, hearts: HEARTS, streak: 0, last: -1, ok: 0, tot: 0, xp0: st.xp };
   show('battle');
   $('rname').innerHTML = `<small>${cur.short}</small>${i + 1} · ${cur.REG[i].n}`;
-  $('wizB').innerHTML = WIZ; setEnemy(); nextQ();
+  $('wizB').innerHTML = HEROE; setEnemy(); nextQ();
 }
-function setEnemy() { const r = cur.REG[B.i], boss = B.ei === 2; B.max = boss ? 5 : 3; B.hp = B.max; $('ename').textContent = r.e[B.ei] + (boss ? ' (jefe)' : ''); $('esvg').innerHTML = spr(r, boss); $('eleft').textContent = `Enemigo ${B.ei + 1} de 3`; drawBars() }
-function drawBars() { $('hpbar').style.width = (B.hp / B.max * 100) + '%'; $('hearts').textContent = '♥'.repeat(B.hearts) + '♡'.repeat(HEARTS - B.hearts); $('hearts').setAttribute('aria-label', `${B.hearts} de ${HEARTS} vidas`); $('combo').textContent = B.streak >= 2 ? `Racha de ${B.streak}${B.streak >= 3 ? ' · golpe crítico' : ''}` : '' }
+// Franja que cruza la batalla en los momentos fuertes. Dura un segundo y no frena nada.
+let corteT = 0;
+function corte(txt, quien, img) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = $('cut'); clearTimeout(corteT); c.hidden = true; void c.offsetWidth;
+  c.className = 'cut ' + quien; c.innerHTML = `<div>${img}<b>${txt}</b></div>`; c.hidden = false; corteT = setTimeout(() => c.hidden = true, 1150);
+}
+function setEnemy() { const r = cur.REG[B.i], boss = B.ei === 2, en = enemigo(B.i, B.ei); B.max = boss ? 5 : 3; B.hp = B.max; $('ename').textContent = r.e[B.ei] + ''; $('esvg').innerHTML = spr(en); $('eleft').textContent = `${en.n} · ${boss ? 'jefe' : `enemigo ${B.ei + 1} de 3`}`;
+  $('arena').className = 'arena entra' + (boss ? ' jefe' : ''); if (boss) corte('Jefe de la región', 'malo', spr(en)); drawBars() }
+function drawBars() { $('hpbar').style.width = (B.hp / B.max * 100) + '%'; $('hearts').textContent = '♥'.repeat(B.hearts) + '♡'.repeat(HEARTS - B.hearts); $('hearts').setAttribute('aria-label', `${B.hearts} de ${HEARTS} vidas`); $('combo').textContent = B.streak >= 2 ? `Racha ×${B.streak}` : '' }
 function nextQ() {
   const gs = cur.G[B.i]; let k;
-  do { k = Math.floor(Math.random() * gs.length) } while (gs.length > 1 && k === B.last);
+  // los tipos que se fallaron pesan más en el sorteo; nunca dos veces seguidas el mismo
+  const m = missOf(cur, B.i), bolsa = gs.flatMap((g, j) => gs.length > 1 && j === B.last ? [] : Array(1 + 2 * (m[j] || 0)).fill(j));
+  k = bolsa[Math.floor(Math.random() * bolsa.length)]; $('qtag').hidden = !m[k];
   B.last = k; B.q = gs[k](); B.done = false; B.hint = false;
   $('qcard').innerHTML = B.q.q; $('qcard').classList.remove('anat');
-  $('opts').innerHTML = B.q.opts.map((o, j) => `<button class="opt" data-j="${j}"><span class="small">${j + 1}</span> ${o}</button>`).join('');
+  $('opts').innerHTML = B.q.opts.map((o, j) => `<button class="opt" data-j="${j}"><span class="small">${j + 1}</span><span>${o}</span></button>`).join('');
   $('fb').hidden = true; $('how').hidden = true; $('anat').hidden = true; $('vids').hidden = true; $('ej').hidden = true; $('xp').hidden = true; $('xpBtn').hidden = !(cur.id === 'nivelacion' && FQ.xp?.ok(B.q)); $('ejBtn').hidden = false; $('vidBtn').hidden = !FQ.vid?.[cur.id]?.[B.i]; $('hintBtn').hidden = !steps(); $('anatBtn').hidden = !B.q.an;
 }
 // Anatomía del problema (js/materias, 5.º argumento de Q): datos, qué te piden, tipo, trampa y pasos con los números de esta pregunta.
@@ -226,14 +257,15 @@ function hint() {
 function answer(j) {
   if (B.done) return; B.done = true; B.tot++;
   const good = B.q.opts[j] === B.q.ok;
+  if (!good) B.mal.add(B.last); if (!good || !B.hint) anotar(cur, B.i, B.last, good);
   [...$('opts').children].forEach((b, x) => { b.disabled = true; if (B.q.opts[x] === B.q.ok) b.classList.add('ok'); else if (x === j) b.classList.add('no') });
   let msg;
   if (good) {
     B.ok++; if (!B.hint) B.streak++; const dmg = !B.hint && B.streak >= 3 ? 2 : 1; B.hp = Math.max(0, B.hp - dmg); st.xp += dmg === 2 ? 15 : 10;
     msg = `<p><b>${dmg === 2 ? '¡Golpe crítico!' : '¡Correcto!'}</b> ${dmg === 2 ? '−2' : '−1'} de vida al enemigo.</p>`;
-    const a = $('arena'); a.classList.remove('hit'); void a.offsetWidth; a.classList.add('hit');
-    if (B.hp === 0) msg += `<p><b>Derrotaste a ${cur.REG[B.i].e[B.ei]}.</b></p>`;
-  } else { B.streak = 0; B.hearts--; msg = `<p><b>Fallaste.</b> La respuesta era <b>${B.q.ok}</b>. Perdés una vida.</p>` }
+    const a = $('arena'); a.classList.remove('hit', 'entra', 'dolor'); void a.offsetWidth; a.classList.add('hit'); if (dmg === 2) corte('¡Golpe crítico!', 'bueno', RETRATO);
+    if (B.hp === 0) a.classList.add('ko'); if (B.hp === 0) msg += `<p><b>Derrotaste a ${cur.REG[B.i].e[B.ei]}.</b></p>`;
+  } else { B.streak = 0; B.hearts--; msg = `<p><b>Fallaste.</b> La respuesta era <b>${B.q.ok}</b>. Perdés una vida. Este tipo de ejercicio te va a volver a tocar para que lo practiques.</p>`; const a = $('arena'); a.classList.remove('hit', 'entra', 'dolor'); void a.offsetWidth; a.classList.add('dolor') }
   drawBars(); save();
   const fb = $('fb'); fb.className = 'fb' + (good ? '' : ' bad'); $('hintBtn').hidden = true; $('how').hidden = true; $('anatBtn').hidden = true; $('anat').hidden = true;
   const an = B.q.an; if (an) $('qcard').classList.add('anat');
@@ -244,16 +276,18 @@ function answer(j) {
 function cont() { if (B.hearts <= 0) return result(false); if (B.hp === 0) { B.ei++; if (B.ei > 2) return result(true); setEnemy() } nextQ() }
 function result(win) {
   const s = cur, i = B.i, r = s.REG[i]; let h;
+  const mal = [...B.mal].map(k => FQ.how[s.id]?.[i]?.[k]?.[0]).filter(Boolean);
+  const repaso = mal.length ? `<div class="repaso"><b>Para repasar</b><ul>${mal.slice(0, 4).map(x => `<li>${x}</li>`).join('')}</ul></div>` : '';
   if (win) {
     const before = SUBJ.filter(x => !st.free && unlocked(x)).map(x => x.id), wasDone = complete(s), p = prog(s);
     if (!p.done.includes(i)) p.done.push(i);
     p.best[i] = Math.max(p.best[i] || 0, B.hearts); st.xp += 50; save();
     const now = complete(s), news = SUBJ.filter(x => !st.free && unlocked(x) && !before.includes(x.id));
     const n = stars(B.hearts);
-    h = `<h2>¡Región superada!</h2><div class="esvg" style="margin:0 auto">${spr(r, true)}</div><p>Venciste a <b>${r.e[2]}</b> con ${B.hearts} vidas: <span class="stars">${starStr(n)}</span></p><p>${B.ok} de ${B.tot} respuestas correctas · +${st.xp - B.xp0} XP (incluye 50 de bonus).</p>`
+    h = `<h2>¡Región superada!</h2><div class="gana">${SELLO}${RETRATO}</div><p>Venciste a <b>${r.e[2]}</b> con ${B.hearts} vidas: <span class="stars">${starStr(n)}</span></p><p>${B.ok} de ${B.tot} respuestas correctas · +${st.xp - B.xp0} XP (incluye 50 de bonus).</p>` + repaso
       + (now && !wasDone ? `<p class="unlock"><b>¡Completaste ${s.name}!</b>${news.length ? ` Se desbloquea${news.length > 1 ? 'n' : ''} ${news.map(x => `<b>${x.name}</b>`).join(' y ')}.` : ''}</p>` : '')
       + `<div class="row">${i < s.REG.length - 1 ? '<button class="go" data-a="next">Siguiente región</button>' : '<button class="go" data-a="home">Mapa del año</button>'}<button class="ghost" data-a="map">Volver a ${s.short}</button></div>`;
-  } else h = `<h2>Te quedaste sin vidas</h2><p>${r.e[B.ei]} sigue en pie. Llegaste con ${B.ok} de ${B.tot} correctas. Leé la lección y volvé a intentar.</p><div class="row"><button class="go" data-a="retry">Reintentar</button><button class="ghost" data-a="scroll">Ver la lección</button><button class="ghost" data-a="map">Volver al mapa</button></div>`;
+  } else h = `<h2>Te quedaste sin vidas</h2><p>${r.e[B.ei]} sigue en pie. Llegaste con ${B.ok} de ${B.tot} correctas. Leé la lección y volvé a intentar.</p>${repaso}<div class="row"><button class="go" data-a="retry">Reintentar</button><button class="ghost" data-a="scroll">Ver la lección</button><button class="ghost" data-a="map">Volver al mapa</button></div>`;
   showOv(h);
 }
 function showOv(h) { $('box').innerHTML = h; $('ov').hidden = false; const f = $('box').querySelector('button'); if (f) f.focus() }
@@ -262,6 +296,7 @@ function toHome() { B = null; cur = null; renderHome(); show('home') }
 
 // ---------- eventos ----------
 $('terms').addEventListener('click', e => { const w = e.target.closest('.world'); if (w && !w.disabled) openSubject(w.dataset.s) });
+$('contBtn').addEventListener('click', e => { const { s, i } = e.currentTarget.dataset; openSubject(s); openLesson(+i) });
 $('freeBtn').addEventListener('click', () => { st.free = !st.free; save(); renderHome() });
 $('toHome').addEventListener('click', toHome);
 $('road').addEventListener('click', e => { const n = e.target.closest('.node'); if (n && !n.disabled) openLesson(+n.dataset.i) });
@@ -307,6 +342,7 @@ document.addEventListener('keydown', e => {
 FQ._peek = () => B && B.q ? B.q.ok : null;
 
 // ---------- arranque ----------
+$('selloHome').innerHTML = $('selloArena').innerHTML = SELLO;
 const start = d => {
   if (d && typeof d.xp === 'number' && d.subj) st = d;
   else { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s.xp === 'number' && s.subj) st = Object.assign(fresh(), s) } catch (e) {} }

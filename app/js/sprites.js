@@ -1,35 +1,19 @@
-// Sprites del juego: ilustraciones (WebP transparentes de 512 px) en assets/sprites/.
-// Hay 4 monstruos que rotan por región (troll, gárgola, diablillo de fuego y demonio), cada uno con
-// su versión de jefe (corona, aura, ojos rojos, cuernos más grandes). El color de la región (r.c)
-// se logra girando el tono de la imagen base, así el diseño no cambia entre regiones.
+// Personajes del juego (WebP en assets/sprites/, recortados con tools/recortar.js).
+// Cada región tiene 3 peleas: ENEMIGOS[0] y [1] son los comunes y ENEMIGOS[2] el jefe.
+// Para sumar un monstruo, agregalo a la lista de su pelea: las regiones se los reparten en orden.
+// mira: hacia dónde mira en la lámina; en la batalla el enemigo siempre queda de frente al héroe.
 (function () {
   const DIR = 'assets/sprites/';
-  // tono y saturación aproximados del color propio de cada ilustración
-  const KINDS = [
-    { f: 'troll', h: 95, s: .55, l: .55 },
-    { f: 'gargola', h: 32, s: .3, l: .68 },
-    { f: 'diablillo', h: 42, s: .9, l: .6 },
-    { f: 'demonio', h: 340, s: .65, l: .58 },
+  const ENEMIGOS = [
+    [{ f: 'bestia', n: 'Demonio de las sombras', mira: 'der' }],
+    [{ f: 'verdugo', n: 'Verdugo infernal', mira: 'izq' }],
+    [{ f: 'soberano', n: 'Soberano ancestral', mira: 'izq' }]
   ];
-  function hsl(hex) {
-    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
-    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
-    if (!d) return { h: 0, s: 0, l };
-    const s = d / (1 - Math.abs(2 * l - 1));
-    const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-    return { h: (h * 60 + 360) % 360, s, l };
-  }
-  // filtro CSS que lleva la ilustración al color de la región
-  function tint(k, c) {
-    const t = hsl(c);
-    let dh = Math.round(t.h - k.h); if (dh > 180) dh -= 360; if (dh < -180) dh += 360;
-    const sat = Math.min(2.4, Math.max(.6, t.s / k.s)), br = Math.min(1.3, Math.max(.85, t.l / k.l));
-    return Math.abs(dh) < 12 && Math.abs(sat - 1) < .25 && Math.abs(br - 1) < .08 ? '' : `filter:hue-rotate(${dh}deg) saturate(${sat.toFixed(2)}) brightness(${br.toFixed(2)})`;
-  }
-  globalThis.spr = function (r, boss) {
-    const i = typeof cur !== 'undefined' && cur && cur.REG ? Math.max(0, cur.REG.indexOf(r)) : 0;
-    const k = KINDS[i % 4];
-    return `<img class="spr" src="${DIR}${k.f}${boss ? '-jefe' : ''}.webp" alt="" draggable="false" style="${tint(k, r.c)}">`;
-  };
-  globalThis.WIZ = `<img class="spr wiz" src="${DIR}mago.webp" alt="" draggable="false">`;
+  globalThis.enemigo = (region, pelea) => { const l = ENEMIGOS[pelea]; return l[region % l.length] };
+  globalThis.spr = e => `<img class="spr${e.mira === 'der' ? ' gira' : ''}" src="${DIR}${e.f}.webp" alt="" draggable="false">`;
+  globalThis.HEROE = `<img class="spr" src="${DIR}heroe.webp" alt="" draggable="false">`;
+  globalThis.RETRATO = `<img class="retrato" src="${DIR}retrato.webp" alt="" draggable="false">`;
+  // círculo mágico dorado, como los de los monstruos
+  const marcas = Array.from({ length: 48 }, (_, i) => `<path d="M100 ${i % 4 ? 13 : 10}V${i % 4 ? 17 : 21}" transform="rotate(${i * 7.5} 100 100)"/>`).join('');
+  globalThis.SELLO = `<svg class="sello" viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="100" cy="100" r="95" stroke-width="1.5"/><circle cx="100" cy="100" r="76" stroke-width="1"/>${marcas}<path d="M100 24 166 138H34ZM100 176 34 62H166Z" stroke-width=".6"/><circle cx="100" cy="100" r="38" stroke-width=".8"/></svg>`;
 })();

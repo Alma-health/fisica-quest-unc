@@ -6,18 +6,14 @@ const { execFileSync } = require('child_process');
 const out = path.join(__dirname, '..', 'app', 'icons');
 fs.mkdirSync(out, { recursive: true });
 
-// El mago del juego (viewBox 80×100), sobre el fondo oscuro cálido de Yasumi.
-const WIZ = '<ellipse cx="40" cy="95" rx="24" ry="5" fill="#000" opacity=".3"/><path d="M18 92 L28 50 L52 50 L62 92 Z" fill="#ff7a59"/><path d="M40 50 L52 50 L62 92 L44 92 Z" fill="#000" opacity=".18"/><circle cx="40" cy="42" r="11" fill="#f2c9a0"/><path d="M33 49 Q40 62 47 49 Z" fill="#eee"/><path d="M21 36 L59 36 L44 3 Z" fill="#2f6fe0"/><path d="M44 3 L59 36 L47 36 Z" fill="#000" opacity=".2"/><circle cx="36" cy="43" r="1.8" fill="#14201f"/><circle cx="44" cy="43" r="1.8" fill="#14201f"/><path d="M64 30 L67 92" stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"/><circle cx="64" cy="27" r="5.5" fill="#D9783A"/>';
-const star = (x, y, r) => `<path d="M${x} ${y - r} L${x + r * .3} ${y - r * .3} L${x + r} ${y} L${x + r * .3} ${y + r * .3} L${x} ${y + r} L${x - r * .3} ${y + r * .3} L${x - r} ${y} L${x - r * .3} ${y - r * .3} Z" fill="#D9783A"/>`;
-
+// El emblema que lleva el héroe en el arnés (círculo con estrella de cuatro puntas), dorado sobre negro.
 // maskable: fondo a sangre y todo el dibujo dentro del círculo seguro (radio 40 %).
 function svg({ maskable }) {
-  const s = maskable ? 2.9 : 3.4, w = 80 * s, h = 100 * s;
-  const bg = maskable ? '<rect width="512" height="512" fill="#1A1210"/>' : '<rect width="512" height="512" rx="112" fill="#1A1210"/>';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${bg}
-<circle cx="256" cy="262" r="${maskable ? 170 : 196}" fill="#2A1D19"/>
-${star(maskable ? 150 : 120, maskable ? 170 : 140, maskable ? 18 : 24)}${star(maskable ? 366 : 396, maskable ? 200 : 180, maskable ? 13 : 17)}${star(maskable ? 162 : 372, maskable ? 320 : 350, maskable ? 10 : 13)}
-<g transform="translate(${256 - w / 2 + (maskable ? 4 : 6)} ${262 - h / 2}) scale(${s})">${WIZ}</g></svg>`;
+  const s = maskable ? .8 : 1, star = (r, k) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4, d = i % 2 ? r * k : r; return (i ? 'L' : 'M') + (Math.sin(a) * d).toFixed(1) + ' ' + (-Math.cos(a) * d).toFixed(1) }).join('') + 'Z';
+  const marcas = Array.from({ length: 24 }, (_, i) => `<path d="M0-186V-170" transform="rotate(${i * 15})"/>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE29A"/><stop offset="1" stop-color="#C98E22"/></linearGradient></defs>
+<rect width="512" height="512"${maskable ? '' : ' rx="112"'} fill="#050505"/>
+<g transform="translate(256 256) scale(${s})"><g fill="none" stroke="#E8B84A"><circle r="198" stroke-width="8"/><circle r="158" stroke-width="4"/><g stroke-width="5">${marcas}</g></g><path d="${star(214, .17)}" fill="url(#o)"/><circle r="22" fill="#050505"/><circle r="10" fill="#FFE29A"/></g></svg>`;
 }
 
 fs.writeFileSync(path.join(out, 'icon.svg'), svg({ maskable: false }));

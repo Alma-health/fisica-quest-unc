@@ -9,7 +9,7 @@
     css: [CDN + 'KaTeX/0.16.9/katex.min.css', 'sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV'],
     letras: ['https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap']
   };
-  const ACENTO = '#F08A45', FOV = 35, RAD = Math.PI / 180;
+  const ACENTO = '#F0BC4A', FOV = 35, RAD = Math.PI / 180;
   const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), suave = t => t * t * (3 - 2 * t);
 

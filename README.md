@@ -17,6 +17,7 @@ juegos/                 los 7 HTML originales (solo referencia)
 test/generadores.test.js
 tools/extraer-materias.js  migración única desde juegos/ (no volver a correrla: pisaría arreglos)
 tools/servir.js         servidor local para probar
+tools/recortar.js       recorta un personaje de su lámina y lo guarda como WebP transparente
 ```
 
 Para agregar o editar preguntas: tocá `app/js/materias/<materia>.js`. Cada generador devuelve `{q, ok, opts, exp}`. Si agregás un generador, agregá también su explicación en la `const K` de `juegos/<materia>.html`, en la misma posición, y corré `node tools/extraer-explicaciones.js` (el test verifica que estén todas).
@@ -90,3 +91,17 @@ git push origin `git subtree split --prefix app main`:gh-pages --force
 ```
 
 Acordate de subir `VERSION` en `app/sw.js` antes de publicar.
+
+## Personajes
+
+El héroe y los monstruos están en `app/assets/sprites/` y se reparten en `app/js/sprites.js`: cada región tiene tres peleas y `ENEMIGOS` tiene una lista por pelea (la tercera es la del jefe).
+
+Para sumar un monstruo:
+
+1. `node tools/recortar.js lamina.webp nombre --caja=0.06,0.04,0.94,0.965 --borrar=0.03,0.05,0.30,0.17` (`--caja` deja afuera el marco; `--borrar` tapa el título).
+2. Agregá `{ f: 'nombre', n: 'Nombre visible', mira: 'izq' }` a la lista que corresponda.
+3. Sumá el archivo a `SHELL` en `app/sw.js` y subí `VERSION`.
+
+## Repaso
+
+Los tipos de ejercicio que se fallan se guardan en `miss` (de 1 a 3 por tipo) y salen más seguido en esa región hasta que se responden bien sin ayuda.
