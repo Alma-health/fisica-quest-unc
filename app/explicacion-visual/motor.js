@@ -7,7 +7,7 @@
     three: [CDN + 'three.js/r128/three.min.js', 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu', () => window.THREE],
     katex: [CDN + 'KaTeX/0.16.9/katex.min.js', 'sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8', () => window.katex],
     css: [CDN + 'KaTeX/0.16.9/katex.min.css', 'sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV'],
-    letras: ['https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap']
+    letras: ['https://fonts.googleapis.com/css2?family=Forum&family=Inter:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap']
   };
   const ACENTO = '#F0BC4A', FOV = 35, RAD = Math.PI / 180;
   const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
