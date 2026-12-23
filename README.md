@@ -12,6 +12,7 @@ app/
   js/materias/*.js      una materia por archivo: solo REG (datos) y G (generadores)
   js/metodos/*.js       explicaciones fáciles por generador (misma forma que G): [qué te piden, analogía, [pasos]]. Se generan desde juegos/ con tools/extraer-explicaciones.js
   js/engine.js          motor: mapas, batalla, sprites, progreso, migración
+  explicacion-visual/   modo «Ver cómo se resuelve»: motor.js, piezas.js, estilo.css y una explicación por archivo en contenido/
 juegos/                 los 7 HTML originales (solo referencia)
 test/generadores.test.js
 tools/extraer-materias.js  migración única desde juegos/ (no volver a correrla: pisaría arreglos)
@@ -20,11 +21,46 @@ tools/servir.js         servidor local para probar
 
 Para agregar o editar preguntas: tocá `app/js/materias/<materia>.js`. Cada generador devuelve `{q, ok, opts, exp}`. Si agregás un generador, agregá también su explicación en la `const K` de `juegos/<materia>.html`, en la misma posición, y corré `node tools/extraer-explicaciones.js` (el test verifica que estén todas).
 
+## Explicación visual (3D)
+
+Después de responder, algunas preguntas muestran **Ver cómo se resuelve**: la cuenta paso a paso con una escena 3D y los números de esa pregunta. Three.js y KaTeX se bajan de cdnjs la primera vez que se abre (ahí hace falta internet) y después quedan guardados.
+
+Para agregar una explicación no se toca el motor:
+
+1. Creá `app/explicacion-visual/contenido/<id>.js`:
+
+```js
+FQ.explicacion({
+  id: 'mi-tema', materia: 'nivelacion', titulo: 'Mi tema',
+  capas: { ejes: ['Ejes', '#A89C90'], curva: ['Curva', '#6FB7E8'] },   // leyenda: clave → [nombre, color]
+  ejemplo: { a: 2 },                                                   // datos de muestra para los tests
+  pasos: ({ a }) => [                                                  // o una lista fija, si no depende de los números
+    { titulo: 'Qué dibuja', latex: `y = ${a}x^2`, resaltado: `${a}`,  // resaltado: pedazo exacto del latex (o lista)
+      texto: 'Qué se hizo y por qué.', datos: ['Dato clave.'], recorda: 'La idea para recordar.',
+      escena: {
+        objetos: [
+          { id: 'graf', tipo: 'grafico', x: [-3, 3], y: [0, 6] },
+          { id: 'c', tipo: 'curva', capa: 'curva', color: '#6FB7E8', f: x => a * x * x, x: [-1.5, 1.5] }
+        ],
+        camara: { centro: [0, 3, 0], caja: [3.5, 3.5], giro: -20, alto: 15 }   // caja: medio ancho y medio alto que tienen que entrar; ángulos en grados
+      } }
+    // … al menos 2 pasos. El mismo id en dos pasos seguidos es el mismo objeto: se transforma de uno a otro.
+  ]
+});
+```
+
+2. Sumá el archivo a `app/index.html` y a `SHELL` en `app/sw.js`, y subí `VERSION`.
+3. Enganchala en el generador de la materia: `return vis(Q(…), 'mi-tema', { a })`.
+4. Corré `node test/explicaciones.test.js`: avisa si falta un campo, si lo resaltado no está en la ecuación o si algún número sale mal.
+
+Piezas: `flecha` y `segmento` (desde, hasta), `punto` (pos), `plano` (centro, u, v), `curva` (f, x), `etiqueta` (pos, texto o latex), `eje` (desde, hasta, nombre), `grilla` y `grafico` (x, y). Los detalles están en `piezas.js`.
+
 ## Uso
 
 ```
 node tools/servir.js          # http://localhost:5173
 node test/generadores.test.js # 5000 llamadas por generador, timeout de 120 s por materia
+node test/explicaciones.test.js # explicaciones visuales
 ```
 
 `index.html` también se puede abrir directo con doble clic (no usa módulos ES).
@@ -48,7 +84,7 @@ node test/generadores.test.js # 5000 llamadas por generador, timeout de 120 s po
 El sitio sale de la rama `gh-pages`, que tiene el contenido de `app/`. Para publicar cambios:
 
 ```
-node test/generadores.test.js && node test/pwa.test.js
+node test/generadores.test.js && node test/explicaciones.test.js && node test/pwa.test.js
 git add -A && git commit -m "…" && git push
 git push origin `git subtree split --prefix app main`:gh-pages --force
 ```

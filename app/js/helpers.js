@@ -73,5 +73,7 @@ const suma=a=>a.map((x,i)=>i?(x<0?' − '+(-x):' + '+x):M(x)).join(''); // [5,�
 function Q(q,ok,wr,exp,an){ok=M(ok);const o=[ok];for(const w of wr){const s=M(w);if(!o.includes(s)&&o.length<4)o.push(s)}
   if(/^−?\d+$/.test(ok)){const v=+ok.replace('−','-');let d=1;while(o.length<4){for(const x of[v+d,v-d]){const s=M(x);if(o.length<4&&!o.includes(s))o.push(s)}d++}}
   return{q,ok,opts:sh(o),exp,an}}
+// vis(pregunta, id, datos) → la misma pregunta, enganchada a una explicación visual (explicacion-visual/contenido) con sus números
+const vis=(q,id,datos)=>{q.vis={id,datos};return q};
 // CQ(lista) → generador que elige una pregunta conceptual fija al azar
 const CQ=list=>()=>{const it=P(list);return Q(it.q,it.ok,it.wr,it.exp,it.an)};
