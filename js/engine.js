@@ -239,7 +239,7 @@ function answer(j) {
   const an = B.q.an; if (an) $('qcard').classList.add('anat');
   const anat = an ? `<details class="steps anat"${good ? '' : ' open'}><summary>Anatomía del problema</summary>${anatHTML(an, true)}</details>` : '';
   const how = steps() ? `<details class="steps"${good || an ? '' : ' open'}><summary>Explicámelo fácil</summary>${stepsHTML()}</details>` : '';
-  fb.innerHTML = `${msg}<p>${B.q.exp}</p>${anat}${how}<button class="go" id="cont">Seguir</button>`; fb.hidden = false; $('cont').focus({ preventScroll: true });
+  fb.innerHTML = `${msg}<p>${B.q.exp}</p>${anat}${how}<div class="fbrow">${FQ.vis?.lista[B.q.vis?.id] ? '<button class="pill" id="evBtn">Ver cómo se resuelve</button>' : ''}<button class="go" id="cont">Seguir</button></div>`; fb.hidden = false; $('cont').focus({ preventScroll: true });
 }
 function cont() { if (B.hearts <= 0) return result(false); if (B.hp === 0) { B.ei++; if (B.ei > 2) return result(true); setEnemy() } nextQ() }
 function result(win) {
@@ -266,7 +266,7 @@ $('freeBtn').addEventListener('click', () => { st.free = !st.free; save(); rende
 $('toHome').addEventListener('click', toHome);
 $('road').addEventListener('click', e => { const n = e.target.closest('.node'); if (n && !n.disabled) openLesson(+n.dataset.i) });
 $('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) answer(+b.dataset.j) });
-$('fb').addEventListener('click', e => { if (e.target.id === 'cont') cont() });
+$('fb').addEventListener('click', e => { if (e.target.id === 'cont') cont(); else if (e.target.id === 'evBtn') FQ.vis.abrir(B.q.vis) });
 $('back').addEventListener('click', toMap);
 $('scrollBtn').addEventListener('click', () => openLesson(B.i, true));
 $('lback').addEventListener('click', () => LB ? show('battle') : toMap());
@@ -296,7 +296,7 @@ document.addEventListener('keydown', e => {
   if (!B || $('battle').hidden) return;
   if (e.target.closest?.('input, textarea, [contenteditable]')) return; // escribiendo en el borrador
   if (!B.done && e.key >= '1' && e.key <= '4') answer(+e.key - 1);
-  else if (B.done && e.key === 'Enter' && document.activeElement.id !== 'cont') cont();
+  else if (B.done && e.key === 'Enter' && !document.activeElement.closest('button, summary')) cont();
   else if (!B.done && (e.key === 'p' || e.key === 'P')) hint();
   else if (!B.done && (e.key === 'a' || e.key === 'A')) anatomy();
   else if (!B.done && (e.key === 'e' || e.key === 'E')) showExample();
