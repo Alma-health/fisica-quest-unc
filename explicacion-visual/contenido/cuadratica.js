@@ -2,10 +2,10 @@
 // datos: las raíces r y s (distintas).
 FQ.explicacion({
   id: 'cuadratica', materia: 'nivelacion', titulo: 'Ecuación cuadrática',
-  capas: { ejes: ['Ejes y números', '#A89C90'], curva: ['Curva', '#6FB7E8'], nivel: ['Nivel 0', '#9FCBA8'], pasos: ['Centro y pasos', '#E8C872'], solucion: ['Soluciones', '#F08A45'], valores: ['Nombres y valores', '#F3E9DC'] },
+  capas: { ejes: ['Ejes y números', '#A89C90'], curva: ['Curva', '#6FB7E8'], nivel: ['Nivel 0', '#9FCBA8'], pasos: ['Centro y pasos', '#C9A6FF'], solucion: ['Soluciones', '#F0BC4A'], valores: ['Nombres y valores', '#F3E9DC'] },
   ejemplo: { r: -1, s: 3 },
   pasos({ r, s }) {
-    const { n, p, lineal } = FQ.vis.tex, AZUL = '#6FB7E8', VERDE = '#9FCBA8', AM = '#E8C872', AC = '#F08A45', num = x => M(String(x).replace('.', ','));
+    const { n, p, lineal } = FQ.vis.tex, AZUL = '#6FB7E8', VERDE = '#9FCBA8', AM = '#C9A6FF', AC = '#F0BC4A', num = x => M(String(x).replace('.', ','));
     const r1 = Math.min(r, s), r2 = Math.max(r, s), b = -(r + s), c = r * s, D = b * b - 4 * c, d = r2 - r1, m = (r1 + r2) / 2, yv = -d * d / 4;
     const borde = 1.2, alto = borde * (d + borde), ky = Math.min(1, 6 / (alto - yv)), x0 = Math.min(0, r1 - borde) - .5, x1 = Math.max(0, r2 + borde) + .5;
     const ec = `${lineal([1, b, c], ['x^2', 'x', ''])} = 0`;
@@ -34,7 +34,7 @@ FQ.explicacion({
         escena: { objetos: [ejes, curva, nivel, et('na', [r2 + borde, alto * ky, 0], 'a > 0', AZUL, [0, -16])], camara: cam(-10, 10) } },
       { titulo: 'La fórmula: un centro y un paso', latex: 'x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}', resaltado: '\\pm',
         texto: 'La U es simétrica: lo de la izquierda es el reflejo de lo de la derecha. Por eso las dos soluciones están a la misma distancia del centro. El signo ± dice eso: un paso para cada lado.',
-        datos: ['−b / 2a es el centro (la línea amarilla).', 'La parte con la raíz es el tamaño del paso.'], recorda: '± son dos cuentas: una con + y otra con −.',
+        datos: ['−b / 2a es el centro (la línea violeta).', 'La parte con la raíz es el tamaño del paso.'], recorda: '± son dos cuentas: una con + y otra con −.',
         escena: { objetos: [ejes, curva, nivel, eje, ...fl], camara: cam(12, 14) } },
       { titulo: 'Primero, lo de adentro de la raíz', latex: `\\Delta = b^2 - 4ac = ${p(b)}^2 - 4 \\cdot 1 \\cdot ${p(c)} = ${n(D)}`, resaltado: `= ${n(D)}`,
         texto: `Se llama discriminante y se escribe Δ. Da ${num(D)}, que es positivo: la curva corta el nivel 0 en dos lugares.`,

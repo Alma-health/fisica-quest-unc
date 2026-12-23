@@ -5,7 +5,7 @@ FQ.explicacion({
   capas: { ejes: ['Ejes y números', '#A89C90'], flechas: ['Flechas', '#6FB7E8'], cuadrados: ['Cuadrados', '#9FCBA8'], valores: ['Nombres y valores', '#F3E9DC'] },
   ejemplo: { x1: -2, y1: -1, x2: 2, y2: 2 },
   pasos({ x1, y1, x2, y2 }) {
-    const { n, p } = FQ.vis.tex, AZUL = '#6FB7E8', VERDE = '#9FCBA8', AC = '#F08A45';
+    const { n, p } = FQ.vis.tex, AZUL = '#6FB7E8', VERDE = '#9FCBA8', AC = '#F0BC4A';
     const dx = x2 - x1, dy = y2 - y1, a = Math.abs(dx), b = Math.abs(dy), c = Math.hypot(a, b), sx = Math.sign(dx), sy = Math.sign(dy);
     const A = [x1, y1, 0], B = [x2, y2, 0], C = [x2, y1, 0], O = [0, 0, 0], num = x => M(String(+x.toFixed(2)).replace('.', ','));
     const lim = (u, v) => [Math.min(u, v, 0) - 1.5, Math.max(u, v, 0) + 1.5];
@@ -24,7 +24,7 @@ FQ.explicacion({
     const parados = lados.map(([id, P, Q, l, col]) => cuad(id, P, Q, Z, l, col)), acostados = lados.map(([id, P, Q, l, col], i) => cuad(id, P, Q, W[i], l, col));
     const areas = acostados.map((q, i) => et('ar' + i, q.centro, [a, b, c].map(l => num(l * l))[i], lados[i][4]));
     const { encuadre } = FQ.vis, cerca = encuadre([A, B, O], 2), ampl = encuadre(acostados.flatMap(q => [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([s, t]) => q.centro.map((x, i) => x + s * q.u[i] + t * q.v[i]))), 1);
-    // el lado desde donde se mira depende de para dónde sube el triángulo: así el cuadrado naranja nunca queda de canto
+    // el lado desde donde se mira depende de para dónde sube el triángulo: así el cuadrado dorado nunca queda de canto
     const paradoCam = { centro: [ampl.centro[0], ampl.centro[1], c / 3], caja: [Math.max(a, b, c) * .95 + 1, Math.max(a, b, c) * .95 + 1], giro: -38 * sx * sy, alto: 28 };
     const lado = d => d > 0 ? 'derecha' : 'izquierda', alt = d => d > 0 ? 'arriba' : 'abajo';
     return [
@@ -41,16 +41,16 @@ FQ.explicacion({
         datos: [`Te movés ${num(b)} hacia ${alt(dy)}.`, 'Una flecha y después la otra: así se suman flechas.'], recorda: 'Todo movimiento se puede partir en uno horizontal y uno vertical.',
         escena: { objetos: [ejes, ...pts, h, v, nh, nv], camara: { ...cerca, giro: 8, alto: 10 } } },
       { titulo: 'Aparece un triángulo rectángulo', latex: 'd^2 = (\\Delta x)^2 + (\\Delta y)^2', resaltado: 'd^2',
-        texto: 'El camino derecho, el naranja, cierra un triángulo con un ángulo recto. Por eso vale Pitágoras. Sobre cada lado se levanta un cuadrado: girá la escena para verlos.',
-        datos: ['El lado que buscás, d, es el más largo: la hipotenusa.', 'd² es el área del cuadrado naranja.'], recorda: 'Pitágoras vale cuando hay un ángulo recto, y acá siempre lo hay.',
+        texto: 'El camino derecho, el dorado, cierra un triángulo con un ángulo recto. Por eso vale Pitágoras. Sobre cada lado se levanta un cuadrado: girá la escena para verlos.',
+        datos: ['El lado que buscás, d, es el más largo: la hipotenusa.', 'd² es el área del cuadrado dorado.'], recorda: 'Pitágoras vale cuando hay un ángulo recto, y acá siempre lo hay.',
         escena: { objetos: [{ ...ejes, op: .5 }, ...puntos, h, v, hip, ...parados], camara: paradoCam } },
       { titulo: 'Sumás las áreas', latex: `d^2 = ${n(a)}^2 + ${n(b)}^2 = ${n(a * a)} + ${n(b * b)} = ${n(a * a + b * b)}`, resaltado: `${n(a * a)} + ${n(b * b)} = ${n(a * a + b * b)}`,
-        texto: `Los cuadrados se acuestan sobre el plano. El azul y el verde juntos ocupan lo mismo que el naranja: ${num(a * a)} + ${num(b * b)} = ${num(a * a + b * b)}.`,
+        texto: `Los cuadrados se acuestan sobre el plano. El azul y el verde juntos ocupan lo mismo que el dorado: ${num(a * a)} + ${num(b * b)} = ${num(a * a + b * b)}.`,
         datos: ['El signo ya no importa: al elevar al cuadrado, siempre da positivo.', `No es ${num(a)} + ${num(b)} = ${num(a + b)}: eso sería ir doblando en la esquina.`], recorda: 'Se suman los cuadrados de los lados, no los lados.',
         escena: { objetos: [{ ...ejes, op: .35 }, h, v, hip, ...acostados, ...areas], camara: { ...ampl, giro: 0, alto: 0 } } },
       { titulo: 'Sacás la raíz', latex: `d = \\sqrt{${n(a * a + b * b)}} = ${n(c)}`, resaltado: `= ${n(c)}`,
-        texto: `El área del cuadrado naranja es ${num(a * a + b * b)}. Su lado es la raíz: ${num(c)}. Eso mide el camino derecho de A a B.`,
-        datos: [`La flecha azul más la verde dan la naranja: mide ${num(c)}.`, 'Si vas de B a A, la distancia es la misma.'], recorda: 'Distancia = √(cambio en x² + cambio en y²).',
+        texto: `El área del cuadrado dorado es ${num(a * a + b * b)}. Su lado es la raíz: ${num(c)}. Eso mide el camino derecho de A a B.`,
+        datos: [`La flecha azul más la verde dan la dorada: mide ${num(c)}.`, 'Si vas de B a A, la distancia es la misma.'], recorda: 'Distancia = √(cambio en x² + cambio en y²).',
         escena: { objetos: [ejes, ...pts, { ...h, op: .45 }, { ...v, op: .45 }, { ...hip, grosor: .085 }, et('nd', medio(A, B), `d = ${num(c)}`, AC, [-sx * 34, -sy * 22])], camara: { ...cerca, giro: -14, alto: 12 } } }
     ];
   }

@@ -2,10 +2,10 @@
 // datos: a1·x + b1·y = c1 ; a2·x + b2·y = c2, con solución (x0, y0).
 FQ.explicacion({
   id: 'sistema-2x2', materia: 'nivelacion', titulo: 'Sistema de dos ecuaciones',
-  capas: { ejes: ['Ejes y números', '#A89C90'], rectas: ['Rectas', '#6FB7E8'], paredes: ['Paredes 3D', '#9FCBA8'], solucion: ['Solución', '#F08A45'], valores: ['Nombres y valores', '#F3E9DC'] },
+  capas: { ejes: ['Ejes y números', '#A89C90'], rectas: ['Rectas', '#6FB7E8'], paredes: ['Paredes 3D', '#9FCBA8'], solucion: ['Solución', '#F0BC4A'], valores: ['Nombres y valores', '#F3E9DC'] },
   ejemplo: { a1: 1, b1: 2, c1: 8, a2: 3, b2: -1, c2: 3, x0: 2, y0: 3 },
   pasos({ a1, b1, c1, a2, b2, c2, x0, y0 }) {
-    const { n, p, lineal } = FQ.vis.tex, AZUL = '#6FB7E8', VERDE = '#9FCBA8', AC = '#F08A45', L = Math.max(6, Math.abs(x0) + 2, Math.abs(y0) + 2);
+    const { n, p, lineal } = FQ.vis.tex, AZUL = '#6FB7E8', VERDE = '#9FCBA8', AC = '#F0BC4A', L = Math.max(6, Math.abs(x0) + 2, Math.abs(y0) + 2);
     const ec = (a, b, c) => `${lineal([a, b], ['x', 'y'])} = ${n(c)}`, e1 = ec(a1, b1, c1), e2 = ec(a2, b2, c2);
     const det = a1 * b2 - a2 * b1, m1 = ec(a1 * b2, b1 * b2, c1 * b2), m2 = ec(a2 * b1, b1 * b2, c2 * b1), resta = c1 * b2 - c2 * b1;
     // recta que pasa por la solución, recortada al cuadrado de lado 2L
@@ -49,7 +49,7 @@ FQ.explicacion({
         escena: { objetos: [ejes, ...recta('r1', r1, AZUL), nombre('n1', t1, m1, AZUL), ...recta('r2', r2, VERDE), nombre('n2', t2, m2, VERDE), sol], camara: cam(0, 0) } },
       { titulo: 'Restás y se va la y', latex: `\\begin{gathered} ${lineal([a1 * b2], ['x'])} - ${p(a2 * b1)}x = ${n(c1 * b2)} - ${p(c2 * b1)} \\\\[4pt] ${queda} \\end{gathered}`, resaltado: queda,
         texto: `A la primera le restás la segunda. Las y son iguales, así que se cancelan y queda una ecuación solo con x. ${det === 1 ? '' : `Dividís por ${M(det)} y tenés x.`}`,
-        datos: [`«x = ${M(x0)}» también es una recta: la vertical naranja.`, 'Pasa justo por el cruce.'], recorda: 'Restar dos ecuaciones sirve para eliminar una incógnita.',
+        datos: [`«x = ${M(x0)}» también es una recta: la vertical dorada.`, 'Pasa justo por el cruce.'], recorda: 'Restar dos ecuaciones sirve para eliminar una incógnita.',
         escena: { objetos: [ejes, ...tenue, ...vertical, cartelX, sol], camara: cam(-20, 12) } },
       { titulo: 'Con x, buscás y', latex: `\\begin{gathered} ${lineal([a1], [''])} \\cdot ${p(x0)} ${b1 < 0 ? '-' : '+'} ${Math.abs(b1) === 1 ? '' : Math.abs(b1)}y = ${n(c1)} \\\\[4pt] ${b1 === 1 ? '' : `${lineal([b1], ['y'])} = ${n(c1 - a1 * x0)} \\quad\\Rightarrow\\quad `}y = ${n(y0)} \\end{gathered}`, resaltado: `y = ${n(y0)} `,
         texto: `Ponés ${M(x0)} en el lugar de x en la primera ecuación y despejás y. En el dibujo: te parás en x = ${M(x0)} y vas derecho hasta la recta azul.`,

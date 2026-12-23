@@ -2,10 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Física Quest UNC</title>
 <meta name="description" content="Juego de preguntas para el primer año de la Licenciatura en Física de FaMAF, UNC.">
-<meta name="theme-color" content="#1A1210">
+<meta name="theme-color" content="#050505">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -15,15 +15,17 @@
 <meta name="apple-mobile-web-app-title" content="Física Quest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="explicacion-visual/estilo.css">
 </head>
 <body>
 <!-- Mapa del año: las 7 materias como mundos -->
 <section id="home">
-  <header class="top"><div class="wrap">
-    <div><p class="eyebrow">FaMAF · UNC · primer año</p><h1>física <em>quest</em> unc</h1><p>Licenciatura en Física. Siete materias, cada una un mundo con sus regiones.</p></div>
+  <header class="portada"><div class="wrap">
+    <div class="pt"><h1>Física <em>Quest</em></h1><p>El primer año de la Licenciatura en Física (FaMAF, UNC): siete materias, un demonio por región.</p>
+      <button class="go cont" id="contBtn" hidden></button></div>
+    <div class="parte" aria-hidden="true"><span id="selloHome"></span><img class="pj" src="assets/sprites/soberano.webp" alt=""><img class="ph" src="assets/sprites/heroe.webp" alt=""></div>
     <div class="hero" id="heroHome"></div>
   </div></header>
   <div class="wrap">
@@ -68,13 +70,13 @@
   </div>
   <div class="field">
     <div class="arena" id="arena">
-      <div class="ename" id="ename"></div>
-      <div class="hp"><i id="hpbar"></i></div>
-      <div class="small" id="eleft"></div>
-      <div class="duel"><span id="wizB"></span><div class="esvg" id="esvg"></div></div>
+      <div class="ehud"><div class="ename" id="ename"></div><div class="small" id="eleft"></div><div class="hp"><i id="hpbar"></i></div></div>
+      <div class="duel" aria-hidden="true"><span id="selloArena"></span><span id="wizB"></span><div class="esvg" id="esvg"></div><i class="tajo"></i></div>
       <div class="combo" id="combo"></div>
+      <div class="cut" id="cut" aria-hidden="true" hidden></div>
     </div>
     <div>
+      <p class="qtag" id="qtag" hidden>↻ Repaso: este tipo te costó antes</p>
       <div class="qcard" id="qcard" aria-live="polite"></div>
       <div class="opts" id="opts"></div>
       <div class="hints">
