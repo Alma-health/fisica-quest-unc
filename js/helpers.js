@@ -25,7 +25,7 @@ const isP=n=>{if(n<2)return false;for(let d=2;d*d<=n;d++)if(n%d===0)return false
 
 // --- formato ---
 const M=s=>String(s).replace(/-/g,'−');            // signo menos tipográfico
-const sup=n=>`<sup>${M(n)}</sup>`;
+const sup=n=>`<sup>${/</.test(n)?n:M(n)}</sup>`;    // si ya trae etiquetas, no se tocan los guiones de las clases
 const dec=x=>String(x).replace('.',',');           // decimales con coma
 const fr=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;return d===1?M(n):M(n)+'/'+d};
 const term=(k,v,first)=>{if(k===0)return'';const a=Math.abs(k),body=((a===1&&v)?'':a)+v;return first?(k<0?'−':'')+body:` ${k<0?'−':'+'} ${body}`};
@@ -39,7 +39,7 @@ const fs=a=>a.length?'{'+[...a].sort((x,y)=>x-y).join(', ')+'}':'∅';
 const sub=n=>sh([1,2,3,4,5,6,7,8]).slice(0,n).sort((a,b)=>a-b);
 const sub10=n=>sh([1,2,3,4,5,6,7,8,9,10]).slice(0,n).sort((a,b)=>a-b);
 const lim=a=>`lim<sub>${a}</sub>`;
-const I=(a,b)=>`∫<sub>${M(a)}</sub><sup>${M(b)}</sup>`;
+const I=(a,b)=>`∫<sub>${/</.test(a)?a:M(a)}</sub>${sup(b)}`;
 const cx=(re,im)=>{if(im===0)return M(re);const iv=im===1?'i':im===-1?'−i':M(im)+'i';if(re===0)return iv;return M(re)+(im>0?' + ':' − ')+(Math.abs(im)===1?'':Math.abs(im))+'i'};
 const pr=(u,v)=>{const[x,y]=[u,v].sort((m,n)=>m-n);return x===y?`λ = ${x} (doble)`:`λ = ${x} y λ = ${y}`};
 
@@ -68,12 +68,13 @@ const par=x=>x<0?`(${M(x)})`:M(x);                 // negativo entre paréntesis
 const suma=a=>a.map((x,i)=>i?(x<0?' − '+(-x):' + '+x):M(x)).join(''); // [5,−3,2] → "5 − 3 + 2"
 
 // --- armado de preguntas ---
-// Q(pregunta, correcta, incorrectas, explicación, anatomía) → {q, ok, opts (4, mezcladas), exp, an}
+// Q(pregunta, correcta, incorrectas, explicación, anatomía, resolución) → {q, ok, opts (4, mezcladas), exp, an, r}
+// resolución (opcional): [tipo, {números}], uno de los tipos de js/resolucion.js o js/resoluciones
 // anatomía (opcional): {d: [datos], u: qué te piden, o: tipo de problema, t: la trampa, p: [pasos con los números]}
-function Q(q,ok,wr,exp,an){ok=M(ok);const o=[ok];for(const w of wr){const s=M(w);if(!o.includes(s)&&o.length<4)o.push(s)}
+function Q(q,ok,wr,exp,an,r){ok=M(ok);const o=[ok];for(const w of wr){const s=M(w);if(!o.includes(s)&&o.length<4)o.push(s)}
   if(/^−?\d+$/.test(ok)){const v=+ok.replace('−','-');let d=1;while(o.length<4){for(const x of[v+d,v-d]){const s=M(x);if(o.length<4&&!o.includes(s))o.push(s)}d++}}
-  return{q,ok,opts:sh(o),exp,an}}
+  return{q,ok,opts:sh(o),exp,an,r}}
 // vis(pregunta, id, datos) → la misma pregunta, enganchada a una explicación visual (explicacion-visual/contenido) con sus números
 const vis=(q,id,datos)=>{q.vis={id,datos};return q};
 // CQ(lista) → generador que elige una pregunta conceptual fija al azar
-const CQ=list=>()=>{const it=P(list);return Q(it.q,it.ok,it.wr,it.exp,it.an)};
+const CQ=list=>()=>{const it=P(list);return Q(it.q,it.ok,it.wr,it.exp,it.an,it.r)};

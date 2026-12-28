@@ -1,5 +1,6 @@
 // Física Quest UNC · Resolución desarmada: cómo se resuelve la pregunta, desde cómo empieza hasta cómo termina.
-// Cada generador que la tiene pone en su anatomía  r: ['tipo', {números}]  y acá está cómo se resuelve ese tipo.
+// Cada generador que la tiene pone  r: ['tipo', {números}]  (en su anatomía o como 6.º argumento de Q) y acá está cómo se resuelve ese tipo.
+// Acá están los tipos de Nivelación; los de las otras materias, en js/resoluciones.
 // Un tipo devuelve { ini: cómo empieza, p: [pasos], ver: comprobación }, y cada paso es
 //   [qué hacés, por qué, cómo queda, la cuenta (opcional)].
 // En las cuentas,  t(…) marca la parte que se toca en el paso siguiente  y  n(…) la parte que acaba de aparecer.
@@ -292,7 +293,23 @@
   };
   const cs2 = c => c < 0 ? '− ' + (-c) : '+ ' + c;
 
-  const datos = q => q?.an?.r && T[q.an.r[0]] ? T[q.an.r[0]](q.an.r[1]) : null;
+  // ---------- piezas para js/resoluciones, donde están los tipos de las otras materias ----------
+  const N = x => n(M(x));
+  const fq = (a, b) => { const [x, y] = fr(a, b).split('/'); return y ? F(x, y) : x };          // fracción simplificada, dibujada
+  const lin = (...L) => `<span class="d-2">${L.map(x => `<span>${x}</span>`).join('')}</span>`; // varios renglones
+  const marca = (L, si) => `<span class="d-pares">${L.map(([x, s], i) => `<span${si(i) ? ' class="si"' : ''}>${x} <small>${s}</small></span>`).join('')}</span>`;
+  const mat = A => `<span class="mx${A[0].length}">${A.flat().map(x => `<span>${typeof x === 'number' ? M(x) : x}</span>`).join('')}</span>`;
+  // último paso de una fracción a/b: simplificar o acomodar el signo; nada si ya está lista
+  const simp = (a, b, pre = '') => { const g = gcd(a, b); return g === 1 && b > 1 ? [] : [[g > 1 && Math.abs(b) !== 1 ? 'Simplificás' : 'Acomodás el resultado', [b < 0 ? (a < 0 ? 'Menos dividido menos da más.' : a ? 'El menos se escribe arriba.' : '') : '', a === 0 ? '0 dividido cualquier número da 0.' : g > 1 ? `Dividís arriba y abajo por ${g}.` : ''].filter(Boolean).join(' ') || 'Dividir por 1 no cambia nada.', pre + n(fq(a, b))]] };
+  // problemas de fórmula: datos, lo que buscás, fórmula, por qué, reemplazo (y renglones intermedios [qué, por qué, cómo queda]), resultado, unidad
+  const fm = (d, b, f, pq, s, r, u = '', c = '', ver) => {
+    const [s0, ...med] = [].concat(s.length && Array.isArray(s) ? s : [s]), ult = med.length ? med[med.length - 1][2] : s0, U = u ? ` <small>${u}</small>` : '';
+    return { ini: `<small>${d}</small><br>${t(b)} = <small>?</small>`, p: [['Elegís la fórmula', pq, `${b} = ${t(f)}`], ['Cambiás cada letra por su número', 'Los datos salen del enunciado.', `${b} = ${med.length ? t(n(s0)) : n(s0)}`],
+      ...med.map(([q, p, e], i) => [q, p, `${b} = ${n(e)}`]), ['Hacés la cuenta', c || (u ? `El resultado queda en ${u}.` : 'Es lo único que falta.'), `${b} = ${N(r)}${U}`, `${ult} = ${M(r)}`]], ver };
+  };
+
+  const rz = q => q?.r || q?.an?.r;
+  const datos = q => { const r = rz(q); return r && T[r[0]] ? T[r[0]](r[1], q.ok) : null };
   function html(q) {
     const D = datos(q); if (!D) return '';
     const N = D.p.length;
@@ -324,5 +341,8 @@
     const suave = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     (d === '1' || d === '-1' ? el.querySelector('.d-bt') : li).scrollIntoView({ behavior: suave, block: 'nearest' });
   });
-  FQ.des = { tipos: T, datos, html, ok: q => !!(q?.an?.r && T[q.an.r[0]]) };
+  FQ.des = { tipos: T, datos, html, ok: q => !!T[rz(q)?.[0]], rz };
+  // cada archivo de js/resoluciones suma sus tipos: FQ.resolver(piezas => ({ tipo: (números, respuesta) => ({ ini, p, ver, e }) }))
+  // e (opcional): valores de las letras con los que el test comprueba cada renglón.
+  FQ.resolver = f => { for (const [k, v] of Object.entries(f({ t, n, N, F, fq, tl, dos, lin, marca, mat, simp, fm, quitar, dividir }))) { if (T[k]) throw new Error('tipo de resolución repetido: ' + k); T[k] = v } };
 })();

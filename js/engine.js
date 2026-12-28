@@ -278,8 +278,10 @@ function answer(j) {
   const fb = $('fb'); fb.className = 'fb' + (good ? '' : ' bad'); $('hintBtn').hidden = true; $('how').hidden = true; $('anatBtn').hidden = true; $('anat').hidden = true;
   const an = B.q.an; if (an) $('qcard').classList.add('anat');
   const anat = an ? `<details class="steps anat"${good ? '' : ' open'}><summary>Anatomía del problema</summary>${anatHTML(an, true, B.q.ok)}</details>` : '';
-  const how = steps() ? `<details class="steps"${good || an ? '' : ' open'}><summary>Explicámelo fácil</summary>${stepsHTML()}</details>` : '';
-  fb.innerHTML = `${msg}<p>${B.q.exp}</p>${anat}${how}<div class="fbrow">${FQ.vis?.lista[B.q.vis?.id] ? '<button class="pill" id="evBtn">Ver cómo se resuelve</button>' : ''}<button class="go" id="cont">Seguir</button></div>`; fb.hidden = false; $('cont').focus({ preventScroll: true });
+  const des = !an && FQ.des?.html(B.q); if (des) { $('xp').hidden = true; $('xpBtn').hidden = true } // queda una sola vez, debajo de la respuesta
+  const res = des ? `<details class="steps"${good ? '' : ' open'}><summary>Resolución paso a paso</summary>${des}</details>` : '';
+  const how = steps() ? `<details class="steps"${good || an || des ? '' : ' open'}><summary>Explicámelo fácil</summary>${stepsHTML()}</details>` : '';
+  fb.innerHTML = `${msg}<p>${B.q.exp}</p>${anat}${res}${how}<div class="fbrow">${FQ.vis?.lista[B.q.vis?.id] ? '<button class="pill" id="evBtn">Ver cómo se resuelve</button>' : ''}<button class="go" id="cont">Seguir</button></div>`; fb.hidden = false; $('cont').focus({ preventScroll: true });
 }
 function cont() { if (B.hearts <= 0) return result(false); if (B.hp === 0) { B.ei++; if (B.ei > 2) return result(true); setEnemy() } nextQ() }
 function result(win) {
