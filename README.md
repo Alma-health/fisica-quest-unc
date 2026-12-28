@@ -12,6 +12,8 @@ app/
   js/materias/*.js      una materia por archivo: solo REG (datos) y G (generadores)
   js/metodos/*.js       explicaciones fáciles por generador (misma forma que G): [qué te piden, analogía, [pasos]]. Se generan desde juegos/ con tools/extraer-explicaciones.js
   js/engine.js          motor: mapas, batalla, sprites, progreso, migración
+  js/resolucion.js      «Desarmala paso a paso»: de cómo empieza la cuenta a cómo termina, un tipo por generador de Nivelación
+  assets/video/victoria.mp4  animación al superar una región (engine.js, victoria())
   explicacion-visual/   modo «Ver cómo se resuelve»: motor.js, piezas.js, estilo.css y una explicación por archivo en contenido/
 juegos/                 los 7 HTML originales (solo referencia)
 test/generadores.test.js
@@ -62,9 +64,14 @@ Piezas: `flecha` y `segmento` (desde, hasta), `punto` (pos), `plano` (centro, u,
 node tools/servir.js          # http://localhost:5173
 node test/generadores.test.js # 5000 llamadas por generador, timeout de 120 s por materia
 node test/explicaciones.test.js # explicaciones visuales
+node test/resolucion.test.js  # recalcula cada renglón de las resoluciones paso a paso
 ```
 
 `index.html` también se puede abrir directo con doble clic (no usa módulos ES).
+
+## Resolución paso a paso
+
+Para que una pregunta se pueda desarmar, su anatomía lleva `r: ['tipo', {números}]` y el tipo se define en `app/js/resolucion.js`: `ini` (cómo empieza), `p` (pasos: qué hacés, por qué, cómo queda, la cuenta) y `ver` (comprobación). `t(…)` marca lo que se toca en el paso siguiente y `n(…)` lo que cambió. `test/resolucion.test.js` recalcula todas las cuentas.
 
 ## Progreso
 
@@ -85,7 +92,7 @@ node test/explicaciones.test.js # explicaciones visuales
 El sitio sale de la rama `gh-pages`, que tiene el contenido de `app/`. Para publicar cambios:
 
 ```
-node test/generadores.test.js && node test/explicaciones.test.js && node test/pwa.test.js
+node test/generadores.test.js && node test/explicaciones.test.js && node test/resolucion.test.js && node test/pwa.test.js
 git add -A && git commit -m "…" && git push
 git push origin `git subtree split --prefix app main`:gh-pages --force
 ```
@@ -95,6 +102,8 @@ Acordate de subir `VERSION` en `app/sw.js` antes de publicar.
 ## Personajes
 
 El héroe y los monstruos están en `app/assets/sprites/` y se reparten en `app/js/sprites.js`: cada región tiene tres peleas y `ENEMIGOS` tiene una lista por pelea (la tercera es la del jefe).
+
+El héroe tiene tres formas (`heroe1` a `heroe3` y sus `retrato`) y evoluciona con las regiones superadas de **cada materia**: `forma()` en `engine.js` (un tercio: Despertado; dos tercios: Ascendido). Su ropa es del color del fondo de la lámina, así que se recorta con una silueta marcada a mano: `node tools/recortar.js lamina.webp heroe2 --silueta=heroe2 --caja=…` (puntos en `tools/siluetas.json`).
 
 Para sumar un monstruo:
 

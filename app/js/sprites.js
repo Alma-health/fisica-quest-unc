@@ -11,8 +11,10 @@
   ];
   globalThis.enemigo = (region, pelea) => { const l = ENEMIGOS[pelea]; return l[region % l.length] };
   globalThis.spr = e => `<img class="spr${e.mira === 'der' ? ' gira' : ''}" src="${DIR}${e.f}.webp" alt="" draggable="false">`;
-  globalThis.HEROE = `<img class="spr" src="${DIR}heroe.webp" alt="" draggable="false">`;
-  globalThis.RETRATO = `<img class="retrato" src="${DIR}retrato.webp" alt="" draggable="false">`;
+  // El héroe tiene tres formas: evoluciona con las regiones superadas de cada materia (engine.js, forma())
+  globalThis.FORMAS = ['Forma base', 'Despertado', 'Ascendido'];
+  globalThis.heroe = k => `<img class="spr f${k}" src="${DIR}heroe${k + 1}.webp" alt="" draggable="false">`;
+  globalThis.retrato = k => `<img class="retrato" src="${DIR}retrato${k + 1}.webp" alt="" draggable="false">`;
   // círculo mágico dorado, como los de los monstruos
   const marcas = Array.from({ length: 48 }, (_, i) => `<path d="M100 ${i % 4 ? 13 : 10}V${i % 4 ? 17 : 21}" transform="rotate(${i * 7.5} 100 100)"/>`).join('');
   globalThis.SELLO = `<svg class="sello" viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="100" cy="100" r="95" stroke-width="1.5"/><circle cx="100" cy="100" r="76" stroke-width="1"/>${marcas}<path d="M100 24 166 138H34ZM100 176 34 62H166Z" stroke-width=".6"/><circle cx="100" cy="100" r="38" stroke-width=".8"/></svg>`;

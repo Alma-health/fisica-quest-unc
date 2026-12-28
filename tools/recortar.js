@@ -4,18 +4,35 @@
 //   --caja   parte de la imagen que interesa, en fracciones de 0 a 1 (deja afuera títulos y marcos)
 //   --fondo  gris: láminas grises con cuadrícula (monstruos). azul: lámina casi negra azulada (héroe)
 //   --borrar título o marco para sacar, también en fracciones de la imagen: x0,y0,x1,y1 (varios separados con ;)
+//   --silueta nombre de una silueta de tools/siluetas.json (puntos en píxeles de la lámina): adentro queda todo (después de un | van los huecos), afuera
+//            solo el fuego, los rayos y los anillos. Para personajes con ropa del color del fondo
 //   --foto   solo recorta la caja, sin quitar el fondo (retratos)
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
 const [img, nombre, ...r] = process.argv.slice(2), op = Object.fromEntries(r.map(x => x.replace(/^--/, '').split('=')));
 if (!img || !nombre) { console.log('Uso: node tools/recortar.js <imagen> <nombre> [--caja=0,0,1,1] [--fondo=gris|azul] [--alto=720] [--foto]'); process.exit(1) }
-const cfg = { caja: (op.caja || '0,0,1,1').split(',').map(Number), fondo: op.fondo || 'gris', alto: +op.alto || 720, foto: 'foto' in op, borrar: (op.borrar || '').split(';').filter(Boolean).map(b => b.split(',').map(Number)) };
+const cfg = { caja: (op.caja || '0,0,1,1').split(',').map(Number), fondo: op.fondo || 'gris', alto: +op.alto || 720, foto: 'foto' in op, silueta: op.silueta && JSON.parse(fs.readFileSync(path.join(__dirname, 'siluetas.json')))[op.silueta], borrar: (op.borrar || '').split(';').filter(Boolean).map(b => b.split(',').map(Number)) };
 
-function recortar(im, { caja, fondo, alto, foto, borrar }) {
+function recortar(im, { caja, fondo, alto, foto, borrar, silueta }) {
   const X = Math.round(caja[0] * im.width), Y = Math.round(caja[1] * im.height), W = Math.round(caja[2] * im.width) - X, H = Math.round(caja[3] * im.height) - Y;
   const lienzo = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
   const c = lienzo(W, H), g = c.getContext('2d'); g.drawImage(im, -X, -Y);
   let bx = [0, 0, W, H];
-  if (!foto) {
+  if (silueta) {
+    const D = g.getImageData(0, 0, W, H), d = D.data, m = lienzo(W, H), q = m.getContext('2d');
+    q.translate(-X, -Y); q.filter = 'blur(.7px)'; q.lineJoin = 'round'; q.lineWidth = 1.5; const [p, ...huecos] = silueta.split(' | ').map(t => new Path2D('M' + t.split(' ').join('L') + 'Z')); q.fill(p); q.stroke(p);
+    q.globalCompositeOperation = 'destination-out'; huecos.forEach(h => q.fill(h));
+    const S = q.getImageData(0, 0, W, H).data, suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
+    let x0 = W, y0 = H, x1 = 0, y1 = 0;
+    for (let i = 0; i < W * H; i++) {
+      const x = i % W, y = i / W | 0, R = d[i * 4], V = d[i * 4 + 1], A = d[i * 4 + 2], fx = (x + X) / im.width, fy = (y + Y) / im.height;
+      // el fondo es azulado: lo cálido es brillo. Se desvanece al llegar a los bordes de la caja
+      let k = suave(8, 66, R - A) * suave(36, 120, R) * suave(0, 34, Math.min(x, W - 1 - x, y));
+      if (borrar.some(b => fx > b[0] && fx < b[2] && fy > b[1] && fy < b[3])) k = 0;
+      const al = Math.max(S[i * 4 + 3] / 255, k); d[i * 4 + 3] = al * 255;
+      if (al > .3) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
+    }
+    g.putImageData(D, 0, 0); bx = [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
+  } else if (!foto) {
     // tapa los títulos con el fondo que tienen justo a la derecha
     for (const b of borrar) { const w = (b[2] - b[0]) * im.width, h = (b[3] - b[1]) * im.height; g.drawImage(im, b[2] * im.width + 4, b[1] * im.height, 8, h, b[0] * im.width - X, b[1] * im.height - Y, w, h) }
     const D = g.getImageData(0, 0, W, H), d = D.data, N = W * H;

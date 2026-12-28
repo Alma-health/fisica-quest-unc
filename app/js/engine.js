@@ -14,7 +14,7 @@ const KEY = 'fqunc1';
 const TITLES = ['Aprendiz', 'Iniciado', 'Calculista', 'Cazador', 'Espadachín', 'Maestro', 'Leyenda'];
 const XPL = 120, HEARTS = 5;
 
-// ---------- sprites: enemigo(), spr(), HEROE, RETRATO y SELLO están en js/sprites.js ----------
+// ---------- sprites: enemigo(), spr(), heroe(), retrato(), FORMAS y SELLO están en js/sprites.js ----------
 
 // ---------- estado ----------
 // last: última región abierta {s, i}. miss: tipos de ejercicio fallados, miss[materia][región][tipo] = 1 a 3.
@@ -26,10 +26,15 @@ const prog = s => st.subj[s.id] || (st.subj[s.id] = { done: [], best: {} });
 const stars = h => h >= 5 ? 3 : h >= 3 ? 2 : 1;
 const starStr = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 const doneCount = s => prog(s).done.filter(i => i < s.REG.length).length;
+// El héroe evoluciona dentro de cada materia: despierta al superar un tercio de las regiones y asciende con dos tercios.
+// Se cuenta por materia, así que al empezar una nueva vuelve a la forma base.
+const pideForma = (s, k) => Math.ceil(s.REG.length * k / 3);
+const forma = s => doneCount(s) >= pideForma(s, 2) ? 2 : doneCount(s) >= pideForma(s, 1) ? 1 : 0;
 const complete = s => doneCount(s) === s.REG.length;
 const starsOf = s => prog(s).done.filter(i => i < s.REG.length).reduce((a, i) => a + stars(prog(s).best[i] || 1), 0);
 const unlocked = s => st.free || s.req.every(id => complete(byId[id]));
 const regionOpen = (s, i) => st.free || i === 0 || prog(s).done.includes(i - 1);
+const lista = a => a.length < 2 ? a.join() : a.slice(0, -1).join(', ') + (/^(<b>)?I/.test(a[a.length - 1]) ? ' e ' : ' y ') + a[a.length - 1];
 const names = ids => { const n = ids.map(id => byId[id].short); return n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : n[0] };
 
 // Importa el progreso de los juegos sueltos (nq1, aq1, …): suma su XP y une regiones y récords.
@@ -59,11 +64,11 @@ function anotar(s, i, k, bien) {
 const $ = id => document.getElementById(id);
 let cur = null, B = null;
 
-function show(view) { for (const v of ['home', 'map', 'lesson', 'battle']) $(v).hidden = v !== view; $('ov').hidden = true; window.scrollTo(0, 0) }
+function show(view) { for (const v of ['home', 'map', 'lesson', 'battle']) $(v).hidden = v !== view; $('ov').hidden = true; $('vict').hidden = true; window.scrollTo(0, 0) }
 
-function heroHTML(extra) {
+function heroHTML(extra, s) {
   const lv = Math.floor(st.xp / XPL) + 1, ttl = TITLES[Math.min(lv - 1, TITLES.length - 1)];
-  return `${RETRATO}<div><b>${ttl} · nivel ${lv}</b><div class="small">${st.xp} XP · ${extra}</div><div class="xp"><i style="width:${(st.xp % XPL) / XPL * 100}%"></i></div></div>`;
+  return `${retrato(forma(s))}<div><b>${ttl} · nivel ${lv}</b><div class="small">${st.xp} XP · ${extra}</div><div class="xp"><i style="width:${(st.xp % XPL) / XPL * 100}%"></i></div></div>`;
 }
 
 // la próxima región para jugar: sigue en la última materia si todavía le falta algo
@@ -78,7 +83,8 @@ function renderHome() {
   const p = proxima(), c = $('contBtn'); c.hidden = !p;
   if (p) { c.dataset.s = p.s.id; c.dataset.i = p.i; c.innerHTML = `<span>${st.xp ? 'Continuar' : 'Empezar'}</span><small>${p.s.short} · ${p.i + 1}. ${p.s.REG[p.i].n}</small>` }
   const tot = SUBJ.reduce((a, s) => a + s.REG.length, 0), dn = SUBJ.reduce((a, s) => a + doneCount(s), 0);
-  $('heroHome').innerHTML = heroHTML(`${dn} de ${tot} regiones`);
+  const sj = proxima()?.s || byId[st.last?.s] || SUBJ[0]; // el héroe de la portada es el de la materia que sigue
+  $('heroHome').innerHTML = heroHTML(`${dn} de ${tot} regiones`, sj); $('heroePort').innerHTML = heroe(forma(sj));
   $('freeBtn').setAttribute('aria-pressed', st.free);
   $('freeTxt').textContent = st.free ? 'Todas las materias y regiones abiertas para practicar. El progreso se guarda igual.' : 'Activalo para practicar cualquier materia sin correlativas.';
   $('terms').innerHTML = TERMS.map(t => `<section class="term"><h2>${t.name}</h2>${t.note ? `<p class="small">${t.note}</p>` : ''}<div class="worlds">${SUBJ.filter(s => s.cuat === t.cuat).map(worldHTML).join('')}</div></section>`).join('');
@@ -99,7 +105,8 @@ function renderMap() {
   const s = cur, p = prog(s);
   $('mapTitle').textContent = s.name;
   $('mapDesc').textContent = s.desc;
-  $('heroMap').innerHTML = heroHTML(`${doneCount(s)} de ${s.REG.length} regiones`);
+  $('heroMap').innerHTML = heroHTML(`${doneCount(s)} de ${s.REG.length} regiones`, s);
+  $('evol').innerHTML = FORMAS.map((n, k) => { const f = forma(s), falta = pideForma(s, k) - doneCount(s); return `<li class="${k === f ? 'act' : k > f ? 'falta' : ''}"><span>${heroe(k)}</span><div><b>${n}</b><small>${k === f ? 'Tu forma ahora' : k < f ? 'Superada' : `${falta > 1 ? 'Faltan' : 'Falta'} ${falta} ${falta > 1 ? 'regiones' : 'región'}`}</small></div></li>` }).join('');
   const sig = s.REG.findIndex((r, i) => regionOpen(s, i) && !p.done.includes(i));
   $('road').innerHTML = s.REG.map((r, i) => {
     const open = regionOpen(s, i), done = p.done.includes(i), rep = missCount(s, i);
@@ -143,10 +150,10 @@ function exampleHTML(s, i, k, avoid) {
   const q = example(s, i, k, avoid);
   if (!q) return '<p class="small">Este tipo de pregunta no tiene otro ejemplo distinto: mirá los pasos de «Explicámelo fácil».</p>';
   const steps = q.an?.p || expSteps(q.exp);
-  const xp = s.id === 'nivelacion' ? FQ.xp?.html(q) || '' : '';
-  return `<div class="ej"><p class="ejt">Ejemplo resuelto</p><div class="ejq">${q.q}</div>${xp}`
-    + `<ol class="ejp">${steps.map(p => `<li>${p}</li>`).join('')}</ol>`
-    + `<p class="ejr">Respuesta: <b>${q.ok}</b></p>${q.an?.p ? `<p class="small">${q.exp}</p>` : ''}`
+  const des = FQ.des?.html(q) || '';
+  return `<div class="ej"><p class="ejt">Ejemplo resuelto</p><div class="ejq">${q.q}</div>`
+    + (des || `<ol class="ejp">${steps.map(p => `<li>${p}</li>`).join('')}</ol>`
+    + `<p class="ejr">Respuesta: <b>${q.ok}</b></p>${q.an?.p ? `<p class="small">${q.exp}</p>` : ''}`)
     + `<button type="button" class="pill ejo" data-ej="${i}:${k}">Ver otro ejemplo</button></div>`;
 }
 function lessonHTML(s, i) {
@@ -176,7 +183,7 @@ function openRegion(i) {
   B = { i, ei: 0, mal: new Set(), hp: 3, max: 3, hearts: HEARTS, streak: 0, last: -1, ok: 0, tot: 0, xp0: st.xp };
   show('battle');
   $('rname').innerHTML = `<small>${cur.short}</small>${i + 1} · ${cur.REG[i].n}`;
-  $('wizB').innerHTML = HEROE; setEnemy(); nextQ();
+  B.f = forma(cur); $('wizB').innerHTML = heroe(B.f); $('arena').style.setProperty('--aura', doneCount(cur) / cur.REG.length); setEnemy(); nextQ();
 }
 // Franja que cruza la batalla en los momentos fuertes. Dura un segundo y no frena nada.
 let corteT = 0;
@@ -185,7 +192,7 @@ function corte(txt, quien, img) {
   const c = $('cut'); clearTimeout(corteT); c.hidden = true; void c.offsetWidth;
   c.className = 'cut ' + quien; c.innerHTML = `<div>${img}<b>${txt}</b></div>`; c.hidden = false; corteT = setTimeout(() => c.hidden = true, 1150);
 }
-function setEnemy() { const r = cur.REG[B.i], boss = B.ei === 2, en = enemigo(B.i, B.ei); B.max = boss ? 5 : 3; B.hp = B.max; $('ename').textContent = r.e[B.ei] + ''; $('esvg').innerHTML = spr(en); $('eleft').textContent = `${en.n} · ${boss ? 'jefe' : `enemigo ${B.ei + 1} de 3`}`;
+function setEnemy() { const r = cur.REG[B.i], boss = B.ei === 2, en = enemigo(B.i, B.ei); if (boss) $('victV').preload = 'auto'; B.max = boss ? 5 : 3; B.hp = B.max; $('ename').textContent = r.e[B.ei] + ''; $('esvg').innerHTML = spr(en); $('eleft').textContent = `${en.n} · ${boss ? 'jefe' : `enemigo ${B.ei + 1} de 3`}`;
   $('arena').className = 'arena entra' + (boss ? ' jefe' : ''); if (boss) corte('Jefe de la región', 'malo', spr(en)); drawBars() }
 function drawBars() { $('hpbar').style.width = (B.hp / B.max * 100) + '%'; $('hearts').textContent = '♥'.repeat(B.hearts) + '♡'.repeat(HEARTS - B.hearts); $('hearts').setAttribute('aria-label', `${B.hearts} de ${HEARTS} vidas`); $('combo').textContent = B.streak >= 2 ? `Racha ×${B.streak}` : '' }
 function nextQ() {
@@ -196,13 +203,13 @@ function nextQ() {
   B.last = k; B.q = gs[k](); B.done = false; B.hint = false;
   $('qcard').innerHTML = B.q.q; $('qcard').classList.remove('anat');
   $('opts').innerHTML = B.q.opts.map((o, j) => `<button class="opt" data-j="${j}"><span class="small">${j + 1}</span><span>${o}</span></button>`).join('');
-  $('fb').hidden = true; $('how').hidden = true; $('anat').hidden = true; $('vids').hidden = true; $('ej').hidden = true; $('xp').hidden = true; $('xpBtn').hidden = !(cur.id === 'nivelacion' && FQ.xp?.ok(B.q)); $('ejBtn').hidden = false; $('vidBtn').hidden = !FQ.vid?.[cur.id]?.[B.i]; $('hintBtn').hidden = !steps(); $('anatBtn').hidden = !B.q.an;
+  $('fb').hidden = true; $('how').hidden = true; $('anat').hidden = true; $('vids').hidden = true; $('ej').hidden = true; $('xp').hidden = true; $('xpBtn').hidden = !FQ.des?.ok(B.q); $('ejBtn').hidden = false; $('vidBtn').hidden = !FQ.vid?.[cur.id]?.[B.i]; $('hintBtn').hidden = !steps(); $('anatBtn').hidden = !B.q.an;
 }
 // Anatomía del problema (js/materias, 5.º argumento de Q): datos, qué te piden, tipo, trampa y pasos con los números de esta pregunta.
 // Antes de responder, la resolución queda plegada: abrirla cuenta como ayuda. Después de responder se muestra entera.
-function anatHTML(an, after) {
+function anatHTML(an, after, ok) {
   const row = (cls, t, body) => `<div class="an-row ${cls}"><b>${t}</b><div>${body}</div></div>`;
-  const pasos = `<ol>${an.p.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  const pasos = FQ.des?.html({ an, ok }) || `<ol>${an.p.map(x => `<li>${x}</li>`).join('')}</ol>`;
   return (an.d.length ? row('an-d', 'Datos', an.d.length > 1 ? `<ul>${an.d.map(x => `<li>${x}</li>`).join('')}</ul>` : an.d[0]) : '')
     + row('an-u', 'Te piden', an.u) + row('an-o', 'Tipo', an.o) + row('an-t', 'Ojo con', an.t)
     + (after ? `<p class="kp">Resolución paso a paso</p>${pasos}`
@@ -211,19 +218,20 @@ function anatHTML(an, after) {
 function anatomy() {
   if (!B || B.done || !B.q.an) return;
   $('anatBtn').hidden = true; $('qcard').classList.add('anat');
-  const a = $('anat'); a.innerHTML = `<p class="howt">Anatomía del problema</p>${anatHTML(B.q.an, false)}`; a.hidden = false;
+  const a = $('anat'); a.innerHTML = `<p class="howt">Anatomía del problema</p>${anatHTML(B.q.an, false, B.q.ok)}`; a.hidden = false;
 }
 // Explicación fácil del tipo de problema actual (js/metodos): [qué te piden, "Imaginalo así", [pasos]], o null si no hay.
 // Video del tipo de ejercicio actual. Mirar un video no cuenta como ayuda: no se pierde la racha.
 // Ejemplo del mismo tipo con otros números. No cuenta como ayuda: no corta la racha.
-// Despiece (js/despiece.js): la ecuación de esta pregunta separada en capas, con un cartel por pieza.
-// Solo dice qué es cada parte, no la resuelve: no cuenta como ayuda.
-function exploded() {
+// Resolución desarmada (js/resolucion.js): de cómo empieza a cómo termina, un paso por vez.
+// Ver los pasos antes de responder cuenta como ayuda; mirar solo cómo empieza, no.
+function desarmar() {
   const el = $('xp'); if (!el.hidden) { el.hidden = true; return }
-  const h = cur.id === 'nivelacion' && FQ.xp?.html(B.q); if (!h) return;
-  el.innerHTML = h; el.hidden = false;
+  const h = FQ.des?.html(B.q); if (!h) return;
+  el.innerHTML = (B.done ? '' : '<p class="small d-av">Si ves los pasos antes de responder, el acierto no cuenta para la racha ni da golpe crítico.</p>') + h; el.hidden = false;
   el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
+document.addEventListener('desarmar', e => { if (B && !B.done && e.target.closest('#battle')) B.hint = true });
 function showExample() {
   const el = $('ej'); if (!el.hidden) { el.hidden = true; return }
   el.innerHTML = exampleHTML(cur, B.i, B.last, B.q.q); el.hidden = false;
@@ -263,13 +271,13 @@ function answer(j) {
   if (good) {
     B.ok++; if (!B.hint) B.streak++; const dmg = !B.hint && B.streak >= 3 ? 2 : 1; B.hp = Math.max(0, B.hp - dmg); st.xp += dmg === 2 ? 15 : 10;
     msg = `<p><b>${dmg === 2 ? '¡Golpe crítico!' : '¡Correcto!'}</b> ${dmg === 2 ? '−2' : '−1'} de vida al enemigo.</p>`;
-    const a = $('arena'); a.classList.remove('hit', 'entra', 'dolor'); void a.offsetWidth; a.classList.add('hit'); if (dmg === 2) corte('¡Golpe crítico!', 'bueno', RETRATO);
+    const a = $('arena'); a.classList.remove('hit', 'entra', 'dolor'); void a.offsetWidth; a.classList.add('hit'); if (dmg === 2) corte('¡Golpe crítico!', 'bueno', retrato(B.f));
     if (B.hp === 0) a.classList.add('ko'); if (B.hp === 0) msg += `<p><b>Derrotaste a ${cur.REG[B.i].e[B.ei]}.</b></p>`;
   } else { B.streak = 0; B.hearts--; msg = `<p><b>Fallaste.</b> La respuesta era <b>${B.q.ok}</b>. Perdés una vida. Este tipo de ejercicio te va a volver a tocar para que lo practiques.</p>`; const a = $('arena'); a.classList.remove('hit', 'entra', 'dolor'); void a.offsetWidth; a.classList.add('dolor') }
   drawBars(); save();
   const fb = $('fb'); fb.className = 'fb' + (good ? '' : ' bad'); $('hintBtn').hidden = true; $('how').hidden = true; $('anatBtn').hidden = true; $('anat').hidden = true;
   const an = B.q.an; if (an) $('qcard').classList.add('anat');
-  const anat = an ? `<details class="steps anat"${good ? '' : ' open'}><summary>Anatomía del problema</summary>${anatHTML(an, true)}</details>` : '';
+  const anat = an ? `<details class="steps anat"${good ? '' : ' open'}><summary>Anatomía del problema</summary>${anatHTML(an, true, B.q.ok)}</details>` : '';
   const how = steps() ? `<details class="steps"${good || an ? '' : ' open'}><summary>Explicámelo fácil</summary>${stepsHTML()}</details>` : '';
   fb.innerHTML = `${msg}<p>${B.q.exp}</p>${anat}${how}<div class="fbrow">${FQ.vis?.lista[B.q.vis?.id] ? '<button class="pill" id="evBtn">Ver cómo se resuelve</button>' : ''}<button class="go" id="cont">Seguir</button></div>`; fb.hidden = false; $('cont').focus({ preventScroll: true });
 }
@@ -282,14 +290,32 @@ function result(win) {
     const before = SUBJ.filter(x => !st.free && unlocked(x)).map(x => x.id), wasDone = complete(s), p = prog(s);
     if (!p.done.includes(i)) p.done.push(i);
     p.best[i] = Math.max(p.best[i] || 0, B.hearts); st.xp += 50; save();
+    const f = forma(s), sube = f > B.f, sigF = f < 2 ? pideForma(s, f + 1) - doneCount(s) : 0;
     const now = complete(s), news = SUBJ.filter(x => !st.free && unlocked(x) && !before.includes(x.id));
     const n = stars(B.hearts);
-    h = `<h2>¡Región superada!</h2><div class="gana">${SELLO}${RETRATO}</div><p>Venciste a <b>${r.e[2]}</b> con ${B.hearts} vidas: <span class="stars">${starStr(n)}</span></p><p>${B.ok} de ${B.tot} respuestas correctas · +${st.xp - B.xp0} XP (incluye 50 de bonus).</p>` + repaso
-      + (now && !wasDone ? `<p class="unlock"><b>¡Completaste ${s.name}!</b>${news.length ? ` Se desbloquea${news.length > 1 ? 'n' : ''} ${news.map(x => `<b>${x.name}</b>`).join(' y ')}.` : ''}</p>` : '')
+    h = `<h2>¡Región superada!</h2>${sube ? `<div class="evo">${SELLO}${heroe(B.f)}${heroe(f)}</div><p class="evot">Evolucionaste: <b>${FORMAS[f]}</b></p>` : `<div class="gana">${SELLO}${retrato(f)}</div>`}<p>Venciste a <b>${r.e[2]}</b> con ${B.hearts} vidas: <span class="stars">${starStr(n)}</span></p><p>${B.ok} de ${B.tot} respuestas correctas · +${st.xp - B.xp0} XP (incluye 50 de bonus).</p>` + (sigF ? `<p class="small">${sigF > 1 ? `Te faltan ${sigF} regiones` : 'Te falta 1 región'} para la forma ${FORMAS[f + 1]}.</p>` : '') + repaso
+      + (now && !wasDone ? `<p class="unlock"><b>¡Completaste ${s.name}!</b>${news.length ? ` Se desbloquea${news.length > 1 ? 'n' : ''} ${lista(news.map(x => `<b>${x.name}</b>`))}.` : ''} En una materia nueva, tu héroe arranca otra vez desde la forma base.</p>` : '')
       + `<div class="row">${i < s.REG.length - 1 ? '<button class="go" data-a="next">Siguiente región</button>' : '<button class="go" data-a="home">Mapa del año</button>'}<button class="ghost" data-a="map">Volver a ${s.short}</button></div>`;
   } else h = `<h2>Te quedaste sin vidas</h2><p>${r.e[B.ei]} sigue en pie. Llegaste con ${B.ok} de ${B.tot} correctas. Leé la lección y volvé a intentar.</p>${repaso}<div class="row"><button class="go" data-a="retry">Reintentar</button><button class="ghost" data-a="scroll">Ver la lección</button><button class="ghost" data-a="map">Volver al mapa</button></div>`;
-  showOv(h);
+  if (win) victoria(() => showOv(h)); else showOv(h);
 }
+// Animación de victoria: el progreso ya está guardado cuando empieza. Si no se puede ver (falla, tarda o el
+// sistema pide menos movimiento) se pasa directo al resultado. El último cuadro queda de fondo.
+let finVict = null;
+function victoria(sigue) {
+  const v = $('victV'), el = $('vict');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return sigue();
+  let espera;
+  finVict = () => { if (!finVict) return; finVict = null; clearTimeout(espera); v.pause(); el.classList.add('fin'); sigue() };
+  sonido(!!st.son); v.currentTime = 0; el.classList.remove('fin'); el.hidden = false; $('victOk').focus();
+  espera = setTimeout(() => { if (v.currentTime === 0) { el.hidden = true; finVict?.() } }, 4000);
+  v.play().catch(() => { if (v.muted) { el.hidden = true; finVict?.() } else { sonido(false); v.play().catch(() => { el.hidden = true; finVict?.() }) } });
+}
+function sonido(on) { $('victV').muted = !on; $('victSon').textContent = on ? 'Silenciar' : 'Activar sonido'; $('victSon').setAttribute('aria-pressed', on) }
+$('victV').addEventListener('ended', () => finVict?.());
+$('victV').addEventListener('error', () => { $('vict').hidden = true; finVict?.() });
+$('victOk').addEventListener('click', () => finVict?.());
+$('victSon').addEventListener('click', () => { st.son = !st.son; save(); sonido(st.son) });
 function showOv(h) { $('box').innerHTML = h; $('ov').hidden = false; const f = $('box').querySelector('button'); if (f) f.focus() }
 function toMap() { B = null; renderMap(); show('map') }
 function toHome() { B = null; cur = null; renderHome(); show('home') }
@@ -311,7 +337,7 @@ $('hintBtn').addEventListener('click', hint);
 $('anatBtn').addEventListener('click', anatomy);
 $('vidBtn').addEventListener('click', videos);
 $('ejBtn').addEventListener('click', showExample);
-$('xpBtn').addEventListener('click', exploded);
+$('xpBtn').addEventListener('click', desarmar);
 // "toggle" no burbujea: se escucha en captura. Abrir la resolución antes de responder cuenta como ayuda.
 $('anat').addEventListener('toggle', e => { if (e.target.open && B && !B.done) B.hint = true }, true);
 $('reset').addEventListener('click', () => showOv('<h2>¿Borrar progreso?</h2><p>Se pierden tu XP y las regiones superadas de todas las materias.</p><div class="row"><button class="go" data-a="reset-yes">Sí, borrar</button><button class="ghost" data-a="cancel">Cancelar</button></div>'));
@@ -327,6 +353,7 @@ $('box').addEventListener('click', e => {
   else if (a === 'reset-yes') { const imp = st.imp; st = fresh(); st.imp = imp; save(); toHome() }
 });
 document.addEventListener('keydown', e => {
+  if (finVict) { if (e.key === 'Escape') finVict(); return }
   if (!$('ov').hidden) { if (e.key === 'Escape') $('box').querySelector('[data-a=close],[data-a=cancel]')?.click(); return }
   if (!B || $('battle').hidden) return;
   if (e.target.closest?.('input, textarea, [contenteditable]')) return; // escribiendo en el borrador
@@ -335,7 +362,7 @@ document.addEventListener('keydown', e => {
   else if (!B.done && (e.key === 'p' || e.key === 'P')) hint();
   else if (!B.done && (e.key === 'a' || e.key === 'A')) anatomy();
   else if (!B.done && (e.key === 'e' || e.key === 'E')) showExample();
-  else if (!B.done && (e.key === 'd' || e.key === 'D')) exploded();
+  else if (!B.done && (e.key === 'd' || e.key === 'D')) desarmar();
 });
 
 // Solo para pruebas automáticas en el navegador: la respuesta correcta de la pregunta actual.
