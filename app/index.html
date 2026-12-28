@@ -102,6 +102,13 @@
   <div class="vict-b"><button class="ghost" id="victSon" aria-pressed="false">Activar sonido</button><button class="go" id="victOk">Saltar</button></div>
 </div>
 
+<!-- Animación cuando el héroe cambia de forma (js/evolucion.js) -->
+<div class="vict evoA" id="evo" role="dialog" aria-modal="true" aria-label="Tu héroe evoluciona" hidden>
+  <canvas id="evoC" aria-hidden="true"></canvas>
+  <div class="evoT" role="status"><span>Tu héroe evolucionó</span><b id="evoN"></b></div>
+  <div class="vict-b"><button class="ghost" id="evoSon" aria-pressed="false">Activar sonido</button><button class="go" id="evoOk">Saltar</button></div>
+</div>
+
 <div class="upd" id="updBar" role="status" hidden><span>Hay una versión nueva de Física Quest.</span><button class="go" id="updBtn">Actualizar</button></div>
 
 <!-- Borrador: hoja para hacer cuentas y una calculadora, disponible en la lección y en la batalla -->
@@ -159,7 +166,8 @@
 <script src="explicacion-visual/contenido/sistema-2x2.js"></script>
 <script src="explicacion-visual/contenido/distancia.js"></script>
 <script src="explicacion-visual/contenido/cuadratica.js"></script>
-  <script src="js/engine.js"></script>
+  <script src="js/evolucion.js"></script>
+<script src="js/engine.js"></script>
 <script src="js/borrador.js"></script>
 <script src="js/pwa.js"></script>
 </body>

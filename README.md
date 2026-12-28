@@ -12,6 +12,7 @@ app/
   js/materias/*.js      una materia por archivo: solo REG (datos) y G (generadores)
   js/metodos/*.js       explicaciones fáciles por generador (misma forma que G): [qué te piden, analogía, [pasos]]. Se generan desde juegos/ con tools/extraer-explicaciones.js
   js/engine.js          motor: mapas, batalla, sprites, progreso, migración
+  js/evolucion.js       animación cuando el héroe cambia de forma; sus sonidos están en assets/audio (ElevenLabs)
   js/resolucion.js      «Desarmala paso a paso»: de cómo empieza la cuenta a cómo termina, las piezas y los tipos de Nivelación
   js/resoluciones/      los tipos de las otras seis materias, un archivo por materia
   assets/video/victoria.mp4  animación al superar una región (engine.js, victoria())
