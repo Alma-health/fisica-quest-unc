@@ -1,6 +1,6 @@
 // Service worker de Física Quest UNC: la app funciona sin conexión.
 // Al cambiar cualquier archivo de la app, subí VERSION para que los usuarios reciban la actualización.
-const VERSION = 'fq-v18';
+const VERSION = 'fq-v19';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/helpers.js', './js/sprites.js', './assets/sprites/heroe1.webp', './assets/sprites/heroe2.webp', './assets/sprites/heroe3.webp',
@@ -17,6 +17,8 @@ const SHELL = [
   './js/lecciones/01-nivelacion.js', './js/lecciones/02-algebra-1.js', './js/lecciones/03-analisis-1.js',
   './js/lecciones/04-intro-fisica.js', './js/lecciones/05-algebra-2.js', './js/lecciones/06-analisis-2.js',
   './js/lecciones/07-fisica-general-1.js', './js/videos.js', './js/borrador.js', './js/resolucion.js',
+  './js/resoluciones/02-algebra-1.js', './js/resoluciones/03-analisis-1.js', './js/resoluciones/04-intro-fisica.js',
+  './js/resoluciones/05-algebra-2.js', './js/resoluciones/06-analisis-2.js', './js/resoluciones/07-fisica-general-1.js',
   './explicacion-visual/estilo.css', './explicacion-visual/piezas.js', './explicacion-visual/motor.js', './explicacion-visual/contenido/sistema-2x2.js', './explicacion-visual/contenido/distancia.js', './explicacion-visual/contenido/cuadratica.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png',

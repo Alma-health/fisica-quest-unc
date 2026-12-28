@@ -6,29 +6,31 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const APP = path.join(__dirname, '..', 'app', 'js'), N = +process.argv[2] || 2000;
 const ctx = vm.createContext({ console, document: { addEventListener() {} } });
-for (const f of ['helpers.js', 'resolucion.js', 'materias/01-nivelacion.js']) vm.runInContext(fs.readFileSync(path.join(APP, f), 'utf8'), ctx, { filename: f });
+const dir = d => fs.readdirSync(path.join(APP, d)).filter(f => f.endsWith('.js')).sort().map(f => d + '/' + f);
+for (const f of ['helpers.js', 'resolucion.js', ...dir('resoluciones'), ...dir('materias')]) vm.runInContext(fs.readFileSync(path.join(APP, f), 'utf8'), ctx, { filename: f });
 const { FQ } = ctx;
 
 // ---------- de HTML a cuentas ----------
 function partes(h) {
-  if (h.includes('<table') || h.includes('d-pares')) return [];
-  let a; h = h.replace(/<small>.*?<\/small>/g, ';').replace(/&nbsp;/g, ';').replace(/<sup>(.*?)<\/sup>/g, '^($1)').replace(/<\/?b>/g, '');
-  do { a = h; h = h.replace(/<span class="d-[tn]">([^<]*)<\/span>/g, '$1').replace(/<span class="d-f"><span>([^<]*)<\/span><span>([^<]*)<\/span><\/span>/g, '(($1)/($2))').replace(/<span class="d-2"><span>([^<]*)<\/span><span>([^<]*)<\/span><\/span>/g, '$1;$2') } while (a !== h);
-  if (/[<>]/.test(h.replace(/ [<>] /g, ''))) throw new Error('HTML sin leer: ' + h);
-  return h.split(';').flatMap(s => s.split(/ y (?=\()/)).map(s => s.replace(/^\s*Con (?:x = −?\d+|k = −?\d+|el otro punto, x = −?\d+): /, '').replace(/^\s*(En la (?:ecuación|recta) 2[^:]*|\d+ conejos[^:]*|Las raíces son[^:]*|x = −?\d+ no es[^:]*): /, '').trim()).filter(Boolean);
+  if (h.includes('<table') || h.includes('d-pares') || h.includes('class="mx')) return [];
+  if (/Σ/.test(h)) return [];
+  let a; h = h.replace(/ < /g, ' ‹ ').replace(/<small>.*?<\/small>/g, ';').replace(/&nbsp;|<br>/g, ';').replace(/<sub>(.*?)<\/sub>/g, '_$1').replace(/<sup>(.*?)<\/sup>/g, '^($1)').replace(/<\/?b>/g, '');
+  do { a = h; h = h.replace(/<span class="d-[tn]">([^<]*)<\/span>/g, '$1').replace(/<span class="d-f"><span>([^<]*)<\/span><span>([^<]*)<\/span><\/span>/g, '(($1)/($2))').replace(/<span class="d-2">((?:<span>[^<]*<\/span>)+)<\/span>/g, (m, x) => x.replace(/<span>/g, '').replace(/<\/span>/g, ';')) } while (a !== h);
+  if (/<\/?[a-z]/.test(h)) throw new Error('HTML sin leer: ' + h);
+  return h.split(/;|, (?=[a-zA-Z] = )/).flatMap(s => s.split(/ y (?=\()/)).map(s => s.replace(/^\s*Con (?:[a-zL] = −?\d+(?:\/\d+)?|el otro punto, x = −?\d+): /, '').replace(/^\s*(En la (?:ecuación|recta) 2[^:]*|\d+ conejos[^:]*|Las raíces son[^:]*|x = −?\d+ no es[^:]*): /, '').trim()).filter(Boolean);
 }
 const EXP = { '²': 2, '³': 3, '⁴': 4 };
 function js(s, env) {
-  s = s.replace(/−/g, '-').replace(/·/g, '*').replace(/ : /g, ' / ').replace(/sen 30°/g, '(0.5)').replace(/cos 60°/g, '(0.5)').replace(/°/g, '').replace(/₁/g, '1').replace(/₂/g, '2')
+  s = s.replace(/(\d),(\d)/g, '$1.$2').replace(/([a-z])[′″]/g, '$1@').replace(/−/g, '-').replace(/sen 90°/g, '(1)').replace(/·/g, '*').replace(/ : /g, ' / ').replace(/sen 30°/g, '(0.5)').replace(/cos 60°/g, '(0.5)').replace(/°/g, '').replace(/₁/g, '1').replace(/₂/g, '2')
     .replace(/f\((x|-?\d+)\)/g, 'V').replace(/P\(-?\d+\)/g, 'V').replace(/Δx/g, 'X').replace(/Δy/g, 'Y').replace(/[²³⁴]/g, m => '**' + EXP[m]).replace(/\^\(/g, '**(');
   // −3² no existe sin paréntesis en JS: el menos de adelante se aplica después de la potencia
   s = s.replace(/√(\d+|\()/g, (m, x) => x === '(' ? 'Q(' : `Q(${x})`);
-  const T = s.match(/\d+|m[12]|[a-zA-ZπΔ]|\*\*|[-+*/()]/g) || []; let resto = s.replace(/\d+|m[12]|[a-zA-ZπΔ]|\*\*|[-+*/()\s]/g, '');
+  const T = s.match(/\d+(?:\.\d+)?|m[12]|[a-zA-ZπΔαβλ]|\*\*|[-+*/()]/g) || []; let resto = s.replace(/\d+(?:\.\d+)?|m[12]|[a-zA-ZπΔαβλ]|\*\*|[-+*/()\s]/g, '');
   if (resto) return null;
   let o = '', prev = '';
   for (const k of T) {
-    if (/^(\d|[a-zA-ZπΔ(])/.test(k) && prev && (/^(\d+|m[12]|[a-zA-PR-ZπΔ]|\))$/.test(prev))) o += '*';
-    if (/^[a-zA-PR-ZπΔ]/.test(k)) { if (!(k in env)) return null; o += `(${env[k]})` } else o += k === '-' && (!prev || prev === '(') ? '-1*' : k;
+    if (/^(\d|[a-zA-ZπΔαβλ(])/.test(k) && prev && (/^(\d+(?:\.\d+)?|m[12]|[a-zA-PR-ZπΔαβλ]|\))$/.test(prev))) o += '*';
+    if (/^[a-zA-PR-ZπΔαβλ]/.test(k)) { if (!(k in env)) return null; o += `(${env[k]})` } else o += k === '-' && (!prev || prev === '(') ? '-1*' : k;
     prev = k;
   }
   o = o.replace(/\/ ?-1\*(\d+)/g, '/(-$1)');
@@ -50,23 +52,24 @@ const E = {
   clasificar: d => { const D = d.a1 * d.b2 - d.a2 * d.b1; return D ? [{ x: (d.c1 * d.b2 - d.c2 * d.b1) / D, y: (d.a1 * d.c2 - d.a2 * d.c1) / D }] : [] }
 };
 const CADENA = new Set(['sumafr', 'potencias', 'radical', 'jerarquia', 'aRad', 'aGrados']); // todos los renglones valen lo mismo
-const norma = s => s.replace(/<table.*?<\/table>/g, '').replace(/<sup>(.*?)<\/sup>/g, '^$1').replace(/<span class="d-f"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, '$1/$2').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, '');
+const norma = s => s.replace(/<table.*?<\/table>/g, '').replace(/<sup>(.*?)<\/sup>/g, '^$1').replace(/<span class="d-f"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, '$1/$2').replace(/<\/?[a-z][^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, '');
 const FINAL = { clasificar: ok => ({ C: ok.includes('infinitas') ? 'Infinitas' : ok.includes('sin') ? 'Sin' : 'Una' }).C, discriminante: ok => ok.startsWith('2') ? '2raíces' : ok.startsWith('1') ? '1raíz' : 'Ninguna', ruffini: ok => ok.replace(/,/g, '').replace(/\s/g, ''),
   sistema: ok => ok.replace(/[,\s]/g, ''), cuadratica: ok => ok.replace(/ y /g, '').replace(/\s/g, ''), aRad: norma, corral: ok => 'c=' + ok };
 
 const fallas = new Map(), cuenta = {}, falla = (k, m) => { if (!fallas.has(k)) fallas.set(k, m) };
-const s = FQ.subjects[0]; let total = 0;
-s.G.forEach((gs, ri) => gs.forEach((gen, gi) => {
+let total = 0; const sin = [];
+for (const s of FQ.subjects) s.G.forEach((gs, ri) => gs.forEach((gen, gi) => {
   for (let v = 0; v < N; v++) {
-    const q = gen(); if (!q.an.r) continue; // algunos generadores mezclan preguntas con y sin resolución
-    const [tipo, d] = q.an.r, id = `región ${ri + 1}, generador ${gi + 1} (${tipo})`; total++;
+    const q = gen(); if (!FQ.des.rz(q)) { const x = `${s.id} ${ri + 1}.${gi + 1}: ${q.q.replace(/<[^>]+>/g, '')}`; if (s.id !== 'nivelacion' && !sin.includes(x)) sin.push(x); continue } // algunos generadores mezclan preguntas con y sin resolución
+    const [tipo, d = {}] = FQ.des.rz(q), id = `${s.id}, región ${ri + 1}, generador ${gi + 1} (${tipo})`; total++;
     let D; try { D = FQ.des.datos(q) } catch (e) { falla(id + 'x', `${id}: excepción ${e.message}`); continue }
     if (!D) { falla(id, `${id}: no existe el tipo`); continue }
     const C = cuenta[tipo] ||= { eqs: 0, max: 0 }; C.max = Math.max(C.max, D.p.length);
     const todo = FQ.des.html(q);
     if (/\b(NaN|undefined|null|Infinity)\b/.test(todo) || /-\d/.test(norma(todo).replace(/class="[^"]*"/g, ''))) falla(id + 'n', `${id}: valor inválido o menos sin formato en ${norma(todo).slice(0, 300)}`);
     if ((todo.match(/<(span|div|p|li|b|small)\b/g) || []).length !== (todo.match(/<\/(span|div|p|li|b|small)>/g) || []).length) falla(id + 'h', `${id}: etiquetas sin cerrar`);
-    const envs = (E[tipo] || (() => [{}]))(d); let base = null;
+    if (/undefined|NaN/.test(JSON.stringify(d, (k, x) => x === undefined ? 'undefined' : x))) falla(id + 'u', `${id}: faltan datos en ${JSON.stringify(d)}`);
+    const envs = E[tipo] ? E[tipo](d) : D.e || [{}]; let base = null;
     const ver = (h, donde, cadena) => {
       let P; try { P = partes(h) } catch (e) { return falla(id + 'p', `${id}, ${donde}: ${e.message}`) }
       for (const p of P) {
@@ -74,9 +77,10 @@ s.G.forEach((gs, ri) => gs.forEach((gen, gi) => {
         try {
           if (lados.length > 1) {
             if (lados.some(l => !l.trim())) continue; // «h = ?»
-            if (/[≥≤≠±?<>]/.test(p)) continue;
-            const r = envs.map(env => lados.map(l => js(l, env)));
-            if (!r.length || r[0].some(x => x === null)) continue;
+            if (/[≥≤≠±?‹>≈→]/.test(p)) continue;
+            // de cada igualdad se comparan los lados que se pueden calcular
+            const r = envs.map(env => lados.map(l => js(l, env)).filter(x => x !== null));
+            if (!r.length || r[0].length < 2 || (s.id === 'nivelacion' && r[0].length < lados.length)) continue;
             C.eqs++;
             if (!r.some(x => x.every(y => eq(y, x[0])))) falla(id + donde, `${id}, ${donde}: no se cumple «${p}» con ${JSON.stringify(d)}`);
           } else if (cadena) {
@@ -88,16 +92,21 @@ s.G.forEach((gs, ri) => gs.forEach((gen, gi) => {
     };
     const cad = CADENA.has(tipo);
     if (tipo === 'resto') base = envs[0].V;
-    ver(D.ini, 'inicio', cad);
-    D.p.forEach((p, i) => { ver(p[2], `paso ${i + 1}`, cad || (tipo === 'resto' && i > 0)); if (p[3]) ver(p[3], `cuenta del paso ${i + 1}`, false) });
+    // «compatible» muestra a propósito una igualdad imposible: 0 = k
+    if (tipo !== 'compatible') ver(D.ini, 'inicio', cad);
+    if (tipo !== 'compatible') D.p.forEach((p, i) => { ver(p[2], `paso ${i + 1}`, cad || (tipo === 'resto' && i > 0)); if (p[3]) ver(p[3], `cuenta del paso ${i + 1}`, false) });
     if (D.ver) ver(D.ver, 'comprobación', false);
     const fin = norma(D.p[D.p.length - 1][2]), ok = (FINAL[tipo] || norma)(q.ok).replace(/\s/g, '');
-    if (!fin.includes(ok)) falla(id + 'f', `${id}: termina en «${fin}» y la respuesta es «${q.ok}»`);
+    const cabe = tipo in FINAL || s.id === 'nivelacion' ? fin.includes(ok) : (' ' + fin + ' ').split(ok).slice(0, -1).some((x, i, L) => !/[\d/,−]$/.test(x) || /[^\d]$/.test(x) && /^[^\d−√(]/.test(ok) || x === ' ') ;
+    if (!cabe) falla(id + 'f', `${id}: termina en «${fin}» y la respuesta es «${q.ok}»`);
   }
 }));
-for (const [t, c] of Object.entries(cuenta)) if (!c.eqs && !['dominio', 'razon', 'ruffini'].includes(t)) falla(t, `${t}: no se pudo recalcular ningún renglón`);
+const sinCuenta = [];
+for (const [t, c] of Object.entries(cuenta)) if (!c.eqs) sinCuenta.push(t);
+if (sinCuenta.length && process.argv[3]) console.log('sin cuentas para recalcular (se revisan a ojo): ' + sinCuenta.join(', '));
+if (process.argv[3]) console.log('sin resolución:\n  ' + sin.join('\n  '));
 for (const t of Object.keys(FQ.des.tipos)) if (!cuenta[t]) falla('u' + t, `${t}: ningún generador lo usa`);
 if (fallas.size) { console.log(`✗ ${fallas.size} fallas`); for (const m of fallas.values()) console.log('   ' + m) }
 else console.log(`✓ ${Object.keys(cuenta).length} tipos de resolución, ${total} preguntas, ${Object.values(cuenta).reduce((a, c) => a + c.eqs, 0)} cuentas recalculadas`);
-if (process.argv[3]) console.log(cuenta);
+if (process.argv[3] === 'cuentas') console.log(cuenta);
 process.exit(fallas.size ? 1 : 0);

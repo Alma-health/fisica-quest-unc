@@ -12,7 +12,8 @@ app/
   js/materias/*.js      una materia por archivo: solo REG (datos) y G (generadores)
   js/metodos/*.js       explicaciones fáciles por generador (misma forma que G): [qué te piden, analogía, [pasos]]. Se generan desde juegos/ con tools/extraer-explicaciones.js
   js/engine.js          motor: mapas, batalla, sprites, progreso, migración
-  js/resolucion.js      «Desarmala paso a paso»: de cómo empieza la cuenta a cómo termina, un tipo por generador de Nivelación
+  js/resolucion.js      «Desarmala paso a paso»: de cómo empieza la cuenta a cómo termina, las piezas y los tipos de Nivelación
+  js/resoluciones/      los tipos de las otras seis materias, un archivo por materia
   assets/video/victoria.mp4  animación al superar una región (engine.js, victoria())
   explicacion-visual/   modo «Ver cómo se resuelve»: motor.js, piezas.js, estilo.css y una explicación por archivo en contenido/
 juegos/                 los 7 HTML originales (solo referencia)
@@ -71,7 +72,7 @@ node test/resolucion.test.js  # recalcula cada renglón de las resoluciones paso
 
 ## Resolución paso a paso
 
-Para que una pregunta se pueda desarmar, su anatomía lleva `r: ['tipo', {números}]` y el tipo se define en `app/js/resolucion.js`: `ini` (cómo empieza), `p` (pasos: qué hacés, por qué, cómo queda, la cuenta) y `ver` (comprobación). `t(…)` marca lo que se toca en el paso siguiente y `n(…)` lo que cambió. `test/resolucion.test.js` recalcula todas las cuentas.
+Para que una pregunta se pueda desarmar, la pregunta lleva `r: ['tipo', {números}]` (en Nivelación, dentro de su anatomía; en las demás, el sexto dato de `Q`). El tipo se define en `app/js/resolucion.js` o, con `FQ.resolver`, en `app/js/resoluciones/`: `ini` (cómo empieza), `p` (pasos: qué hacés, por qué, cómo queda, la cuenta) y `ver` (comprobación). `t(…)` marca lo que se toca en el paso siguiente y `n(…)` lo que cambió. `test/resolucion.test.js` recalcula todas las cuentas; con un tercer argumento (`300 x`) lista lo que hay que revisar a ojo. Las preguntas de teoría no llevan resolución.
 
 ## Progreso
 
