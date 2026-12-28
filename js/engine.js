@@ -295,11 +295,12 @@ function result(win) {
     const f = forma(s), sube = f > B.f, sigF = f < 2 ? pideForma(s, f + 1) - doneCount(s) : 0;
     const now = complete(s), news = SUBJ.filter(x => !st.free && unlocked(x) && !before.includes(x.id));
     const n = stars(B.hearts);
-    h = `<h2>¡Región superada!</h2>${sube ? `<div class="evo">${SELLO}${heroe(B.f)}${heroe(f)}</div><p class="evot">Evolucionaste: <b>${FORMAS[f]}</b></p>` : `<div class="gana">${SELLO}${retrato(f)}</div>`}<p>Venciste a <b>${r.e[2]}</b> con ${B.hearts} vidas: <span class="stars">${starStr(n)}</span></p><p>${B.ok} de ${B.tot} respuestas correctas · +${st.xp - B.xp0} XP (incluye 50 de bonus).</p>` + (sigF ? `<p class="small">${sigF > 1 ? `Te faltan ${sigF} regiones` : 'Te falta 1 región'} para la forma ${FORMAS[f + 1]}.</p>` : '') + repaso
+    h = `<h2>¡Región superada!</h2>${sube ? `<div class="evo">${SELLO}${heroe(f)}</div><p class="evot">Evolucionaste: <b>${FORMAS[f]}</b></p>` : `<div class="gana">${SELLO}${retrato(f)}</div>`}<p>Venciste a <b>${r.e[2]}</b> con ${B.hearts} vidas: <span class="stars">${starStr(n)}</span></p><p>${B.ok} de ${B.tot} respuestas correctas · +${st.xp - B.xp0} XP (incluye 50 de bonus).</p>` + (sigF ? `<p class="small">${sigF > 1 ? `Te faltan ${sigF} regiones` : 'Te falta 1 región'} para la forma ${FORMAS[f + 1]}.</p>` : '') + repaso
       + (now && !wasDone ? `<p class="unlock"><b>¡Completaste ${s.name}!</b>${news.length ? ` Se desbloquea${news.length > 1 ? 'n' : ''} ${lista(news.map(x => `<b>${x.name}</b>`))}.` : ''} En una materia nueva, tu héroe arranca otra vez desde la forma base.</p>` : '')
       + `<div class="row">${i < s.REG.length - 1 ? '<button class="go" data-a="next">Siguiente región</button>' : '<button class="go" data-a="home">Mapa del año</button>'}<button class="ghost" data-a="map">Volver a ${s.short}</button></div>`;
   } else h = `<h2>Te quedaste sin vidas</h2><p>${r.e[B.ei]} sigue en pie. Llegaste con ${B.ok} de ${B.tot} correctas. Leé la lección y volvé a intentar.</p>${repaso}<div class="row"><button class="go" data-a="retry">Reintentar</button><button class="ghost" data-a="scroll">Ver la lección</button><button class="ghost" data-a="map">Volver al mapa</button></div>`;
-  if (win) victoria(() => showOv(h)); else showOv(h);
+  const de = B.f, a = forma(s);
+  if (win) victoria(() => a > de ? FQ.evo.ver({ de, a, son: !!st.son, alSon: v => { st.son = v; save() }, sigue: () => showOv(h) }) : showOv(h)); else showOv(h);
 }
 // Animación de victoria: el progreso ya está guardado cuando empieza. Si no se puede ver (falla, tarda o el
 // sistema pide menos movimiento) se pasa directo al resultado. El último cuadro queda de fondo.
@@ -317,6 +318,7 @@ function sonido(on) { $('victV').muted = !on; $('victSon').textContent = on ? 'S
 $('victV').addEventListener('ended', () => finVict?.());
 $('victV').addEventListener('error', () => { $('vict').hidden = true; finVict?.() });
 $('victOk').addEventListener('click', () => finVict?.());
+document.addEventListener('click', () => { if (st.son) FQ.evo.prepara() }, true);   // iPhone y Android piden un toque antes de sonar
 $('victSon').addEventListener('click', () => { st.son = !st.son; save(); sonido(st.son) });
 function showOv(h) { $('box').innerHTML = h; $('ov').hidden = false; const f = $('box').querySelector('button'); if (f) f.focus() }
 function toMap() { B = null; renderMap(); show('map') }
@@ -356,6 +358,7 @@ $('box').addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (finVict) { if (e.key === 'Escape') finVict(); return }
+  if (FQ.evo.abierta()) { if (e.key === 'Escape') FQ.evo.cerrar(); return }
   if (!$('ov').hidden) { if (e.key === 'Escape') $('box').querySelector('[data-a=close],[data-a=cancel]')?.click(); return }
   if (!B || $('battle').hidden) return;
   if (e.target.closest?.('input, textarea, [contenteditable]')) return; // escribiendo en el borrador

@@ -276,6 +276,12 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .vict-b{position:absolute;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px}
 .vict-b .ghost{background:rgba(0,0,0,.6)}
 .vict.fin{z-index:5}
+.evoA canvas{position:absolute;inset:0;width:100%;height:100%}
+.evoT{position:absolute;left:0;right:0;top:78%;text-align:center;padding:0 16px;pointer-events:none;visibility:hidden;opacity:0;text-shadow:0 2px 14px #000}
+.evoT span{display:block;font:400 17px var(--sans);color:var(--c2)}
+.evoT b{display:block;font:400 clamp(38px,9vw,72px)/1.1 var(--epi);color:#FFE3A3;text-shadow:0 0 28px rgba(232,184,74,.7),0 2px 10px #000}
+@media(max-height:500px){.evoT{top:34%;right:60%}.evoT b{font-size:34px}}
+.evoA.sale .evoT{visibility:visible;opacity:1;transition:opacity .7s var(--ease)}
 .vict.fin .vict-b{display:none}
 .box{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:30px;max-width:540px;width:100%;max-height:90vh;overflow:auto;color:var(--c2);box-shadow:0 30px 80px -20px rgba(0,0,0,.6);animation:in .6s var(--ease) both}
 .box h2{font-size:clamp(30px,6vw,40px);color:var(--ink);letter-spacing:-.02em;margin-bottom:14px}
@@ -418,14 +424,10 @@ body.padon{padding-right:400px}
 .evol .falta .spr{filter:brightness(.16)}
 .evo{position:relative;height:250px;margin:0 auto 8px;display:grid;place-items:center}
 .evo .sello{position:absolute;width:250px;height:250px}
-.evo .spr{position:relative;z-index:1;grid-area:1/1;height:236px;animation:evo-sale 2.2s ease both}
-.evo .spr+.spr{animation-name:evo-entra}
-@keyframes evo-sale{0%{opacity:1;filter:none}40%{opacity:1;filter:brightness(6) drop-shadow(0 0 18px #FFE9B0)}60%,to{opacity:0;filter:brightness(9)}}
-@keyframes evo-entra{0%,40%{opacity:0;filter:brightness(9)}58%{opacity:1;filter:brightness(5) drop-shadow(0 0 26px #FFE9B0);transform:scale(1.08)}to{opacity:1;filter:drop-shadow(0 0 14px rgba(232,184,74,.4));transform:none}}
+.evo .spr{position:relative;z-index:1;grid-area:1/1;height:236px;filter:drop-shadow(0 0 14px rgba(232,184,74,.55))}
 .box .evot{text-align:center;font-size:19px}
 .box .evot b{display:block;font:400 34px/1.2 var(--epi);color:var(--accent)}
 @media(max-width:600px){.evol{gap:8px}.evol li{flex-direction:column;align-items:center;gap:6px;height:auto;padding:8px 6px 10px}.evol span{height:112px;width:100%}.evol div{align-self:auto;text-align:center}.evol b{font-size:17px}.evol small{font-size:13px;display:block}}
-@media(prefers-reduced-motion:reduce){.evo .spr{display:none}.evo .spr+.spr{display:block;animation:none}}
 
 /* ---------- resolución desarmada: js/resolucion.js ---------- */
 .xpbox{padding:0;background:none;border:0}
