@@ -1,13 +1,13 @@
 // Service worker de Física Quest UNC: la app funciona sin conexión.
 // Al cambiar cualquier archivo de la app, subí VERSION para que los usuarios reciban la actualización.
-const VERSION = 'fq-v20';
+const VERSION = 'fq-v22';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/helpers.js', './js/sprites.js', './assets/sprites/heroe1.webp', './assets/sprites/heroe2.webp', './assets/sprites/heroe3.webp',
   './assets/sprites/retrato1.webp', './assets/sprites/retrato2.webp', './assets/sprites/retrato3.webp',
   './assets/sprites/bestia.webp', './assets/sprites/verdugo.webp', './assets/sprites/soberano.webp',
   './assets/video/victoria.mp4', './assets/audio/evolucion1.m4a', './assets/audio/evolucion2.m4a',
-  './js/evolucion.js', './js/engine.js', './js/pwa.js',
+  './js/evolucion.js', './js/golpes.js', './js/engine.js', './js/reliquia.js', './js/pwa.js',
   './js/materias/01-nivelacion.js', './js/materias/02-algebra-1.js', './js/materias/03-analisis-1.js',
   './js/materias/04-intro-fisica.js', './js/materias/05-algebra-2.js', './js/materias/06-analisis-2.js',
   './js/materias/07-fisica-general-1.js',
@@ -20,6 +20,9 @@ const SHELL = [
   './js/resoluciones/02-algebra-1.js', './js/resoluciones/03-analisis-1.js', './js/resoluciones/04-intro-fisica.js',
   './js/resoluciones/05-algebra-2.js', './js/resoluciones/06-analisis-2.js', './js/resoluciones/07-fisica-general-1.js',
   './explicacion-visual/estilo.css', './explicacion-visual/piezas.js', './explicacion-visual/motor.js', './explicacion-visual/contenido/sistema-2x2.js', './explicacion-visual/contenido/distancia.js', './explicacion-visual/contenido/cuadratica.js',
+  './explicacion-visual/contenido/tiro-horizontal.js', './explicacion-visual/contenido/tiro-oblicuo.js', './explicacion-visual/contenido/plano-inclinado.js',
+  './assets/reliquia/r1.webp', './assets/reliquia/r2.webp', './assets/reliquia/r3.webp', './assets/reliquia/r4.webp',
+  './assets/reliquia/r5.webp', './assets/reliquia/r6.webp', './assets/reliquia/r7.webp', './assets/reliquia/r8.webp',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png',
 ];

@@ -35,7 +35,10 @@
       <button class="go install" id="installBtn" hidden>Instalar la app</button>
     </div>
     <p class="small tip" id="installTip" hidden>Para instalarla en iPhone o iPad: tocá <b>Compartir</b> y después <b>Agregar a inicio</b>.</p>
-    <div id="terms"></div>
+    <div class="anio" id="anio">
+      <aside class="reli" id="reli" aria-hidden="true"><div class="reli-p"><canvas id="reliC"></canvas><p id="reliT"></p></div></aside>
+      <div id="terms"></div>
+    </div>
     <div class="foot"><span class="small">Las preguntas se generan al azar: cada partida es distinta.</span><button class="link" id="reset">Borrar progreso</button></div>
   </div>
 </section>
@@ -73,6 +76,7 @@
       <div class="ehud"><div class="ename" id="ename"></div><div class="small" id="eleft"></div><div class="hp"><i id="hpbar"></i></div></div>
       <div class="combo" id="combo"></div>
       <div class="duel" aria-hidden="true"><span id="selloArena"></span><span id="wizB"></span><div class="esvg" id="esvg"></div><i class="tajo"></i></div>
+      <canvas class="golpes" id="golpes" aria-hidden="true"></canvas>
       <div class="cut" id="cut" aria-hidden="true" hidden></div>
     </div>
     <div>
@@ -166,8 +170,13 @@
 <script src="explicacion-visual/contenido/sistema-2x2.js"></script>
 <script src="explicacion-visual/contenido/distancia.js"></script>
 <script src="explicacion-visual/contenido/cuadratica.js"></script>
+<script src="explicacion-visual/contenido/tiro-horizontal.js"></script>
+<script src="explicacion-visual/contenido/tiro-oblicuo.js"></script>
+<script src="explicacion-visual/contenido/plano-inclinado.js"></script>
   <script src="js/evolucion.js"></script>
+<script src="js/golpes.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/reliquia.js"></script>
 <script src="js/borrador.js"></script>
 <script src="js/pwa.js"></script>
 </body>
