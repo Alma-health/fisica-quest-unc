@@ -1,0 +1,92 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Reliquia · escena 3D</title>
+<!-- Escena de la reliquia de la portada. No se publica: tools/reliquia.js la abre en Chrome y guarda los cuadros como láminas WebP. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+<script>
+// 72 cuadros. La base ya está en el cuadro 0; las otras seis piezas caen una por una, cada 9 cuadros.
+const N = 72, INI = 4, CADA = 9, CAE = 6, T = THREE, TAU = Math.PI * 2;
+const R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setSize(1024, 1024);
+R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+const C = h => new T.Color(h).convertSRGBToLinear(); // r128 no convierte los colores solo
+const S = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 60);
+
+// estudio: paneles de luz que se reflejan en el oro
+{
+  const e = new T.Scene(); e.background = new T.Color(0x0a0806);
+  const panel = (x, y, z, w, h, c, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: C(c).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); e.add(m) };
+  panel(0, 9, 1, 6, 2.2, '#FFF0D0', 6); panel(-8, 3, 4, 1.8, 8, '#FFE9C4', 7); panel(8, 2, -2, 1.6, 9, '#FFCF86', 6); panel(3, 1, 9, 5, 1.2, '#FFE9C8', 2.2); panel(0, -7, 0, 9, 9, '#5A3A12', .8); panel(-3, 4, -9, 7, 2, '#FFB24D', 3);
+  const p = new T.PMREMGenerator(R); S.environment = p.fromScene(e, .025).texture;
+}
+const sol = new T.DirectionalLight(C('#FFF1D6'), 1.7); sol.position.set(-3.5, 9, 4.5); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.radius = 5; sol.shadow.bias = -.0004; sol.shadow.normalBias = .02;
+Object.assign(sol.shadow.camera, { left: -4, right: 4, top: 5, bottom: -4, near: 1, far: 20 }); S.add(sol);
+const luz = new T.PointLight(C('#FFB640'), 0, 9, 2); luz.position.set(0, 2.45, 0); S.add(luz);
+
+const oro = new T.MeshStandardMaterial({ color: C('#EDB13F'), envMapIntensity: .82, metalness: 1, roughness: .24 }), oroMate = new T.MeshStandardMaterial({ color: C('#B9761C'), metalness: 1, roughness: .42 });
+const negro = new T.MeshPhysicalMaterial({ color: C('#0E0C0A'), metalness: .2, roughness: .42, envMapIntensity: .55, clearcoat: .8, clearcoatRoughness: .12 });
+const m = (g, mat, padre, f) => { const o = new T.Mesh(g, mat); o.castShadow = o.receiveShadow = true; f && f(o); padre.add(o); return o };
+const torno = (pts, seg = 128) => new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), seg);
+const pieza = () => { const g = new T.Group(); S.add(g); return g };
+const aro = (g, r, y, a, mat = oro) => m(new T.TorusGeometry(r, a, 20, 160), mat, g, o => { o.rotation.x = Math.PI / 2; o.position.y = y });
+// banda plana con cantos vivos (los anillos del astrolabio)
+const banda = (ri, re, h) => { const s = new T.Shape(); s.absarc(0, 0, re, 0, TAU); const q = new T.Path(); q.absarc(0, 0, ri, 0, TAU, true); s.holes.push(q); const g = new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: true, bevelThickness: .025, bevelSize: .025, bevelSegments: 3, curveSegments: 120 }); g.translate(0, 0, -h / 2); g.rotateX(Math.PI / 2); return g };
+
+const P = [];
+{ // 1 · base de obsidiana con números de reloj solar
+  const g = pieza(); P.push({ g, y: 0 });
+  m(torno([[0, 0], [2.05, 0], [2.15, .06], [2.15, .22], [2.05, .3], [0, .3]]), negro, g); aro(g, 2.13, .14, .05); aro(g, 1.98, .3, .028); aro(g, 1.5, .3, .02);
+  for (let i = 0; i < 48; i++) { const a = i / 48 * TAU, l = i % 4 ? .12 : .32; m(new T.BoxGeometry(l, .025, i % 4 ? .022 : .045), oro, g, o => { o.position.set(Math.cos(a) * (1.93 - l / 2), .31, Math.sin(a) * (1.93 - l / 2)); o.rotation.y = -a }) }
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; m(new T.BoxGeometry(1.36, .02, .02), oroMate, g, o => { o.position.set(Math.cos(a) * .76, .305, Math.sin(a) * .76); o.rotation.y = -a }) }
+}
+{ // 2 · engranaje
+  const g = pieza(); P.push({ g, y: .32 }); const s = new T.Shape(), D = 24, re = 1.4, ri = 1.22;
+  for (let i = 0; i < D; i++) { const a = i / D * TAU, q = TAU / D; [[0, ri], [.2, ri], [.32, re], [.68, re], [.8, ri]].forEach(([u, r], k) => s[i || k ? 'lineTo' : 'moveTo'](Math.cos(a + u * q) * r, Math.sin(a + u * q) * r)) }
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, h = new T.Path(); h.absarc(Math.cos(a) * .84, Math.sin(a) * .84, .21, 0, TAU, true); s.holes.push(h) }
+  const e = new T.ExtrudeGeometry(s, { depth: .16, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 3, curveSegments: 40 }); e.rotateX(-Math.PI / 2); m(e, oro, g, o => { o.position.y = .03 }); aro(g, .52, .23, .035, oroMate);
+}
+{ // 3 · pedestal con garras
+  const g = pieza(); P.push({ g, y: .54 });
+  m(torno([[0, 0], [.5, 0], [.5, .07], [.3, .16], [.2, .36], [.26, .5], [.5, .6], [.52, .67], [0, .67]]), negro, g); aro(g, .5, .05, .03); aro(g, .51, .64, .032); aro(g, .21, .36, .035);
+  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + TAU / 8, c = new T.CatmullRomCurve3([[.42, .6], [.74, .78], [.86, 1.1], [.7, 1.42]].map(([r, y]) => new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r))); m(new T.TubeGeometry(c, 40, .055, 14), oro, g); m(new T.ConeGeometry(.055, .2, 14), oro, g, o => { const p = c.getPoint(1), t = c.getTangent(1); o.position.copy(p).addScaledVector(t, .09); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), t) }) }
+}
+let cristal, nucleo;
+{ // 4 · cristal
+  const g = pieza(); P.push({ g, y: 1.28 }); const G = new T.CylinderGeometry(.5, .5, .5, 6, 1).toNonIndexed(), H = 6;
+  const v = []; const an = k => [Math.cos(k / H * TAU) * .52, Math.sin(k / H * TAU) * .52];
+  for (let i = 0; i < H; i++) { const [a, b] = an(i), [c, d] = an(i + 1), q = .72, y1 = .85, y2 = 1.5;
+    v.push(0, 0, 0, a, y1, b, c, y1, d, a, y1, b, a * q, y2, b * q, c, y1, d, c, y1, d, a * q, y2, b * q, c * q, y2, d * q, a * q, y2, b * q, 0, 2.05, 0, c * q, y2, d * q) }
+  G.dispose(); const B = new T.BufferGeometry(); B.setAttribute('position', new T.Float32BufferAttribute(v, 3)); B.computeVertexNormals();
+  cristal = new T.MeshPhysicalMaterial({ color: C('#C4660A'), metalness: .1, roughness: .06, clearcoat: 1, emissive: C('#FF9A1F'), emissiveIntensity: .12, transparent: true, opacity: .86, side: T.DoubleSide }); m(B, cristal, g);
+  nucleo = new T.MeshBasicMaterial({ color: C('#FFF3C9'), transparent: true, opacity: 0 }); m(new T.OctahedronGeometry(.24), nucleo, g, o => { o.position.y = 1.08; o.scale.y = 2; o.castShadow = false });
+}
+const ANILLO = [[1.92, 2.08, .2, [.5, .15, .28]], [1.62, 1.77, .17, [-.62, .4, -.5]], [1.34, 1.47, .14, [.32, .9, 1.02]]];
+ANILLO.forEach(([a, b, h, fin], k) => { // 5, 6 y 7 · anillos: caen acostados y al final se inclinan
+  const g = pieza(), d = new T.Group(); g.add(d); P.push({ g, d, fin, y: 2.36 }); m(banda(a, b, h), k === 1 ? negro : oro, d);
+  if (k === 1) { aro(d, b + .015, .06, .022); aro(d, b + .015, -.06, .022) }
+  const n = [36, 0, 24][k]; for (let i = 0; i < n; i++) { const q = i / n * TAU; m(new T.BoxGeometry(.02, h * (i % 3 ? .4 : .75), .03), oroMate, d, o => { o.position.set(Math.cos(q) * (b + .025), 0, Math.sin(q) * (b + .025)); o.rotation.y = -q }) }
+  const s = [2, 1, 3][k]; for (let i = 0; i < s; i++) { const q = i / s * TAU + k; m(new T.SphereGeometry([.13, .17, .09][k], 40, 30), k === 1 ? oro : negro, d, o => o.position.set(Math.cos(q) * b, 0, Math.sin(q) * b)) }
+});
+
+const suave = t => t * t * (3 - 2 * t), lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), interp = (x, xs, ys) => { let i = 0; while (i < xs.length - 2 && x > xs[i + 1]) i++; return ys[i] + (ys[i + 1] - ys[i]) * suave(lim((x - xs[i]) / (xs[i + 1] - xs[i]))) };
+function poner(f) {
+  P.forEach((p, i) => {
+    if (!i) return; const t = (f - INI - (i - 1) * CADA) / CAE; p.g.visible = t > 0;
+    const y = t < 1 ? 5.4 * (1 - Math.pow(lim(t), 1.9)) : .2 * Math.abs(Math.sin((t - 1) * 5)) * Math.exp(-(t - 1) * 4.5);
+    p.g.position.y = p.y + y; const golpe = t >= 1 ? Math.exp(-(t - 1) * 6) * .07 : 0; p.g.scale.set(1 + golpe, 1 - golpe * 1.6, 1 + golpe); p.g.rotation.y = (1 - lim(t)) * -1.4;
+  });
+  const u = lim((f - 56) / 14), s = u < 1 ? 1 - Math.exp(-5 * u) * Math.cos(u * 7) : 1 - Math.exp(-5) * Math.cos(7);
+  P.slice(4).forEach(p => p.d.rotation.set(p.fin[0] * s, p.fin[1] * u, p.fin[2] * s));
+  const l = suave(lim((f - 57) / 13)), c4 = suave(lim((f - 30) / 5)); cristal.emissiveIntensity = .12 + .2 * c4 + .95 * l; nucleo.opacity = .25 * c4 + .75 * l; luz.intensity = 1.2 * c4 + 5 * l;
+  S.rotation.y = -.35 + f / (N - 1) * 1.5;
+  const el = interp(f, [0, 13, 31, 49, 71], [84, 46, 33, 26, 19]) * Math.PI / 180, ty = interp(f, [0, 14, 34, 71], [.15, .6, 1.45, 2.02]), dist = interp(f, [0, 14, 40, 71], [9.4, 9.8, 11, 11.4]);
+  cam.position.set(0, ty + Math.sin(el) * dist, Math.cos(el) * dist); cam.lookAt(0, ty, 0);
+  R.render(S, cam); return l;
+}
+function dibujar(x, f, X, Y, L) {
+  const l = poner(f); x.imageSmoothingQuality = 'high'; x.drawImage(R.domElement, X, Y, L, L);
+  if (l > 0) { const c = new T.Vector3(0, 2.4, 0).project(cam), cx = X + (c.x + 1) / 2 * L, cy = Y + (1 - c.y) / 2 * L; x.save(); x.beginPath(); x.rect(X, Y, L, L); x.clip(); const g = x.createRadialGradient(cx, cy, 0, cx, cy, L * .42); g.addColorStop(0, `rgba(255,205,110,${.5 * l})`); g.addColorStop(.25, `rgba(255,170,60,${.2 * l})`); g.addColorStop(1, 'rgba(255,150,40,0)'); x.globalCompositeOperation = 'lighter'; x.fillStyle = g; x.fillRect(X, Y, L, L); x.restore() }
+}
+// lámina de cuadros en grilla; devuelve un data URL
+function lamina(cuadros, cols, L, fondo, q = .66) {
+  const c = document.createElement('canvas'); c.width = cols * L; c.height = Math.ceil(cuadros.length / cols) * L; const x = c.getContext('2d'); if (fondo) { x.fillStyle = fondo; x.fillRect(0, 0, c.width, c.height) }
+  cuadros.forEach((f, i) => dibujar(x, f, i % cols * L, Math.floor(i / cols) * L, L)); return c.toDataURL('image/webp', q);
+}
+</script>

@@ -36,6 +36,14 @@ function revisar(e, datos) {
     if (new Set(ids).size !== ids.length) errs.add(`${d}: ids repetidos: ${ids.filter((x, j) => ids.indexOf(x) !== j)}`);
     for (const o of objs) if (!e.capas[o.capa]) errs.add(`${d}: el objeto ${o.id} tiene una capa que no está en la leyenda: ${o.capa}`);
     numeros({ ...p, escena: { objs, camara: p.escena.camara } }, d);
+    // escenas con movimiento: el reloj es válido, en(0) coincide con el objeto quieto y nada da un número inválido
+    const tm = p.escena.tiempo, moviles = objs.filter(o => o.en);
+    if (!!tm !== !!moviles.length) errs.add(`${d}: ${tm ? 'tiene reloj pero nada se mueve' : 'algo se mueve pero falta tiempo'}`);
+    if (tm && !(tm.dur > 0 && tm.real > 0)) errs.add(`${d}: reloj inválido`);
+    if (tm) for (const o of moviles) {
+      for (const k of [0, .25, .5, .75, 1]) numeros(o.en(tm.dur * k), `${d}: ${o.id} en movimiento`);
+      const o0 = o.en(0); for (const k of Object.keys(o0)) if (Array.isArray(o0[k]) ? o0[k].some((x, j) => Math.abs(x - o[k][j]) > .01) : o0[k] !== o[k]) errs.add(`${d}: ${o.id}.${k} salta al empezar a moverse`);
+    }
     if (/undefined|\\[a-z]/i.test(V.plano(V.resaltar('', []) + p.latex))) errs.add(`${d}: la versión sin KaTeX queda con comandos: ${V.plano(p.latex)}`);
     if (katex) try { katex.renderToString(V.resaltar(p.latex, p.resaltado), { throwOnError: true, displayMode: true }); objs.forEach(o => o.latex && katex.renderToString(o.latex)) } catch (x) { errs.add(`${d}: LaTeX: ${x.message}`) }
     for (const t of [.2, .5, .8]) numeros(V.estado(pasos, Math.min(pasos.length - 1, i + t)), `${d} +${t}`);
@@ -46,6 +54,10 @@ function revisar(e, datos) {
 const final = {
   'sistema-2x2': (q, d) => q.ok === ctx.eval_M(`x = ${d.x0}, y = ${d.y0}`) && d.a1 * d.x0 + d.b1 * d.y0 === d.c1 && d.a2 * d.x0 + d.b2 * d.y0 === d.c2,
   distancia: (q, d, ps) => ps.at(-1).latex.endsWith('= ' + q.ok),
+  // la cuenta exacta de la física tiene que dar la respuesta, y la respuesta tiene que estar escrita en la explicación
+  'tiro-horizontal': (q, d, ps) => { const t = Math.sqrt(2 * d.h / 10), r = d.v0 === undefined ? t : d.v0 * t; return Math.abs(r - q.ok) < 1e-9 && ps.at(-1).latex.endsWith(' = ' + q.ok) },
+  'tiro-oblicuo': (q, d, ps) => { const v = 10 * d.k, r = { altura: v * v / 20, vuelo: 2 * v / 10, alcance: v * v / 10 }[d.pide]; return r === +q.ok && ps.at(-2).latex.endsWith('= ' + q.ok) },
+  'plano-inclinado': (q, d, ps) => { const r = { liso: 10 * .6, normal: 10 * d.m * .8, roce: 10 * (.6 - .25 * .8) }[d.pide]; return Math.abs(r - q.ok) < 1e-9 && ps.at(-2).latex.endsWith('= ' + q.ok) },
   cuadratica: (q, d) => q.ok === ctx.eval_M(`x = ${Math.min(d.r, d.s)} y x = ${Math.max(d.r, d.s)}`)
 };
 vm.runInContext('globalThis.eval_M = M', ctx);

@@ -13,6 +13,8 @@ app/
   js/metodos/*.js       explicaciones fáciles por generador (misma forma que G): [qué te piden, analogía, [pasos]]. Se generan desde juegos/ con tools/extraer-explicaciones.js
   js/engine.js          motor: mapas, batalla, sprites, progreso, migración
   js/evolucion.js       animación cuando el héroe cambia de forma; sus sonidos están en assets/audio (ElevenLabs)
+  js/golpes.js          chispas de cada golpe y enemigos que se deshacen en brasas (FQ.golpe, un canvas sobre la arena)
+  js/reliquia.js        reliquia 3D del inicio: siete piezas que se arman al bajar (cuadros ya renderizados en assets/reliquia)
   js/resolucion.js      «Desarmala paso a paso»: de cómo empieza la cuenta a cómo termina, las piezas y los tipos de Nivelación
   js/resoluciones/      los tipos de las otras seis materias, un archivo por materia
   assets/video/victoria.mp4  animación al superar una región (engine.js, victoria())
@@ -22,6 +24,7 @@ test/generadores.test.js
 tools/extraer-materias.js  migración única desde juegos/ (no volver a correrla: pisaría arreglos)
 tools/servir.js         servidor local para probar
 tools/recortar.js       recorta un personaje de su lámina y lo guarda como WebP transparente
+tools/reliquia.js       renderiza la reliquia 3D (escena en tools/reliquia.html) y guarda sus láminas en app/assets/reliquia
 ```
 
 Para agregar o editar preguntas: tocá `app/js/materias/<materia>.js`. Cada generador devuelve `{q, ok, opts, exp}`. Si agregás un generador, agregá también su explicación en la `const K` de `juegos/<materia>.html`, en la misma posición, y corré `node tools/extraer-explicaciones.js` (el test verifica que estén todas).
@@ -58,7 +61,21 @@ FQ.explicacion({
 3. Enganchala en el generador de la materia: `return vis(Q(…), 'mi-tema', { a })`.
 4. Corré `node test/explicaciones.test.js`: avisa si falta un campo, si lo resaltado no está en la ecuación o si algún número sale mal.
 
-Piezas: `flecha` y `segmento` (desde, hasta), `punto` (pos), `plano` (centro, u, v), `curva` (f, x), `etiqueta` (pos, texto o latex), `eje` (desde, hasta, nombre), `grilla` y `grafico` (x, y). Los detalles están en `piezas.js`.
+Piezas: `flecha` y `segmento` (desde, hasta), `punto` (pos), `plano` (centro, u, v), `curva` (f, x), `etiqueta` (pos, texto o latex), `eje` (desde, hasta, nombre), `bloque` (pos, lados, giro), `grilla` y `grafico` (x, y). Los detalles están en `piezas.js`.
+
+### Escenas con movimiento
+
+Cualquier pieza simple puede moverse: se le agrega `en: t => ({ lo que cambia })` y a la escena `tiempo: FQ.vis.reloj(duración)`. `t` son los segundos del problema; en pantalla dura entre 2 y 3,6 segundos y se repite.
+
+```js
+escena: { tiempo: FQ.vis.reloj(3), objetos: [
+  { id: 'p', tipo: 'punto', capa: 'piedra', pos: [0, 45, 0], en: t => ({ pos: [6 * t, 45 - 5 * t * t, 0] }) }
+], camara: … }
+```
+
+- En `t = 0`, `en` tiene que dar lo mismo que el objeto quieto: si no, salta al cambiar de paso (el test lo revisa).
+- Con «reducir movimiento» activado en el sistema no arranca solo: queda el botón **Ver el movimiento**.
+- Ejemplos: `tiro-horizontal.js`, `tiro-oblicuo.js` y `plano-inclinado.js`.
 
 ## Uso
 

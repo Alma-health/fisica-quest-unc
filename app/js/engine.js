@@ -272,8 +272,8 @@ function answer(j) {
     B.ok++; if (!B.hint) B.streak++; const dmg = !B.hint && B.streak >= 3 ? 2 : 1; B.hp = Math.max(0, B.hp - dmg); st.xp += dmg === 2 ? 15 : 10;
     msg = `<p><b>${dmg === 2 ? '¡Golpe crítico!' : '¡Correcto!'}</b> ${dmg === 2 ? '−2' : '−1'} de vida al enemigo.</p>`;
     const a = $('arena'); a.classList.remove('hit', 'entra', 'dolor'); void a.offsetWidth; a.classList.add('hit'); if (dmg === 2) corte('¡Golpe crítico!', 'bueno', retrato(B.f));
-    if (B.hp === 0) a.classList.add('ko'); if (B.hp === 0) msg += `<p><b>Derrotaste a ${cur.REG[B.i].e[B.ei]}.</b></p>`;
-  } else { B.streak = 0; B.hearts--; msg = `<p><b>Fallaste.</b> La respuesta era <b>${B.q.ok}</b>. Perdés una vida. Este tipo de ejercicio te va a volver a tocar para que lo practiques.</p>`; const a = $('arena'); a.classList.remove('hit', 'entra', 'dolor'); void a.offsetWidth; a.classList.add('dolor') }
+    FQ.golpe?.(B.hp === 0 ? 'ko' : dmg === 2 ? 'critico' : 'golpe'); if (B.hp === 0) a.classList.add('ko'); if (B.hp === 0) msg += `<p><b>Derrotaste a ${cur.REG[B.i].e[B.ei]}.</b></p>`;
+  } else { B.streak = 0; B.hearts--; msg = `<p><b>Fallaste.</b> La respuesta era <b>${B.q.ok}</b>. Perdés una vida. Este tipo de ejercicio te va a volver a tocar para que lo practiques.</p>`; const a = $('arena'); a.classList.remove('hit', 'entra', 'dolor'); void a.offsetWidth; a.classList.add('dolor'); FQ.golpe?.('dolor') }
   drawBars(); save();
   const fb = $('fb'); fb.className = 'fb' + (good ? '' : ' bad'); $('hintBtn').hidden = true; $('how').hidden = true; $('anatBtn').hidden = true; $('anat').hidden = true;
   const an = B.q.an; if (an) $('qcard').classList.add('anat');

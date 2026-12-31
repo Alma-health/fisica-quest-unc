@@ -39,7 +39,7 @@
   function plano(l) {
     l = l.replace(/\\begin\{[^}]*\}|\\end\{[^}]*\}|\\left|\\right|&/g, '').replace(/\\\\(\[[^\]]*\])?/g, '\n');
     for (let i = 0; i < 4; i++) l = l.replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/\\sqrt\{([^{}]*)\}/g, '√($1)').replace(/\\text\{([^{}]*)\}/g, '$1').replace(/\{([^{}]*)\}/g, '$1');
-    const S = { cdot: '·', pm: '±', Delta: 'Δ', Rightarrow: '⇒', qquad: '   ', quad: '  ', neq: '≠', approx: '≈' };
+    const S = { cdot: '·', pm: '±', Delta: 'Δ', Rightarrow: '⇒', qquad: '   ', quad: '  ', neq: '≠', approx: '≈', theta: 'θ', mu: 'μ', perp: '⊥' };
     return l.replace(/\\([a-zA-Z]+)\s?/g, (m, n) => S[n] ?? '').replace(/\\[,;! ]/g, ' ').replace(/\^2/g, '²').replace(/_1/g, '₁').replace(/_2/g, '₂').replace(/-/g, '−').trim();
   }
   function ecuacion(el, latex, res, bloque) {
@@ -80,7 +80,9 @@
     for (const [id, b] of B.objs) { const a = A.objs.get(id); if (!a || a.tipo !== b.tipo) objs.push(aparecer(b, t)) }
     return { objs, cam: mezclaObj(A.cam, B.cam, t) };
   }
-  const mezclaObj = (a, b, t) => { const o = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) o[k] = mezcla(a[k], b[k], t); return o };
+  const mezclaObj = (a, b, t) => { const o = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) o[k] = k === 'en' ? (t < .5 ? a.en : b.en) : mezcla(a[k], b[k], t); return o };
+  // objetos con movimiento propio: en(t) devuelve lo que cambia en el segundo t del problema
+  const enTiempo = (o, t) => o.en ? { ...o, ...o.en(t), vivo: true } : o;
   const preparar = pasos => pasos.map(p => ({ objs: new Map(FQ.vis.simples(p.escena.objetos).map(o => [o.id, o])), cam: Object.assign({ giro: 0, alto: 0 }, p.escena.camara) }));
 
   // ---------- pantalla ----------
@@ -92,6 +94,7 @@
       <p class="ev-aviso" role="status" hidden></p>
       <header class="ev-num"><span class="ev-paso">Paso</span><b><span class="ev-n">1</span><small>/<span class="ev-de"></span></small></b><span class="ev-nombre" id="evNombre"></span></header>
       <div class="ev-arr"><button type="button" class="ev-x">Cerrar ✕</button>
+        <button type="button" class="ev-mov" hidden></button>
         <details class="ev-ley"><summary>Capas</summary><div></div><button type="button" class="ev-centrar">Volver a centrar</button></details></div>
       <article class="ev-tarj"><div class="ev-cont" aria-live="polite"><h2></h2><div class="ev-ec"></div><p class="ev-txt"></p><ul></ul><p class="ev-rec"></p></div>
         <nav><button type="button" class="ev-ant" aria-label="Paso anterior">←</button><button type="button" class="ev-sig"></button></nav></article>
@@ -102,6 +105,7 @@
     $('.ev-ant').onclick = () => { parar(); ir(paso() - 1) };
     $('.ev-sig').onclick = () => { parar(); paso() === S.n - 1 ? cerrar() : ir(paso() + 1) };
     $('.ev-tour').onclick = () => S.tour ? parar() : tour();
+    $('.ev-mov').onclick = () => { S.mov = !S.mov; botonMov(); pedir() };
     $('.ev-puntos').onclick = e => { const b = e.target.closest('button'); if (b) { parar(); ir(+b.dataset.i) } };
     $('.ev-tira input').oninput = e => { parar(); S.anim = S.meta = null; mover(+e.target.value) };
     $('.ev-ley div').onchange = e => { S.capas[e.target.value] = e.target.checked; S.sucio = true; pedir() };
@@ -125,7 +129,7 @@
     const e = FQ.vis.lista[id]; if (!e) return console.error('No existe la explicación', id);
     if (!R) armar();
     const pasos = typeof e.pasos === 'function' ? e.pasos(datos || e.ejemplo) : e.pasos, yo = {};
-    S = { yo, e, pasos, n: pasos.length, E: preparar(pasos), p: 0, meta: null, visto: -1, capas: {}, u: { g: 0, a: 0, z: 1 }, sucio: true, medir: true, foco: document.activeElement };
+    S = { yo, e, pasos, n: pasos.length, E: preparar(pasos), p: 0, meta: null, visto: -1, capas: {}, u: { g: 0, a: 0, z: 1 }, sucio: true, medir: true, mov: !quieto(), tt: 0, t0: null, foco: document.activeElement };
     // tapa el resto de la página para el teclado y los lectores de pantalla
     S.inertes = [...document.body.children].filter(x => x !== R && !x.inert && x.tagName !== 'SCRIPT'); S.inertes.forEach(x => x.inert = true);
     document.documentElement.classList.add('ev-abierto');
@@ -149,9 +153,10 @@
     S.inertes.forEach(x => x.inert = false); const f = S.foco; S = null; vaciar(); if (f?.isConnected) f.focus({ preventScroll: true });
   }
 
+  function botonMov() { const b = $('.ev-mov'); b.hidden = !S.pasos[paso()].escena.tiempo; b.textContent = S.mov ? '❚❚ Pausar movimiento' : '▶ Ver el movimiento' }
   function tarjeta(forzar) {
     const i = paso(); if (!forzar && i === S.visto) return;
-    const x = S.pasos[i], c = $('.ev-cont'); S.visto = i;
+    const x = S.pasos[i], c = $('.ev-cont'); S.visto = i; botonMov();
     $('.ev-n').textContent = i + 1;
     c.querySelector('h2').textContent = x.titulo; ecuacion(c.querySelector('.ev-ec'), x.latex, x.resaltado, true); ajustar();
     c.querySelector('.ev-txt').innerHTML = x.texto; c.querySelector('ul').innerHTML = (x.datos || []).map(d => `<li>${d}</li>`).join('');
@@ -233,7 +238,13 @@
     const { T, ren, cam } = G, u = S.u;
     if (S.vuelta) { const q = quieto() ? 0 : .86; u.g *= q; u.a *= q; u.z = 1 + (u.z - 1) * q; if (Math.abs(u.g) + Math.abs(u.a) + Math.abs(u.z - 1) * 50 > .05) sigue = true; else { u.g = u.a = 0; u.z = 1; S.vuelta = false } }
     if (S.medir) { S.medir = false; ren.setSize(innerWidth, innerHeight, false); G.libre = libre() }
-    const est = estado(S.E, S.p), c = est.cam;
+    // reloj del paso: corre solo cuando el paso está quieto en pantalla; al irse, vuelve rápido al principio
+    const tm = !S.anim && Math.abs(S.p - Math.round(S.p)) < 1e-4 && S.pasos[paso()].escena.tiempo;
+    if (tm) {
+      if (S.mov) { S.t0 ??= ahora - S.tt * 1000; let s = (ahora - S.t0) / 1000; if (s > tm.real + 1.2) { S.t0 = ahora; s = 0 } S.tt = clamp(s, 0, tm.real); sigue = true } else S.t0 = null;
+      S.k = tm.dur / tm.real;
+    } else { S.t0 = null; if (S.tt > .01) { S.tt *= .8; sigue = true } else S.tt = 0 }
+    const est = estado(S.E, S.p), c = est.cam; est.objs = est.objs.map(o => enTiempo(o, S.tt * (S.k || 0)));
     // cámara: entra la caja del paso en la parte libre de la pantalla
     const L = G.libre, H = innerHeight, tan = Math.tan(FOV / 2 * RAD);
     const d = Math.max(c.caja[0] / (tan * L.w / H), c.caja[1] / (tan * L.h / H)) * 1.06 * u.z, esc = d * tan * Math.min(L.w, L.h) / H / u.z / 6.5;
@@ -268,7 +279,7 @@
       let x = G.vivos.get(o.id); const P = FQ.vis.piezas[o.tipo];
       if (x && x.tipo !== o.tipo) { borrar(x.m); x = null }
       if (!x) { x = { tipo: o.tipo, m: P.crear(T, o) }; G.esc.add(x.m); G.vivos.set(o.id, x) }
-      if (S.sucio || x.esc !== esc) { P.poner(x.m, o, T, esc); x.esc = esc }
+      if (S.sucio || o.vivo || x.esc !== esc) { P.poner(x.m, o, T, esc); x.esc = esc }
     }
     for (const [id, x] of G.vivos) if (!usados.has(id)) { borrar(x.m); G.vivos.delete(id) }
     for (const [id, x] of G.etqs) if (!usados.has(id)) { x.el.remove(); G.etqs.delete(id) }

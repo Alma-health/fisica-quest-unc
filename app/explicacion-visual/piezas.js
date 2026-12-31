@@ -7,7 +7,11 @@
 //   plano     {centro, u, v}  u y v: medio lado de cada dirección
 //   curva     {f, x: [a, b], traza}  f: x → y;  traza: qué parte se ve, de 0 a 1
 //   grafico   {x: [min, max], y: [min, max], ky}  cuadrícula, ejes y números; ky achica el eje y
+//   bloque    {pos, lados: [ancho, alto, fondo], giro}  caja; giro en grados
 //   etiqueta  {pos, texto | latex, desvio: [px, px]}  HTML que sigue a un punto de la escena (la dibuja el motor)
+//
+// Movimiento: cualquier pieza simple puede llevar en: t => ({lo que cambia}), y la escena, tiempo: FQ.vis.reloj(duración).
+// t son segundos del problema. En t = 0 tiene que coincidir con el objeto quieto.
 //
 // Una pieza simple tiene crear(T, o) y poner(malla, o, T, esc). Una compuesta tiene partes(o) → lista de objetos.
 (function () {
@@ -80,6 +84,15 @@
         l.geometry.dispose(); l.geometry = new T.BufferGeometry(); l.geometry.setAttribute('position', new T.Float32BufferAttribute(v, 3)); l.material.opacity = o.op * .11;
       }
     },
+    bloque: {
+      crear(T, o) {
+        const g = new T.BoxGeometry(1, 1, 1), G = new T.Group(); G.add(new T.Mesh(g, mat(T, o)), new T.LineSegments(new T.EdgesGeometry(g), new T.LineBasicMaterial({ transparent: true }))); return G;
+      },
+      poner(G, o, T) {
+        G.position.copy(V(T, o.pos)); G.scale.set(...o.lados); G.rotation.z = (o.giro || 0) * Math.PI / 180;
+        const [a, b] = G.children; pintar(a.material, o); color(b.material, '#FFF6DA'); b.material.opacity = o.op * .55;
+      }
+    },
     etiqueta: {}, // HTML: la maneja el motor
 
     // ---- compuestas ----
@@ -117,6 +130,9 @@
     return { centro: [(a + b) / 2, (c + d) / 2, 0], caja: [(b - a) / 2 + aire, (d - c) / 2 + aire] };
   };
 
+  // Reloj de una escena con movimiento. dur: segundos del problema; en pantalla dura entre 2 y 3,6 segundos.
+  const reloj = dur => ({ dur, real: Math.min(3.6, Math.max(2, dur)) });
+
   // Ayudas para escribir LaTeX con números: decimales con coma, negativos entre paréntesis, términos con signo.
   const tex = {
     n: x => String(+(+x).toFixed(4)).replace('.', '{,}'),
@@ -125,7 +141,7 @@
     lineal: (ks, vs) => ks.reduce((s, k, i) => { if (!k) return s; const a = Math.abs(k), t = (a === 1 && vs[i] ? '' : tex.n(a)) + vs[i]; return s + (s ? (k < 0 ? ' - ' : ' + ') : k < 0 ? '-' : '') + t }, '') || '0'
   };
 
-  FQ.vis = { piezas, simples, encuadre, tex, lista: {} };
+  FQ.vis = { piezas, simples, encuadre, reloj, tex, lista: {} };
   // Registro: cada archivo de contenido/ llama a FQ.explicacion({id, materia, titulo, capas, pasos})
   FQ.explicacion = e => { FQ.vis.lista[e.id] = e };
 })();
