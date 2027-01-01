@@ -21,8 +21,9 @@ if (ios && !standalone) $('installTip').hidden = false;
 
 // Service worker (solo con http/https; abriendo el archivo directo no hay modo offline).
 if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
-let reloading = false;
-navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloading) { reloading = true; location.reload() } });
+// En la primera visita no hay nada que actualizar: recargar sacaría al jugador de donde está.
+let primera = !navigator.serviceWorker.controller, reloading = primera;
+navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloading) { reloading = true; location.reload() } else if (primera) reloading = primera = false });
 navigator.serviceWorker.register('sw.js').then(reg => {
   const offer = w => {
     $('updBar').hidden = false;
