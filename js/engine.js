@@ -99,7 +99,25 @@ function worldHTML(s) {
     <span class="wstat"><span>${n}/${T} · <span class="stars">★</span> ${starsOf(s)}/${3 * T}</span>${status}</span></span></button>`;
 }
 
-function openSubject(id) { cur = byId[id]; renderMap(); show('map') }
+function openSubject(id) { cur = byId[id]; verMapa() }
+
+// El mapa de una materia es su isla 3D (js/mundo/) si ya la tiene; si no, o si el jugador prefiere la lista, el camino de sellos.
+// avance: región recién superada por primera vez; al volver a la isla se ve caer al guardián y el héroe camina a la próxima.
+let avance = null;
+const conIsla = s => !st.lista && !sinIsla && !!FQ.mundo?.hay(s.id);
+let sinIsla = false; // este dispositivo no pudo mostrar 3D
+function verMapa() {
+  const s = cur, p = prog(s), isla = conIsla(s); renderMap();
+  $('mundo').hidden = !isla; $('mapLista').hidden = isla; $('verIsla').hidden = sinIsla || !FQ.mundo?.hay(s.id); show('map'); if (!isla) { avance = null; return }
+  const sig = s.REG.findIndex((r, i) => regionOpen(s, i) && !p.done.includes(i)), v = avance?.s === s.id ? avance.i : null; avance = null;
+  const guardada = st.pos?.[s.id], pos = v ?? (regionOpen(s, guardada ?? -1) && guardada >= 0 ? guardada : sig < 0 ? s.REG.length - 1 : sig);
+  $('mTit').textContent = s.short; $('mSub').textContent = `${doneCount(s)} de ${s.REG.length} · ${FORMAS[forma(s)]}`; $('mCarga').hidden = false; $('mcard').classList.add('espera');
+  const llega = i => { (st.pos ||= {})[s.id] = i; save() };
+  FQ.mundo.abrir({ id: s.id, forma: forma(s), pos, sig, vencido: v, llega, jugar: openLesson, falla: () => { sinIsla = true; if (cur === s && !$('map').hidden) verMapa() },
+    guardian: i => i === s.REG.length - 1 ? 'soberano' : i % 2 ? 'verdugo' : 'bestia',
+    paradas: s.REG.map((r, i) => { const n = missCount(s, i); return { n: r.n, t: r.t, hecha: p.done.includes(i), abierta: regionOpen(s, i), estrellas: starStr(stars(p.best[i] || 1)), rep: n ? `↻ ${n} ${n > 1 ? 'tipos' : 'tipo'} de ejercicio para repasar` : '' } })
+  }).then(() => { if (cur === s) { $('mCarga').hidden = true; $('mcard').classList.remove('espera') } }, e => { console.warn('Isla 3D:', e); sinIsla = true; if (cur === s && !$('map').hidden) verMapa() });
+}
 
 function renderMap() {
   const s = cur, p = prog(s);
@@ -290,14 +308,14 @@ function result(win) {
   const repaso = mal.length ? `<div class="repaso"><b>Para repasar</b><ul>${mal.slice(0, 4).map(x => `<li>${x}</li>`).join('')}</ul></div>` : '';
   if (win) {
     const before = SUBJ.filter(x => !st.free && unlocked(x)).map(x => x.id), wasDone = complete(s), p = prog(s);
-    if (!p.done.includes(i)) p.done.push(i);
+    if (!p.done.includes(i)) { p.done.push(i); avance = { s: s.id, i } }
     p.best[i] = Math.max(p.best[i] || 0, B.hearts); st.xp += 50; save();
     const f = forma(s), sube = f > B.f, sigF = f < 2 ? pideForma(s, f + 1) - doneCount(s) : 0;
     const now = complete(s), news = SUBJ.filter(x => !st.free && unlocked(x) && !before.includes(x.id));
     const n = stars(B.hearts);
     h = `<h2>¡Región superada!</h2>${sube ? `<div class="evo">${SELLO}${heroe(f)}</div><p class="evot">Evolucionaste: <b>${FORMAS[f]}</b></p>` : `<div class="gana">${SELLO}${retrato(f)}</div>`}<p>Venciste a <b>${r.e[2]}</b> con ${B.hearts} vidas: <span class="stars">${starStr(n)}</span></p><p>${B.ok} de ${B.tot} respuestas correctas · +${st.xp - B.xp0} XP (incluye 50 de bonus).</p>` + (sigF ? `<p class="small">${sigF > 1 ? `Te faltan ${sigF} regiones` : 'Te falta 1 región'} para la forma ${FORMAS[f + 1]}.</p>` : '') + repaso
       + (now && !wasDone ? `<p class="unlock"><b>¡Completaste ${s.name}!</b>${news.length ? ` Se desbloquea${news.length > 1 ? 'n' : ''} ${lista(news.map(x => `<b>${x.name}</b>`))}.` : ''} En una materia nueva, tu héroe arranca otra vez desde la forma base.</p>` : '')
-      + `<div class="row">${i < s.REG.length - 1 ? '<button class="go" data-a="next">Siguiente región</button>' : '<button class="go" data-a="home">Mapa del año</button>'}<button class="ghost" data-a="map">Volver a ${s.short}</button></div>`;
+      + `<div class="row">${conIsla(s) ? '<button class="go" data-a="map">Avanzar en la isla</button><button class="ghost" data-a="home">Mapa del año</button></div>' : i < s.REG.length - 1 ? '<button class="go" data-a="next">Siguiente región</button>' : '<button class="go" data-a="home">Mapa del año</button>'}${conIsla(s) ? '' : `<button class="ghost" data-a="map">Volver a ${s.short}</button></div>`}`;
   } else h = `<h2>Te quedaste sin vidas</h2><p>${r.e[B.ei]} sigue en pie. Llegaste con ${B.ok} de ${B.tot} correctas. Leé la lección y volvé a intentar.</p>${repaso}<div class="row"><button class="go" data-a="retry">Reintentar</button><button class="ghost" data-a="scroll">Ver la lección</button><button class="ghost" data-a="map">Volver al mapa</button></div>`;
   const de = B.f, a = forma(s);
   if (win) victoria(() => a > de ? FQ.evo.ver({ de, a, son: !!st.son, alSon: v => { st.son = v; save() }, sigue: () => showOv(h) }) : showOv(h)); else showOv(h);
@@ -321,14 +339,17 @@ $('victOk').addEventListener('click', () => finVict?.());
 document.addEventListener('click', () => { if (st.son) FQ.evo.prepara() }, true);   // iPhone y Android piden un toque antes de sonar
 $('victSon').addEventListener('click', () => { st.son = !st.son; save(); sonido(st.son) });
 function showOv(h) { $('box').innerHTML = h; $('ov').hidden = false; const f = $('box').querySelector('button'); if (f) f.focus() }
-function toMap() { B = null; renderMap(); show('map') }
+function toMap() { B = null; verMapa() }
 function toHome() { B = null; cur = null; renderHome(); show('home') }
 
 // ---------- eventos ----------
 $('terms').addEventListener('click', e => { const w = e.target.closest('.world'); if (w && !w.disabled) openSubject(w.dataset.s) });
-$('contBtn').addEventListener('click', e => { const { s, i } = e.currentTarget.dataset; openSubject(s); openLesson(+i) });
+$('contBtn').addEventListener('click', e => { const { s, i } = e.currentTarget.dataset; cur = byId[s]; openLesson(+i) });
 $('freeBtn').addEventListener('click', () => { st.free = !st.free; save(); renderHome() });
 $('toHome').addEventListener('click', toHome);
+$('mAtras').addEventListener('click', toHome);
+$('mLista').addEventListener('click', () => { st.lista = true; save(); verMapa() });
+$('verIsla').addEventListener('click', () => { st.lista = false; save(); verMapa() });
 $('road').addEventListener('click', e => { const n = e.target.closest('.node'); if (n && !n.disabled) openLesson(+n.dataset.i) });
 $('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) answer(+b.dataset.j) });
 $('fb').addEventListener('click', e => { if (e.target.id === 'cont') cont(); else if (e.target.id === 'evBtn') FQ.vis.abrir(B.q.vis) });
