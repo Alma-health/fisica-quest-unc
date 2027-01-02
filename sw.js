@@ -1,13 +1,13 @@
 // Service worker de Física Quest UNC: la app funciona sin conexión.
 // Al cambiar cualquier archivo de la app, subí VERSION para que los usuarios reciban la actualización.
-const VERSION = 'fq-v25';
+const VERSION = 'fq-v26';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/helpers.js', './js/sprites.js', './assets/sprites/heroe1.webp', './assets/sprites/heroe2.webp', './assets/sprites/heroe3.webp', './assets/modelos/heroe1.bin', './assets/modelos/heroe1.webp', './assets/modelos/heroe3.bin', './assets/modelos/heroe3.webp', './assets/modelos/bestia.bin', './assets/modelos/bestia.webp', './assets/modelos/verdugo.bin', './assets/modelos/verdugo.webp', './assets/modelos/soberano.bin', './assets/modelos/soberano.webp',
   './assets/sprites/retrato1.webp', './assets/sprites/retrato2.webp', './assets/sprites/retrato3.webp',
   './assets/sprites/bestia.webp', './assets/sprites/verdugo.webp', './assets/sprites/soberano.webp',
   './assets/video/victoria.mp4', './assets/audio/evolucion1.m4a', './assets/audio/evolucion2.m4a',
-  './js/evolucion.js', './js/golpes.js', './js/engine.js', './js/reliquia.js', './js/lib/three.min.js', './js/mundo/motor.js', './js/mundo/islas/01-nivelacion.js', './js/pwa.js',
+  './js/evolucion.js', './js/golpes.js', './js/engine.js', './js/reliquia.js', './js/lib/three.min.js', './js/mundo/aspecto.js', './js/mundo/motor.js', './js/mundo/islas/01-nivelacion.js', './js/pwa.js',
   './js/materias/01-nivelacion.js', './js/materias/02-algebra-1.js', './js/materias/03-analisis-1.js',
   './js/materias/04-intro-fisica.js', './js/materias/05-algebra-2.js', './js/materias/06-analisis-2.js',
   './js/materias/07-fisica-general-1.js',
