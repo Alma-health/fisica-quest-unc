@@ -15,6 +15,7 @@ app/
   js/evolucion.js       animación cuando el héroe cambia de forma; sus sonidos están en assets/audio (ElevenLabs)
   js/golpes.js          chispas de cada golpe y enemigos que se deshacen en brasas (FQ.golpe, un canvas sobre la arena)
   js/reliquia.js        reliquia 3D del inicio: siete piezas que se arman al bajar (cuadros ya renderizados en assets/reliquia)
+  js/mundo/aspecto.js   aspecto de los mundos 3D: texturas dibujadas en el momento, piedra, lava, cielo, fuego y revelado de la imagen
   js/mundo/motor.js     mundo 3D de una materia: isla, camino, cámara, héroe y guardianes (si no hay 3D, queda la lista)
   assets/modelos/       personajes 3D con huesos (.bin + textura); el formato está explicado en js/mundo/motor.js. Héroe y villanos: Meshy, CC BY 4.0. Si uno falta, el motor usa el dibujo
   js/mundo/islas/       el paisaje de cada materia; para sumar una: copiar 01-nivelacion.js, cambiar el id en FQ.islas y agregarla en index.html y en sw.js
